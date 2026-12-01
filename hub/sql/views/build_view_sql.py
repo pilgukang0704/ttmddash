@@ -1,0 +1,293 @@
+"""ORG_MLB_AX 사업부 공개용 뷰 SQL 생성기.
+
+- 원본 테이블의 컬럼 설명(_base_comments.json, INFORMATION_SCHEMA 에서 받은 값)을 그대로 뷰 컬럼 설명으로 옮긴다.
+- 뷰에서 새로 만든 컬럼·뜻을 보탠 컬럼만 여기서 설명을 직접 쓴다.
+- 결과: 같은 폴더의 <뷰이름>.sql (뷰 1개 = 파일 1개). 실행은 apply_views.py.
+
+  python -X utf8 hub/sql/views/build_view_sql.py
+"""
+import json
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+BASE = json.loads((HERE / "_base_comments.json").read_text(encoding="utf-8"))
+SCHEMA = "FNF.ORG_MLB_AX"
+READ_ROLE = "S_R_ORG_MLB_AX"
+
+
+def q(s):
+    return "'" + s.replace("\\", "\\\\").replace("'", "''") + "'"
+
+
+def col(name, expr=None, comment=None, src=None, extra=None):
+    """name: 뷰 컬럼명 / expr: SELECT 식 / src: (원본테이블, 원본컬럼) 설명을 가져올 곳 / extra: 원본 설명 뒤에 덧붙일 말"""
+    return dict(name=name, expr=expr, comment=comment, src=src, extra=extra)
+
+
+def build(view, table, alias, cols, comment, frm, where=None, qualify=None, header=None):
+    lines = []
+    for c in cols:
+        src_t, src_c = c["src"] or (table, c["name"])
+        base = (BASE.get(src_t, {}).get(src_c) or {}).get("comment")
+        text = c["comment"] or base
+        if not text:
+            raise SystemExit(f"{view}.{c['name']}: 설명 없음")
+        if c["extra"]:
+            text = f"{text}. {c['extra']}"
+        c["text"] = text
+        c["expr"] = c["expr"] or f"{alias}.{c['name']}"
+    w = max(len(c["name"]) for c in cols)
+    plain = lambda c: c["expr"].split(".", 1)[-1] == c["name"] and c["expr"].count(".") == 1
+    ew = max([len(c["expr"]) for c in cols if not plain(c) and len(c["expr"]) <= 40] or [0])
+    col_list = ",\n".join(f"    {c['name']:<{w}}  COMMENT {q(c['text'])}" for c in cols)
+    sel = []
+    for c in cols:
+        if plain(c):
+            sel.append(f"    {c['expr']}")
+        else:
+            sel.append(f"    {c['expr']:<{ew}}  AS {c['name']}")
+    body = ",\n".join(sel)
+    sql = [
+        f"-- {view}: 생성기 build_view_sql.py 가 만든 파일. 직접 고치지 말고 생성기를 고친 뒤 다시 만든다.",
+        f"CREATE OR REPLACE VIEW {SCHEMA}.{view} (",
+        col_list,
+        ")",
+        "COPY GRANTS",
+        f"COMMENT = {q(comment)}",
+        "AS",
+        "/*",
+        *[f"  {h}" for h in (header or [])],
+        "*/",
+        "SELECT",
+        body,
+        frm,
+    ]
+    if where:
+        sql.append(where)
+    if qualify:
+        sql.append(qualify)
+    sql[-1] += ";"
+    sql += ["", f"GRANT SELECT ON VIEW {SCHEMA}.{view} TO ROLE {READ_ROLE};", ""]
+    (HERE / f"{view}.sql").write_text("\n".join(sql), encoding="utf-8")
+    print(f"{view}.sql  ({len(cols)} cols)")
+
+
+def same(table, names, **extras):
+    return [col(n, src=(table, n), extra=extras.get(n)) for n in names]
+
+
+ATTR_AXES = ["COLOR", "MATERIAL", "FIT", "SILHOUETTE", "GARMENT_LENGTH", "NECKLINE", "COLLAR_TYPE",
+             "SLEEVE_LENGTH", "PATTERN", "TOE_SHAPE", "HEEL_TYPE", "BAG_CARRY_STYLE"]
+
+# ── 1. 브랜드 크롤링 ─────────────────────────────────────
+T = "BRAND_CATALOG_PRODUCT"
+build(
+    "V_BRAND_PRODUCT", T, "b",
+    same(T, ["PRODUCT_ID", "BRAND", "LIFESTYLE", "GENDER_SCOPE", "CATALOG_SEASON"])
+    + [col("CATALOG_PRESENCE", src=(T, "CATALOG_PRESENCE"),
+           extra="값: current_new(이번 공식 목록 신규) / current_carryover(이번 공식 목록 이월) / existing_unconfirmed(기존 기준본에 있으나 이번 공식 목록에서 아직 미확인)")]
+    + same(T, ["PRODUCT_NAME", "PRODUCT_NAME_KO", "PRICE_TEXT", "PRODUCT_URL", "IMAGE_URL", "MEDIA_URL",
+               "PARENT_KIND", "ITEM_GROUP", "ITEM_CODE", "ITEM_LABEL",
+               "DESIGN_FAMILY", "DESIGN_TYPE", "DESIGN_TYPE_LABEL", "DESIGN_TYPE_KEY", "DESIGN_CONFIDENCE"])
+    + same(T, ATTR_AXES + ["BAG_STRUCTURE", "ATTRIBUTES", "VISIBLE_EVIDENCE", "UNCERTAINTY_NOTES"])
+    + [col("ROUND_OBSERVATION", src=(T, "ROUND_OBSERVATION"),
+           extra="값: observed_live(이번 라운드 공식 목록·상세에서 확인) / not_observed(목록 범위가 불완전해 확인 못 함, 이전 값 유지) / blocked(사이트 접근 차단) / dead(상품 페이지 없음)")]
+    + same(T, ["OBSERVED_ROUND", "FIRST_SEEN_AT", "LAST_SEEN_AT", "LOADED_AT"]),
+    comment=("[용도] 경쟁·참고 브랜드 공식 온라인 카탈로그 상품을 MLB 아이템·디자인 타입·속성으로 분류한 분석용 목록. "
+             "[1행 =] 브랜드 공식 상품 URL 1개(PRODUCT_ID). "
+             "[포함 조건] 공식 사진으로 직접 검수 완료(IS_PHOTO_REVIEWED) + 현재 운영 중(IS_RELEASED)인 상품만. 미검수·이탈 상품은 원본에만 있음. "
+             "[조인 키] ITEM_CODE·ITEM_GROUP·DESIGN_TYPE_KEY 는 V_TREND_ITEM·V_MUSINSA_* 와 같은 체계. "
+             "[주의] 속성 컬럼(COLOR 등)은 신뢰도 0.65 이상 대표값 1개, 전체 후보는 ATTRIBUTES(JSON). 가격은 표시 원문(PRICE_TEXT)이라 숫자 집계 불가. "
+             "[갱신] 브랜드 크롤링 에이전트 동기화 때마다(MERGE). [원본] FNF.ORG_MLB_AX.BRAND_CATALOG_PRODUCT"),
+    frm=f"FROM {SCHEMA}.{T} AS b",
+    where="WHERE b.IS_PHOTO_REVIEWED\n  AND b.IS_RELEASED",
+    header=["브랜드 크롤링 에이전트(Brand_crawling) 결과 중 분석에 써도 되는 상품만.",
+            "뺀 컬럼: 이미지 해시·S3 키·릴리스 폴더·온톨로지 해시·SYNC_ID·LABEL_METHOD(내부 추적용)."],
+)
+
+# ── 2. 트렌드 게시물 ─────────────────────────────────────
+T = "IG_TREND_POST"
+build(
+    "V_TREND_POST", T, "p",
+    same(T, ["POST_ID", "USERNAME", "ACCOUNT_NAME", "ACCOUNT_FOLLOWERS", "PERMALINK", "MEDIA_TYPE", "MEDIA_PRODUCT_TYPE",
+             "PUBLISHED_AT_KST", "PUBLISHED_DATE", "ISO_YEAR", "ISO_WEEK", "WEEK_START", "CAPTION",
+             "LIKE_COUNT", "COMMENTS_COUNT", "VIEW_COUNT", "ENGAGEMENT_TOTAL", "ENGAGEMENT_RATE",
+             "FOLLOWERS_AT_COLLECTION", "METRICS_OBSERVED_AT", "METRICS_HISTORY",
+             "ASSET_COUNT_TOTAL", "ASSET_COUNT_LABELED", "ASSET_COUNT_SKIPPED", "ASSET_COUNT_FASHION",
+             "COVER_MEDIA_URL", "ASSETS", "ITEM_CODES", "DESIGN_TYPES", "LOADED_AT"]),
+    comment=("[용도] 트렌드 대시보드가 모니터링하는 인스타그램 계정의 게시물과 반응 수치. "
+             "[1행 =] 게시물 1개(POST_ID). "
+             "[포함 조건] 모든 이미지 라벨이 확정(IS_LABEL_FINAL)되고 공개 대시보드에 포함(IS_RELEASED)된 게시물만. "
+             "[조인 키] POST_ID → V_TREND_ITEM.POST_ID / ISO_YEAR·ISO_WEEK → V_MUSINSA_RANKING(주간). "
+             "[주의] 반응 합계(좋아요·댓글)는 이 뷰에서 SUM 한다. LIKE_COUNT 등은 METRICS_OBSERVED_AT 시점 최신값. "
+             "[갱신] 트렌드 에이전트 동기화 때마다(MERGE, 빠진 게시물은 삭제). [원본] FNF.ORG_MLB_AX.IG_TREND_POST"),
+    frm=f"FROM {SCHEMA}.{T} AS p",
+    where="WHERE p.IS_LABEL_FINAL\n  AND p.IS_RELEASED",
+    header=["트렌드 대시보드(Trend_dashboard) 게시물 중 라벨 확정·공개분만.",
+            "뺀 컬럼: LABEL_STAGE·IS_LABEL_FINAL·IS_RELEASED(조건으로 고정)·SYNC_ID."],
+)
+
+# ── 3. 트렌드 아이템 ─────────────────────────────────────
+T, P = "IG_TREND_ITEM", "IG_TREND_POST"
+POST_NOTE = "게시물 단위 값이라 같은 게시물의 아이템 행마다 반복됨. 아이템 행을 그대로 SUM 하면 중복 합산되므로 POST_ID 로 중복 제거 후 합산하거나 V_TREND_POST 사용"
+build(
+    "V_TREND_ITEM", T, "i",
+    same(T, ["ITEM_ID", "POST_ID", "ASSET_ID", "ASSET_INDEX", "USERNAME"])
+    + [col("ACCOUNT_NAME", "p.ACCOUNT_NAME", src=(P, "ACCOUNT_NAME")),
+       col("ACCOUNT_FOLLOWERS", "p.ACCOUNT_FOLLOWERS", src=(P, "ACCOUNT_FOLLOWERS"))]
+    + same(T, ["PUBLISHED_DATE", "ISO_YEAR", "ISO_WEEK", "WEEK_START", "PERMALINK", "MEDIA_URL",
+               "PRESENTATION_CONTEXT", "SUBJECT_REF", "REGION_HINT", "PHYSICAL_ITEM_REF",
+               "PARENT_KIND", "ITEM_GROUP", "ITEM_CODE", "ITEM_LABEL", "IS_CORE", "BASE_ITEM_CODE", "BASE_ITEM_CONFIDENCE",
+               "DESIGN_FAMILY", "DESIGN_TYPE", "DESIGN_TYPE_LABEL", "DESIGN_TYPE_KEY", "DESIGN_CONFIDENCE",
+               "IS_DESIGN_TREND_ELIGIBLE", "IS_NOT_VISIBLE"])
+    + same(T, ATTR_AXES + ["ATTRIBUTES", "VISIBLE_EVIDENCE", "UNCERTAINTY_NOTES"])
+    + [col("POST_LIKE_COUNT", "p.LIKE_COUNT", src=(P, "LIKE_COUNT"), extra=POST_NOTE),
+       col("POST_COMMENTS_COUNT", "p.COMMENTS_COUNT", src=(P, "COMMENTS_COUNT"), extra=POST_NOTE),
+       col("POST_ENGAGEMENT_TOTAL", "p.ENGAGEMENT_TOTAL", src=(P, "ENGAGEMENT_TOTAL"), extra=POST_NOTE),
+       col("POST_ENGAGEMENT_RATE", "p.ENGAGEMENT_RATE", src=(P, "ENGAGEMENT_RATE"), extra="게시물 단위 값(아이템 행마다 반복)")]
+    + same(T, ["LOADED_AT"]),
+    comment=("[용도] 인스타그램 게시물 이미지 속 패션 아이템 단위 라벨(아이템·디자인 타입·색·소재 등) + 계정·게시물 반응을 붙인 트렌드 분석용 뷰. "
+             "[1행 =] 이미지 속 물리 아이템 1개(ITEM_ID). 신발 한 켤레는 2행일 수 있음(PHYSICAL_ITEM_REF). "
+             "[포함 조건] 라벨 확정(IS_LABEL_FINAL) + 공개 릴리스 포함(IS_RELEASED) 아이템만. "
+             "[집계 규칙] 트렌드 수 = COUNT(DISTINCT POST_ID) (캐러셀·신발 중복 제거). 디자인 트렌드는 IS_DESIGN_TREND_ELIGIBLE = TRUE 만. POST_* 반응 컬럼은 행마다 반복되므로 그대로 SUM 금지. "
+             "[조인 키] POST_ID → V_TREND_POST / ITEM_CODE·ITEM_GROUP·DESIGN_TYPE_KEY → V_BRAND_PRODUCT·V_MUSINSA_* / ISO_YEAR·ISO_WEEK → V_MUSINSA_RANKING. "
+             "[갱신] 트렌드 에이전트 동기화 때마다. [원본] FNF.ORG_MLB_AX.IG_TREND_ITEM + IG_TREND_POST"),
+    frm=f"FROM {SCHEMA}.{T} AS i\nJOIN {SCHEMA}.{P} AS p\n  ON p.POST_ID = i.POST_ID",
+    where="WHERE i.IS_LABEL_FINAL\n  AND i.IS_RELEASED\n  AND p.IS_RELEASED",
+    header=["트렌드 대시보드 아이템 라벨에 게시물 계정·반응을 미리 붙임(사업부가 조인 없이 바로 사용).",
+            "뺀 컬럼: SEPARATION_EVIDENCE·ONTOLOGY_ID·ROUTE_SET_ID·SYNC_ID·IS_LABEL_FINAL·IS_RELEASED(내부 추적·조건 고정)."],
+)
+
+# ── 4. 무신사 랭킹 ───────────────────────────────────────
+T, MP = "MUSINSA_RANKING", "MUSINSA_PRODUCT"
+build(
+    "V_MUSINSA_RANKING", T, "r",
+    same(T, ["PERIOD_TYPE", "PERIOD", "PERIOD_DATE", "ISO_YEAR", "ISO_WEEK", "GF"])
+    + [col("GF_NAME", "CASE r.GF WHEN 'A' THEN '전체' WHEN 'M' THEN '남성' WHEN 'F' THEN '여성' END",
+           comment="성별 구분 한글명(GF: A=전체, M=남성, F=여성). 전체(A) 순위는 남성·여성을 합친 별도 순위라 A·M·F 를 함께 더하지 말 것")]
+    + same(T, ["CATEGORY_CODE", "CATEGORY_TITLE", "PARENT_CATEGORY_CODE", "PARENT_CATEGORY_TITLE"])
+    + [col("CATEGORY_LEVEL", "IFF(LENGTH(r.CATEGORY_CODE) = 3, '대분류', '소분류')",
+           comment="카테고리 단계(CATEGORY_CODE 3자리=대분류, 6자리=소분류). 같은 상품이 대분류·소분류 순위에 모두 나올 수 있으므로 집계 시 한 단계만 고를 것")]
+    + same(T, ["RANK", "GOODS_NO", "GOODS_NAME", "BRAND", "BRAND_NAME", "IS_MLB", "MLB_PRDT_CD",
+               "ITEM_GROUP", "ITEM_CODE", "ITEM_NAME", "ITEM_RANK",
+               "NORMAL_PRICE", "PRICE", "COUPON_PRICE", "FINAL_PRICE", "SALE_RATE", "FINAL_DISCOUNT",
+               "REVIEW_COUNT", "REVIEW_SCORE", "IS_SOLD_OUT", "PRICE_OBSERVED_AT", "IMAGE_URL"])
+    + [col("STYLE_NO", "mp.STYLE_NO", src=(MP, "STYLE_NO")),
+       col("SEASON_YEAR", "mp.SEASON_YEAR", src=(MP, "SEASON_YEAR"), extra="상품 최신 상세 기준(MUSINSA_PRODUCT)"),
+       col("SEASON", "mp.SEASON", src=(MP, "SEASON"), extra="상품 최신 상세 기준(MUSINSA_PRODUCT)")]
+    + same(T, ["BADGES", "CLASSIFICATION_VERSION", "CRAWLED_AT", "LOADED_AT"]),
+    comment=("[용도] 무신사 주간·월간 랭킹 TOP20(카테고리·성별·기간별 원래 순위)에 같은 기간 가격과 MLB 아이템 분류를 붙인 시장 랭킹 분석용 뷰. "
+             "[1행 =] 기간(PERIOD_TYPE·PERIOD) × 성별(GF) × 카테고리(CATEGORY_CODE) × 순위(RANK) 1칸. "
+             "[포함 조건] 원본 전체(필터 없음). 대시보드 아이템 TOP20 만 보려면 ITEM_RANK IS NOT NULL. MLB 상품만은 IS_MLB = TRUE. "
+             "[주의] 주간 PERIOD 는 무신사 기준 목요일. 대분류·소분류(CATEGORY_LEVEL)와 전체·남·녀(GF) 순위가 겹치므로 상품 수를 셀 때 한 조합만 고르거나 COUNT(DISTINCT GOODS_NO). "
+             "[조인 키] GOODS_NO → V_MUSINSA_PRODUCT / MLB_PRDT_CD → 사내 PRDT_CD / ITEM_CODE → V_TREND_ITEM·V_BRAND_PRODUCT / ISO_YEAR·ISO_WEEK → V_TREND_*. "
+             "[갱신] 무신사 랭킹 에이전트 주간 실행(MERGE, 기간별 누적). [원본] FNF.ORG_MLB_AX.MUSINSA_RANKING + MUSINSA_PRODUCT"),
+    frm=f"FROM {SCHEMA}.{T} AS r\nLEFT JOIN {SCHEMA}.{MP} AS mp\n  ON mp.GOODS_NO = r.GOODS_NO",
+    header=["무신사 랭킹 에이전트(Musinsa_rank) 랭킹 + 상품 품번·시즌.",
+            "뺀 컬럼: CONTENT(무신사 기획 콘텐츠 원본 JSON). 필요하면 원본 MUSINSA_RANKING 사용."],
+)
+
+# ── 5. 무신사 상품 ───────────────────────────────────────
+T = "MUSINSA_PRODUCT"
+build(
+    "V_MUSINSA_PRODUCT", T, "p",
+    same(T, ["GOODS_NO", "GOODS_NM", "GOODS_NM_ENG", "STYLE_NO", "BRAND", "BRAND_NAME", "BRAND_NAME_ENG",
+             "IS_MLB", "MLB_PRDT_CD", "MLB_STYLE_ITEM", "ITEM_GROUP", "ITEM_CODE", "ITEM_NAME", "ITEM_BASIS",
+             "CAP_TYPE", "CAP_BASIS", "CAP_SERIES", "GENDERS", "SEASON_YEAR", "SEASON",
+             "CAT1_CODE", "CAT1_TITLE", "CAT2_CODE", "CAT2_TITLE", "BASE_CATEGORY_PATH", "MATERIAL_TEXT"])
+    + [col("NORMAL_PRICE", "p.PRICE:normalPrice::NUMBER", comment="정상가(원). 상세 수집 시점(FETCHED_AT) 값, PRICE JSON 의 normalPrice"),
+       col("SALE_PRICE", "p.PRICE:salePrice::NUMBER", comment="판매가(원). 상세 수집 시점 값, PRICE JSON 의 salePrice"),
+       col("COUPON_PRICE", "p.PRICE:couponPrice::NUMBER", comment="쿠폰 적용가(원). 상세 수집 시점 값, PRICE JSON 의 couponPrice"),
+       col("FINAL_PRICE", "p.PRICE:finalPrice::NUMBER", comment="최종가(원). 상세 수집 시점 값, PRICE JSON 의 finalPrice"),
+       col("FINAL_DISCOUNT_RATE", "p.PRICE:finalDiscount::NUMBER", comment="최종 할인율(%). 상세 수집 시점 값, PRICE JSON 의 finalDiscount. 기간별 가격은 V_MUSINSA_RANKING")]
+    + same(T, ["REVIEW_TOTAL", "REVIEW_SCORE", "SNAP_TOTAL", "PHOTO_TOTAL", "THUMBNAIL_URL", "IMAGES", "LABELS", "MATERIAL",
+               "FIRST_RANKED_DATE", "LAST_RANKED_DATE", "BEST_RANK", "RANKED_PERIODS", "RANKING_RECORD",
+               "FETCHED_AT", "LOADED_AT"]),
+    comment=("[용도] 무신사 랭킹에 한 번이라도 오른 상품의 최신 상세(브랜드·시즌·카테고리·소재·가격·리뷰)와 MLB 아이템 분류. "
+             "[1행 =] 무신사 상품 1개(GOODS_NO). "
+             "[포함 조건] 원본 전체. "
+             "[주의] 가격·리뷰 수는 상세 수집 시점(FETCHED_AT) 1회 값. 기간별 순위·가격은 V_MUSINSA_RANKING. 상세 원문·스냅·사진 후기 원문(DETAIL·SNAPS·REVIEWS)은 용량이 커서 원본 MUSINSA_PRODUCT 에만 있음. "
+             "[조인 키] GOODS_NO → V_MUSINSA_RANKING / MLB_PRDT_CD → 사내 PRDT_CD / ITEM_CODE → V_TREND_ITEM·V_BRAND_PRODUCT. "
+             "[갱신] 무신사 랭킹 에이전트 주간 실행(MERGE). [원본] FNF.ORG_MLB_AX.MUSINSA_PRODUCT"),
+    frm=f"FROM {SCHEMA}.{T} AS p",
+    header=["무신사 랭킹 에이전트 상품 상세. PRICE JSON 을 숫자 컬럼으로 풀어 둠.",
+            "뺀 컬럼: PRICE(풀어 씀)·DETAIL·SNAPS·REVIEWS(대용량 원문)·REVIEWS_FETCHED_AT·ESSENTIAL_FETCHED_AT."],
+)
+
+# ── 6. GTM 최신본 (기존 뷰 정리, 이름·동작 그대로) ─────
+T = "PREP_GTM"
+GTM_COLS = ["UPLOAD_ID", "SOURCE_KEY", "BRD_CD", "SESN", "SEASON_LABEL", "TEAM_CD", "TEAM_NM", "LANE_CD", "LANE_NM",
+            "FUNCTION_NM", "EVENT_DATE", "WEEK_START_DATE", "TASK_TEXT", "DATE_NOTE", "SOURCE_SHEET", "SOURCE_CELL",
+            "SOURCE_ROW", "SOURCE_COL", "HEADER_TEXT", "FILL_COLOR", "FONT_BOLD", "SOURCE_FILE", "SOURCE_URL",
+            "UPLOADED_AT", "TASK_ID", "END_DATE", "IS_DONE", "IS_DRAFT", "TRACK_CD", "MILESTONE", "ORIGIN_KIND",
+            "ORIGIN_REF", "ORIGINAL_SEASON_LABEL", "COMPLETION_STATUS"]
+build(
+    "PREP_GTM_CURRENT", T, "g",
+    same(T, GTM_COLS),
+    comment=("[용도] MLB GTM 캘린더(시즌별 파이프라인·기능별 업무 일정)의 현재 최신본. 일정 조회는 이 뷰를 쓴다. "
+             "[1행 =] 업무 셀 안 한 줄(TASK_TEXT 1개). 같은 업무는 TASK_ID 가 회차와 무관하게 유지. "
+             "[포함 조건] SOURCE_KEY 별 가장 최근 업로드 회차(UPLOADED_AT 최신, 같으면 UPLOAD_ID 큰 값) 전체 스냅샷만. 과거 회차 이력은 원본 PREP_GTM. "
+             "[주의] UPLOADED_AT 은 UTC 값(한국 시간 = +9시간). 노란 셀(IS_DRAFT)은 가안. TEAM_CD = common 은 시즌 공통 기준일정. "
+             "[조인 키] SESN(27S·27F·28S) → 사내 시즌 코드 / TEAM_CD → 파이프라인(outer·inner·bottom·…). "
+             "[갱신] SharePoint 'MLB GTM Calendar_macro.xlsm' 매크로 업로드 버튼 1회마다. [원본] FNF.ORG_MLB_AX.PREP_GTM"),
+    frm=f"FROM {SCHEMA}.{T} AS g",
+    qualify="QUALIFY DENSE_RANK() OVER (\n    PARTITION BY g.SOURCE_KEY\n    ORDER BY g.UPLOADED_AT DESC, g.UPLOAD_ID DESC\n) = 1",
+    header=["GTM 캘린더 업로드 이력(PREP_GTM)에서 원천(SOURCE_KEY)별 최신 업로드 회차만 남긴다.",
+            "2026-12 정리: 동작은 이전 정의와 같고, 줄 정리 + 뷰·컬럼 설명만 추가."],
+)
+
+# ── 7. MLB DNA (Key Meeting Note 주제별 구간) ─────────────
+T, N = "MLB_DNA", "KEY_MEETING_NOTE"
+WEEK_COLS = lambda a: [
+    col("WEEK_START", f"DATEADD(DAY, -6, {a}.END_DT)", comment="기준 주차 시작일(월요일) = END_DT - 6일. V_TREND_*.WEEK_START 와 같은 기준"),
+    col("ISO_YEAR", f"YEAROFWEEKISO({a}.END_DT)", comment="기준 주차 ISO 연도. V_TREND_*·V_MUSINSA_RANKING(주간)의 ISO_YEAR 와 조인"),
+    col("ISO_WEEK", f"WEEKISO({a}.END_DT)", comment="기준 주차 ISO 주차. V_TREND_*·V_MUSINSA_RANKING(주간)의 ISO_WEEK 와 조인"),
+]
+build(
+    "V_MLB_DNA", T, "d",
+    same(T, ["SECTION_ID", "NOTE_ID", "SECTION_ORDER", "END_DT"])
+    + WEEK_COLS("d")
+    + [col("POSTED_AT", "n.POSTED_AT", src=(N, "POSTED_AT"))]
+    + same(T, ["SECTION_TITLE", "DOMAIN_CODE"])
+    + [col("DOMAIN_NAME",
+           "CASE d.DOMAIN_CODE WHEN 'BRAND_STRATEGY' THEN '브랜드 전략' WHEN 'PERFORMANCE' THEN '실적' "
+           "WHEN 'MARKET_TREND' THEN '시장 동향' WHEN 'PRODUCT' THEN '상품' WHEN 'MARKETING' THEN '마케팅' "
+           "WHEN 'RETAIL' THEN '매장' WHEN 'PRODUCT_OPERATIONS' THEN '상품 운영' WHEN 'DATA_AI' THEN '데이터·AI' "
+           "WHEN 'OTHER' THEN '기타' END",
+           comment="DOMAIN_CODE 한글명(브랜드 전략·실적·시장 동향·상품·마케팅·매장·상품 운영·데이터·AI·기타)")]
+    + [col("CATEGORY_CODES", src=(T, "CATEGORY_CODES"),
+           extra="다른 뷰의 ITEM_GROUP(OUTER·INNER·BOTTOM·Headwear·Shoes·Bag·Acc_etc)과는 대소문자가 달라 UPPER(ITEM_GROUP) 로 비교. 필터 예: ARRAY_CONTAINS('OUTER'::VARIANT, CATEGORY_CODES)"),
+       col("SUBCATEGORY_CODES", src=(T, "SUBCATEGORY_CODES"),
+           extra="MLB 품번 아이템 코드(DJ·TR·WJ 등). 일부는 V_TREND_ITEM·V_MUSINSA_*·V_BRAND_PRODUCT 의 ITEM_CODE 와 같은 값이고, 에이전트 분류에 없는 세부 코드도 있음")]
+    + same(T, ["SECTION_TEXT", "ATTACHMENTS"])
+    + [col("ATTACHMENT_COUNT", "COALESCE(ARRAY_SIZE(d.ATTACHMENTS), 0)", comment="ATTACHMENTS 첨부 개수(없으면 0)"),
+       col("SOURCE_URL", "n.SOURCE_URL", src=(N, "SOURCE_URL"))],
+    comment=("[용도] 회장님 Key Meeting Note(Teams) 게시글을 주제별 구간으로 나눈 MLB DNA 원문. 주차·업무 주제·제품군·품목으로 회의 내용을 찾을 때 사용. "
+             "[1행 =] 게시글 안 구간 1개(SECTION_ID = NOTE_ID:SECTION_ORDER). "
+             "[포함 조건] 원본 전체. "
+             "[주의] SECTION_TEXT 는 원문(AI 요약 아님). 한 구간이 여러 제품군·품목에 걸칠 수 있어 CATEGORY_CODES·SUBCATEGORY_CODES 는 배열(LATERAL FLATTEN 또는 ARRAY_CONTAINS 로 필터). CATEGORY_CODES 의 ALL 은 전사·브랜드 공통 내용. "
+             "[조인 키] NOTE_ID → V_KEY_MEETING_NOTE(게시글 전체 원문) / ISO_YEAR·ISO_WEEK → V_TREND_*·V_MUSINSA_RANKING / SUBCATEGORY_CODES 값 → 다른 뷰 ITEM_CODE. "
+             "[갱신] 주간 Key Meeting Note 정제 시. [원본] FNF.ORG_MLB_AX.MLB_DNA + KEY_MEETING_NOTE"),
+    frm=f"FROM {SCHEMA}.{T} AS d\nLEFT JOIN {SCHEMA}.{N} AS n\n  ON n.NOTE_ID = d.NOTE_ID",
+    header=["MLB DNA 구간에 게시 시각·원문 링크·주차 키·주제 한글명·첨부 개수를 붙임.",
+            "게시글 전체 원문(BODY_TEXT)은 길어서 V_KEY_MEETING_NOTE 에 따로 둠."],
+)
+
+build(
+    "V_KEY_MEETING_NOTE", N, "n",
+    same(N, ["NOTE_ID", "END_DT"])
+    + WEEK_COLS("n")
+    + same(N, ["POSTED_AT", "SOURCE_URL"])
+    + [col("SECTION_COUNT", "COALESCE(s.SECTION_COUNT, 0)", comment="이 게시글에서 나온 MLB DNA 구간 수(V_MLB_DNA 행 수)"),
+       col("DOMAIN_CODES", "s.DOMAIN_CODES", comment="이 게시글 구간들의 업무 주제 코드 목록(중복 제거 배열). 값 뜻은 V_MLB_DNA.DOMAIN_CODE")]
+    + same(N, ["BODY_TEXT"]),
+    comment=("[용도] 회장님 Key Meeting Note(Teams) 게시글 전체 원문. 회의 전체 맥락 확인·출처 추적용. "
+             "[1행 =] 게시글 1개(NOTE_ID), 주차(END_DT)당 보통 1개. "
+             "[포함 조건] 원본 전체. "
+             "[주의] BODY_TEXT 는 원문 전체(평균 약 4,500자, AI 요약 아님). 주제·품목별 검색은 구간 단위인 V_MLB_DNA 가 편함. "
+             "[조인 키] NOTE_ID → V_MLB_DNA / ISO_YEAR·ISO_WEEK → V_TREND_*·V_MUSINSA_RANKING. "
+             "[갱신] 주간 Key Meeting Note 정제 시. [원본] FNF.ORG_MLB_AX.KEY_MEETING_NOTE"),
+    frm=(f"FROM {SCHEMA}.{N} AS n\nLEFT JOIN (\n    SELECT NOTE_ID, COUNT(*) AS SECTION_COUNT, ARRAY_AGG(DISTINCT DOMAIN_CODE) AS DOMAIN_CODES\n"
+         f"    FROM {SCHEMA}.{T}\n    GROUP BY NOTE_ID\n) AS s\n  ON s.NOTE_ID = n.NOTE_ID"),
+    header=["Key Meeting Note 게시글 원문 + 주차 키 + 이 게시글의 DNA 구간 수·주제 목록."],
+)

@@ -1,0 +1,91 @@
+"""ORG_MLB_AX 뷰 생성·검증 (서비스 계정 SVC_ORG_MLB_AX 로 실행).
+
+  venv_py311\\Scripts\\python.exe -X utf8 Total_Merchandising_Dashboard\\hub\\sql\\views\\apply_views.py            # 확인만(실행 안 함)
+  venv_py311\\Scripts\\python.exe -X utf8 Total_Merchandising_Dashboard\\hub\\sql\\views\\apply_views.py --apply    # 생성 + 검증
+
+- 접속: hub/sf.py. 계정·역할·키 경로는 Brand_crawling/.env 의 SNOWFLAKE_SVC_* 를 쓴다(ORG_MLB_AX 전용 서비스 계정).
+- 소유 역할을 기존 객체와 같게 하려고 S_RW_ORG_MLB_AX 로 전환을 먼저 시도한다.
+- 검증: 뷰 행 수 = 원본 조건 행 수 / 읽기 역할 S_R_ORG_MLB_AX SELECT 권한 / 모든 컬럼 설명 존재.
+"""
+import argparse, os, sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+HUB = HERE.parents[1]
+F = HUB.parents[1]  # FNF_DATA
+ORDER = ["V_BRAND_PRODUCT", "V_TREND_POST", "V_TREND_ITEM", "V_MUSINSA_RANKING", "V_MUSINSA_PRODUCT", "PREP_GTM_CURRENT",
+         "V_MLB_DNA", "V_KEY_MEETING_NOTE"]
+EXPECT = {  # 뷰 이름: 원본에서 같은 조건으로 센 행 수
+    "V_BRAND_PRODUCT": "SELECT COUNT(*) FROM BRAND_CATALOG_PRODUCT WHERE IS_PHOTO_REVIEWED AND IS_RELEASED",
+    "V_TREND_POST": "SELECT COUNT(*) FROM IG_TREND_POST WHERE IS_LABEL_FINAL AND IS_RELEASED",
+    "V_TREND_ITEM": "SELECT COUNT(*) FROM IG_TREND_ITEM i JOIN IG_TREND_POST p ON p.POST_ID = i.POST_ID "
+                    "WHERE i.IS_LABEL_FINAL AND i.IS_RELEASED AND p.IS_RELEASED",
+    "V_MUSINSA_RANKING": "SELECT COUNT(*) FROM MUSINSA_RANKING",
+    "V_MUSINSA_PRODUCT": "SELECT COUNT(*) FROM MUSINSA_PRODUCT",
+    "PREP_GTM_CURRENT": "SELECT COUNT(*) FROM (SELECT 1 FROM PREP_GTM QUALIFY DENSE_RANK() OVER (PARTITION BY SOURCE_KEY "
+                        "ORDER BY UPLOADED_AT DESC, UPLOAD_ID DESC) = 1)",
+    "V_MLB_DNA": "SELECT COUNT(*) FROM MLB_DNA",
+    "V_KEY_MEETING_NOTE": "SELECT COUNT(*) FROM KEY_MEETING_NOTE",
+}
+
+
+def use_org_account():
+    env = F / "Brand_crawling/.env"
+    vals = {}
+    for line in env.read_text(encoding="utf-8").splitlines():
+        if "=" in line and not line.lstrip().startswith("#"):
+            k, v = line.split("=", 1)
+            vals[k.strip()] = v.strip().strip("'\"")
+    os.environ.setdefault("TMD_SF_USER", vals["SNOWFLAKE_SVC_USER"])
+    os.environ.setdefault("TMD_SF_ROLE", vals["SNOWFLAKE_SVC_ROLE"])
+    os.environ.setdefault("TMD_SF_P8_PATH", vals["SNOWFLAKE_SVC_P8_PATH"])
+
+
+def statements(view):
+    text = (HERE / f"{view}.sql").read_text(encoding="utf-8")
+    return [s.strip() for s in text.split(";\n") if s.strip() and not all(l.startswith("--") for l in s.strip().splitlines())]
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--apply", action="store_true")
+    ap.add_argument("--only", nargs="*", default=ORDER)
+    a = ap.parse_args()
+
+    use_org_account()
+    sys.path.insert(0, str(HUB))
+    import sf
+    con = sf.connect()
+    cur = con.cursor()
+    try:
+        try:
+            cur.execute("USE ROLE S_RW_ORG_MLB_AX")
+        except Exception as ex:
+            print(f"! S_RW_ORG_MLB_AX 전환 실패, 기본 역할 사용: {ex}")
+        print("접속:", cur.execute("SELECT CURRENT_USER(), CURRENT_ROLE()").fetchone())
+        if not a.apply:
+            for v in a.only:
+                print(f"- {v}: 문장 {len(statements(v))}개 (실행 안 함, --apply 로 실행)")
+            return
+        ok = True
+        for v in a.only:
+            for s in statements(v):
+                cur.execute(s)
+            n_view = cur.execute(f"SELECT COUNT(*) FROM {v}").fetchone()[0]
+            n_src = cur.execute(EXPECT[v]).fetchone()[0]
+            miss = cur.execute("SELECT COUNT_IF(COMMENT IS NULL OR COMMENT = ''), COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS "
+                               "WHERE TABLE_SCHEMA = 'ORG_MLB_AX' AND TABLE_NAME = %s", (v,)).fetchone()
+            grants = cur.execute(f"SHOW GRANTS ON VIEW {v}").fetchall()
+            read_ok = any(g[1] == "SELECT" and g[5] == "S_R_ORG_MLB_AX" for g in grants)
+            owner = next((g[5] for g in grants if g[1] == "OWNERSHIP"), "?")
+            good = n_view == n_src and miss[0] == 0 and read_ok
+            ok &= good
+            print(f"{'OK ' if good else 'NG '} {v:<20} 행 {n_view:>7,} (원본 조건 {n_src:,}) · 설명 없는 컬럼 {miss[0]}/{miss[1]} "
+                  f"· 읽기권한 {'있음' if read_ok else '없음'} · 소유 {owner}")
+        print("완료" if ok else "확인 필요 항목 있음")
+    finally:
+        con.close()
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,1126 @@
+{
+ "BRAND_CATALOG_PRODUCT": {
+  "BRAND": {
+   "type": "TEXT",
+   "comment": "공식 브랜드명"
+  },
+  "RELEASE_DIR": {
+   "type": "TEXT",
+   "comment": "운영 릴리스 디렉터리 이름"
+  },
+  "GARMENT_LENGTH": {
+   "type": "TEXT",
+   "comment": "garment_length 대표값. 신뢰도 0.65 이상, Brand 확장 용어 포함"
+  },
+  "LABEL_METHOD": {
+   "type": "TEXT",
+   "comment": "codex_direct, name_mapping, legacy_api"
+  },
+  "SYNC_ID": {
+   "type": "TEXT",
+   "comment": "마지막으로 반영한 동기화 ID"
+  },
+  "PRODUCT_URL": {
+   "type": "TEXT",
+   "comment": "공식 상품 페이지 주소"
+  },
+  "IS_PHOTO_REVIEWED": {
+   "type": "BOOLEAN",
+   "comment": "정확한 공식 사진으로 Codex가 직접 검수한 경우 TRUE"
+  },
+  "COLLAR_TYPE": {
+   "type": "TEXT",
+   "comment": "collar_type 대표값. 신뢰도 0.65 이상, Brand 확장 용어 포함"
+  },
+  "VISIBLE_EVIDENCE": {
+   "type": "TEXT",
+   "comment": "공식 이미지에서 구조를 뒷받침하는 관찰"
+  },
+  "COLOR": {
+   "type": "TEXT",
+   "comment": "color_family 대표값. 신뢰도 0.65 이상, Brand 확장 용어 포함"
+  },
+  "DESIGN_CONFIDENCE": {
+   "type": "FLOAT",
+   "comment": "Design Type 판정 신뢰도"
+  },
+  "ITEM_CODE": {
+   "type": "TEXT",
+   "comment": "온톨로지 라우팅을 적용한 MLB 품목 코드"
+  },
+  "ROUND_OBSERVATION": {
+   "type": "TEXT",
+   "comment": "라운드 URL 관측 결과"
+  },
+  "FIRST_SEEN_AT": {
+   "type": "TIMESTAMP_NTZ",
+   "comment": "동기화가 확인한 최초 카탈로그 시각(한국 시각)"
+  },
+  "IMAGE_URL": {
+   "type": "TEXT",
+   "comment": "공식 상품 이미지 원본 주소"
+  },
+  "OBSERVED_ROUND": {
+   "type": "DATE",
+   "comment": "URL 관측 결과를 평가한 라운드"
+  },
+  "SLEEVE_LENGTH": {
+   "type": "TEXT",
+   "comment": "sleeve_length 대표값. 신뢰도 0.65 이상, Brand 확장 용어 포함"
+  },
+  "PATTERN": {
+   "type": "TEXT",
+   "comment": "pattern 대표값. 신뢰도 0.65 이상, Brand 확장 용어 포함"
+  },
+  "DESIGN_TYPE_KEY": {
+   "type": "TEXT",
+   "comment": "온톨로지의 축과 패밀리를 포함한 전체 키"
+  },
+  "LAST_SEEN_AT": {
+   "type": "TIMESTAMP_NTZ",
+   "comment": "공식 목록 또는 초기 운영 카탈로그의 마지막 확인 시각(한국 시각)"
+  },
+  "__TABLE__": {
+   "type": "BASE TABLE",
+   "comment": "브랜드 카탈로그 상품 URL당 한 행. 분석에는 IS_PHOTO_REVIEWED = TRUE만 사용. 이탈 상품은 IS_RELEASED = FALSE로 보존."
+  },
+  "HEEL_TYPE": {
+   "type": "TEXT",
+   "comment": "heel_type 대표값. 신뢰도 0.65 이상, Brand 확장 용어 포함"
+  },
+  "LOADED_AT": {
+   "type": "TIMESTAMP_NTZ",
+   "comment": "Snowflake 적재 한국 시각"
+  },
+  "PRODUCT_ID": {
+   "type": "TEXT",
+   "comment": "정규화된 공식 URL의 SHA-256 앞 16자리"
+  },
+  "MEDIA_S3_KEY": {
+   "type": "TEXT",
+   "comment": "검증된 공식 이미지 원본의 S3 키"
+  },
+  "SILHOUETTE": {
+   "type": "TEXT",
+   "comment": "silhouette 대표값. 신뢰도 0.65 이상, Brand 확장 용어 포함"
+  },
+  "GENDER_SCOPE": {
+   "type": "TEXT",
+   "comment": "공식 카탈로그 성별 범위"
+  },
+  "NECKLINE": {
+   "type": "TEXT",
+   "comment": "neckline 대표값. 신뢰도 0.65 이상, Brand 확장 용어 포함"
+  },
+  "CATALOG_PRESENCE": {
+   "type": "TEXT",
+   "comment": "공식 목록과의 대조 상태"
+  },
+  "MEDIA_URL": {
+   "type": "TEXT",
+   "comment": "검증된 공식 이미지 원본의 CloudFront 주소"
+  },
+  "FIT": {
+   "type": "TEXT",
+   "comment": "fit 대표값. 신뢰도 0.65 이상, Brand 확장 용어 포함"
+  },
+  "ITEM_LABEL": {
+   "type": "TEXT",
+   "comment": "MLB 품목 표시명"
+  },
+  "BAG_STRUCTURE": {
+   "type": "TEXT",
+   "comment": "bag_structure 대표값. 신뢰도 0.65 이상, Brand 확장 용어 포함"
+  },
+  "ITEM_GROUP": {
+   "type": "TEXT",
+   "comment": "Trend 및 무신사와 비교하는 MLB 중분류"
+  },
+  "TOE_SHAPE": {
+   "type": "TEXT",
+   "comment": "toe_shape 대표값. 신뢰도 0.65 이상, Brand 확장 용어 포함"
+  },
+  "CATALOG_SEASON": {
+   "type": "TEXT",
+   "comment": "공식 목록 관측과 기존 기준본으로 확인한 시즌"
+  },
+  "PRODUCT_NAME_KO": {
+   "type": "TEXT",
+   "comment": "한글 상품명"
+  },
+  "LIFESTYLE": {
+   "type": "TEXT",
+   "comment": "대시보드 라이프스타일 그룹"
+  },
+  "UNCERTAINTY_NOTES": {
+   "type": "VARIANT",
+   "comment": "가림, 화각, 불확실성 등 판정 주석"
+  },
+  "SOURCE_IMAGE_SHA256": {
+   "type": "TEXT",
+   "comment": "공식 대표 이미지의 원본 응답 SHA-256. 라운드 변경 대조에 사용"
+  },
+  "BAG_CARRY_STYLE": {
+   "type": "TEXT",
+   "comment": "bag_carry_style 대표값. 신뢰도 0.65 이상, Brand 확장 용어 포함"
+  },
+  "REVIEW_IMAGE_SHA256": {
+   "type": "TEXT",
+   "comment": "검수에 실제 열어 본 이미지 바이트 SHA-256"
+  },
+  "PRODUCT_NAME": {
+   "type": "TEXT",
+   "comment": "상품명"
+  },
+  "MATERIAL": {
+   "type": "TEXT",
+   "comment": "visible_material 대표값. 신뢰도 0.65 이상, Brand 확장 용어 포함"
+  },
+  "ONTOLOGY_SHA256": {
+   "type": "TEXT",
+   "comment": "판정 시 사용한 온톨로지 또는 릴리스 온톨로지 SHA-256"
+  },
+  "DESIGN_TYPE_LABEL": {
+   "type": "TEXT",
+   "comment": "Design Type 표시명"
+  },
+  "DESIGN_TYPE": {
+   "type": "TEXT",
+   "comment": "구조 기반 Design Type 키의 마지막 토큰"
+  },
+  "IS_RELEASED": {
+   "type": "BOOLEAN",
+   "comment": "현재 운영 데이터에 포함되고 공식 이탈 확정이 없는 경우 TRUE"
+  },
+  "PARENT_KIND": {
+   "type": "TEXT",
+   "comment": "MLB 대분류"
+  },
+  "PRICE_TEXT": {
+   "type": "TEXT",
+   "comment": "공식 판매가 표시 원문"
+  },
+  "ATTRIBUTES": {
+   "type": "VARIANT",
+   "comment": "모든 관측 축의 용어 키와 신뢰도"
+  },
+  "DESIGN_FAMILY": {
+   "type": "TEXT",
+   "comment": "Design Type 구조 패밀리"
+  }
+ },
+ "MUSINSA_RANKING": {
+  "GOODS_NO": {
+   "type": "NUMBER",
+   "comment": "무신사 상품번호 → MUSINSA_PRODUCT.GOODS_NO"
+  },
+  "FINAL_DISCOUNT": {
+   "type": "FLOAT",
+   "comment": "최종 할인율"
+  },
+  "CRAWLED_AT": {
+   "type": "TIMESTAMP_NTZ",
+   "comment": "랭킹 수집 시각"
+  },
+  "SALE_RATE": {
+   "type": "FLOAT",
+   "comment": "할인율"
+  },
+  "PERIOD_TYPE": {
+   "type": "TEXT",
+   "comment": "weekly/monthly"
+  },
+  "REVIEW_COUNT": {
+   "type": "NUMBER",
+   "comment": "같은 기간 리뷰 수"
+  },
+  "CLASSIFICATION_VERSION": {
+   "type": "TEXT",
+   "comment": "MLB 아이템 분류 기준 버전"
+  },
+  "ISO_WEEK": {
+   "type": "NUMBER",
+   "comment": "주간 ISO 주차(월간 NULL)"
+  },
+  "LOADED_AT": {
+   "type": "TIMESTAMP_NTZ",
+   "comment": "Snowflake 적재 시각"
+  },
+  "ITEM_CODE": {
+   "type": "TEXT",
+   "comment": "상품의 MLB 아이템 코드(대시보드 분류)"
+  },
+  "PRICE_OBSERVED_AT": {
+   "type": "TIMESTAMP_NTZ",
+   "comment": "가격 관측 시각"
+  },
+  "FINAL_PRICE": {
+   "type": "NUMBER",
+   "comment": "최종가"
+  },
+  "ITEM_NAME": {
+   "type": "TEXT",
+   "comment": "MLB 아이템명"
+  },
+  "CONTENT": {
+   "type": "VARIANT",
+   "comment": "무신사 기획 콘텐츠(원본)"
+  },
+  "NORMAL_PRICE": {
+   "type": "NUMBER",
+   "comment": "같은 기간 정상가"
+  },
+  "MLB_PRDT_CD": {
+   "type": "TEXT",
+   "comment": "MLB 품번(사내 PRDT_CD 조인키, MLB만)"
+  },
+  "CATEGORY_TITLE": {
+   "type": "TEXT",
+   "comment": "무신사 카테고리명"
+  },
+  "IS_MLB": {
+   "type": "BOOLEAN",
+   "comment": "MLB / MLB KIDS 상품"
+  },
+  "IS_SOLD_OUT": {
+   "type": "BOOLEAN",
+   "comment": "품절"
+  },
+  "PERIOD_DATE": {
+   "type": "DATE",
+   "comment": "주간=기준 목요일, 월간=그 달 1일"
+  },
+  "PARENT_CATEGORY_CODE": {
+   "type": "TEXT",
+   "comment": "상위 대분류 코드"
+  },
+  "GOODS_NAME": {
+   "type": "TEXT",
+   "comment": "랭킹 시점 상품명"
+  },
+  "ITEM_GROUP": {
+   "type": "TEXT",
+   "comment": "상품의 MLB 그룹(OUTER/INNER/BOTTOM/Headwear/Shoes/Bag/Acc_etc)"
+  },
+  "COUPON_PRICE": {
+   "type": "NUMBER",
+   "comment": "쿠폰가"
+  },
+  "BRAND": {
+   "type": "TEXT",
+   "comment": "무신사 브랜드 id"
+  },
+  "GF": {
+   "type": "TEXT",
+   "comment": "A 전체 / M 남성 / F 여성"
+  },
+  "REVIEW_SCORE": {
+   "type": "FLOAT",
+   "comment": "리뷰 점수(0~100)"
+  },
+  "PERIOD": {
+   "type": "TEXT",
+   "comment": "주간=무신사 기준 목요일 YYYYMMDD, 월간=YYYYMM"
+  },
+  "PRICE": {
+   "type": "NUMBER",
+   "comment": "같은 기간 판매가"
+  },
+  "RANK": {
+   "type": "NUMBER",
+   "comment": "무신사 원래 순위"
+  },
+  "ITEM_RANK": {
+   "type": "NUMBER",
+   "comment": "대시보드 아이템 TOP20 순위(이 행이 그 순위의 근거일 때만, 아니면 NULL)"
+  },
+  "ISO_YEAR": {
+   "type": "NUMBER",
+   "comment": "주간 ISO 연도(월간 NULL)"
+  },
+  "CATEGORY_CODE": {
+   "type": "TEXT",
+   "comment": "무신사 카테고리 코드(3자리 대분류, 6자리 소분류)"
+  },
+  "IMAGE_URL": {
+   "type": "TEXT",
+   "comment": "대표 이미지 URL"
+  },
+  "BRAND_NAME": {
+   "type": "TEXT",
+   "comment": "브랜드명"
+  },
+  "PARENT_CATEGORY_TITLE": {
+   "type": "TEXT",
+   "comment": "상위 대분류명"
+  },
+  "__TABLE__": {
+   "type": "BASE TABLE",
+   "comment": "무신사 주간·월간 랭킹 TOP20 (카테고리·성별·기간별 원래 순위) + 카테고리명·같은 기간 가격·MLB 아이템·대시보드 아이템 순위. 아이템 TOP20 = ITEM_RANK IS NOT NULL"
+  },
+  "BADGES": {
+   "type": "VARIANT",
+   "comment": "같은 기간 다른 분류 순위 배지(무신사 원본)"
+  }
+ },
+ "IG_TREND_ITEM": {
+  "ASSET_INDEX": {
+   "type": "NUMBER",
+   "comment": "캐러셀 내 순서(0부터)"
+  },
+  "COLLAR_TYPE": {
+   "type": "TEXT",
+   "comment": "칼라"
+  },
+  "COLOR": {
+   "type": "TEXT",
+   "comment": "색상(color_family). 여러 개면 confidence 최고값, 전체는 ATTRIBUTES"
+  },
+  "ROUTE_SET_ID": {
+   "type": "TEXT",
+   "comment": "ITEM_CODE 계산에 쓴 라우팅 규칙 ID"
+  },
+  "SYNC_ID": {
+   "type": "TEXT",
+   "comment": "마지막 반영 동기화 ID"
+  },
+  "REGION_HINT": {
+   "type": "TEXT",
+   "comment": "이미지 내 위치 힌트"
+  },
+  "IS_CORE": {
+   "type": "BOOLEAN",
+   "comment": "핵심 카테고리(Outer·Inner·Bottom·Shoes·Bag·Headwear)"
+  },
+  "POST_ID": {
+   "type": "TEXT",
+   "comment": "게시물 키 → IG_TREND_POST"
+  },
+  "DESIGN_TYPE": {
+   "type": "TEXT",
+   "comment": "디자인 타입(예: bomber_jacket). 비어 있으면 NULL"
+  },
+  "PHYSICAL_ITEM_REF": {
+   "type": "TEXT",
+   "comment": "물리 아이템 참조. 신발 한 켤레는 두 행이 같은 디자인"
+  },
+  "ONTOLOGY_ID": {
+   "type": "TEXT",
+   "comment": "라벨에 쓰인 온톨로지 ID"
+  },
+  "TOE_SHAPE": {
+   "type": "TEXT",
+   "comment": "신발 앞코"
+  },
+  "LOADED_AT": {
+   "type": "TIMESTAMP_NTZ",
+   "comment": "Snowflake 적재 시각(KST)"
+  },
+  "ASSET_ID": {
+   "type": "TEXT",
+   "comment": "캐러셀 이미지 ID"
+  },
+  "IS_RELEASED": {
+   "type": "BOOLEAN",
+   "comment": "소속 이미지가 공개 릴리스에 포함"
+  },
+  "NECKLINE": {
+   "type": "TEXT",
+   "comment": "넥라인"
+  },
+  "DESIGN_TYPE_KEY": {
+   "type": "TEXT",
+   "comment": "디자인 통제어 전체 키(design_type.<family>.<term>)"
+  },
+  "GARMENT_LENGTH": {
+   "type": "TEXT",
+   "comment": "기장"
+  },
+  "UNCERTAINTY_NOTES": {
+   "type": "VARIANT",
+   "comment": "NOT_VISIBLE·DECIDING·BASE_FIX 등 노트 배열"
+  },
+  "VISIBLE_EVIDENCE": {
+   "type": "VARIANT",
+   "comment": "시각 근거 문장 배열"
+  },
+  "ATTRIBUTES": {
+   "type": "VARIANT",
+   "comment": "전체 속성 {axis: [{term, term_key, confidence, is_trend_eligible}]}. 위 컬럼에 없는 축 포함"
+  },
+  "MATERIAL": {
+   "type": "TEXT",
+   "comment": "보이는 소재(visible_material)"
+  },
+  "PATTERN": {
+   "type": "TEXT",
+   "comment": "패턴"
+  },
+  "IS_LABEL_FINAL": {
+   "type": "BOOLEAN",
+   "comment": "소속 이미지 라벨 확정. 분석은 TRUE만 사용"
+  },
+  "ITEM_CODE": {
+   "type": "TEXT",
+   "comment": "집계용 아이템 코드(디자인 라우팅 반영). MUSINSA_*.ITEM_CODE와 같은 체계"
+  },
+  "PARENT_KIND": {
+   "type": "TEXT",
+   "comment": "Apparel / ACC"
+  },
+  "__TABLE__": {
+   "type": "BASE TABLE",
+   "comment": "이미지 속 물리 아이템 1개 = 1행. 트렌드 수는 COUNT(DISTINCT POST_ID)로 센다(캐러셀 중복 제거). 반응 합계는 IG_TREND_POST에서"
+  },
+  "ITEM_GROUP": {
+   "type": "TEXT",
+   "comment": "OUTER/INNER/BOTTOM/Headwear/Shoes/Bag/Acc_etc. MUSINSA_*.ITEM_GROUP과 같은 값"
+  },
+  "MEDIA_URL": {
+   "type": "TEXT",
+   "comment": "이 이미지의 CloudFront URL(S3 보관 전이면 NULL)"
+  },
+  "DESIGN_CONFIDENCE": {
+   "type": "FLOAT",
+   "comment": "디자인 confidence(0~1)"
+  },
+  "BASE_ITEM_CODE": {
+   "type": "TEXT",
+   "comment": "Base 판정 아이템 코드 원문(ITEM_CODE와 다를 수 있음)"
+  },
+  "IS_NOT_VISIBLE": {
+   "type": "BOOLEAN",
+   "comment": "가려져서 디자인을 비워 둔 아이템(NOT_VISIBLE: 노트)"
+  },
+  "IS_DESIGN_TREND_ELIGIBLE": {
+   "type": "BOOLEAN",
+   "comment": "트렌드 집계 대상 디자인(confidence ≥ 0.7, 제외 용어 아님)"
+  },
+  "SUBJECT_REF": {
+   "type": "TEXT",
+   "comment": "착용 인물 참조(primary_subject 등)"
+  },
+  "BAG_CARRY_STYLE": {
+   "type": "TEXT",
+   "comment": "가방 착용 방식"
+  },
+  "DESIGN_TYPE_LABEL": {
+   "type": "TEXT",
+   "comment": "디자인 타입 영문 라벨"
+  },
+  "SLEEVE_LENGTH": {
+   "type": "TEXT",
+   "comment": "소매 길이"
+  },
+  "PERMALINK": {
+   "type": "TEXT",
+   "comment": "게시물 링크"
+  },
+  "BASE_ITEM_CONFIDENCE": {
+   "type": "FLOAT",
+   "comment": "Base 판정 confidence(0~1)"
+  },
+  "FIT": {
+   "type": "TEXT",
+   "comment": "핏"
+  },
+  "DESIGN_FAMILY": {
+   "type": "TEXT",
+   "comment": "디자인 family(jacket, pants, shoe 등)"
+  },
+  "WEEK_START": {
+   "type": "DATE",
+   "comment": "게시 주 월요일(KST)"
+  },
+  "USERNAME": {
+   "type": "TEXT",
+   "comment": "계정명"
+  },
+  "ITEM_ID": {
+   "type": "TEXT",
+   "comment": "Detail instance_id 원문(asset_id:<접미>)"
+  },
+  "SEPARATION_EVIDENCE": {
+   "type": "VARIANT",
+   "comment": "인접 아이템과 구분한 근거 배열"
+  },
+  "ISO_WEEK": {
+   "type": "NUMBER",
+   "comment": "게시 주 ISO 주차"
+  },
+  "PUBLISHED_DATE": {
+   "type": "DATE",
+   "comment": "게시일(KST)"
+  },
+  "ITEM_LABEL": {
+   "type": "TEXT",
+   "comment": "아이템 표시명(CT · Coat 등)"
+  },
+  "HEEL_TYPE": {
+   "type": "TEXT",
+   "comment": "굽"
+  },
+  "SILHOUETTE": {
+   "type": "TEXT",
+   "comment": "실루엣"
+  },
+  "ISO_YEAR": {
+   "type": "NUMBER",
+   "comment": "게시 주 ISO 연도"
+  },
+  "PRESENTATION_CONTEXT": {
+   "type": "TEXT",
+   "comment": "worn / carried / held. Apparel은 worn만"
+  }
+ },
+ "IG_TREND_POST": {
+  "MEDIA_PRODUCT_TYPE": {
+   "type": "TEXT",
+   "comment": "FEED / REELS 등"
+  },
+  "ACCOUNT_FOLLOWERS": {
+   "type": "NUMBER",
+   "comment": "계정 팔로워 수(최신 프로필 기준)"
+  },
+  "IS_LABEL_FINAL": {
+   "type": "BOOLEAN",
+   "comment": "모든 이미지 라벨 확정. 분석은 TRUE만 사용"
+  },
+  "SYNC_ID": {
+   "type": "TEXT",
+   "comment": "마지막 반영 동기화 ID(YYYYMMDD_HHMMSS KST)"
+  },
+  "IS_RELEASED": {
+   "type": "BOOLEAN",
+   "comment": "현재 공개 대시보드 릴리스에 포함"
+  },
+  "__TABLE__": {
+   "type": "BASE TABLE",
+   "comment": "트렌드 대시보드 인스타그램 게시물(1행 = 게시물). 이미지·S3 위치는 ASSETS, 아이템은 IG_TREND_ITEM"
+  },
+  "LABEL_STAGE": {
+   "type": "TEXT",
+   "comment": "collected / labeling / final"
+  },
+  "ITEM_CODES": {
+   "type": "VARIANT",
+   "comment": "게시물에 나온 집계용 아이템 코드 목록(최종 라벨, 중복 제거)"
+  },
+  "METRICS_OBSERVED_AT": {
+   "type": "TIMESTAMP_NTZ",
+   "comment": "반응 수치 관측 시각(KST). 원천에 없으면 NULL"
+  },
+  "DESIGN_TYPES": {
+   "type": "VARIANT",
+   "comment": "게시물에 나온 트렌드 대상 디자인 타입 목록(중복 제거)"
+  },
+  "ACCOUNT_NAME": {
+   "type": "TEXT",
+   "comment": "프로필 표시 이름"
+  },
+  "VIEW_COUNT": {
+   "type": "NUMBER",
+   "comment": "조회 수(영상만, 없으면 NULL)"
+  },
+  "ASSET_COUNT_TOTAL": {
+   "type": "NUMBER",
+   "comment": "캐러셀 전체 이미지 수(6번째 이후 포함)"
+  },
+  "WEEK_START": {
+   "type": "DATE",
+   "comment": "게시 주 월요일(KST)"
+  },
+  "METRICS_HISTORY": {
+   "type": "VARIANT",
+   "comment": "반응 수치 이력 [{observed_at, like_count, comments_count, view_count, followers}]. 관측 시각이 바뀔 때마다 추가"
+  },
+  "COMMENTS_COUNT": {
+   "type": "NUMBER",
+   "comment": "댓글 수(최신값)"
+  },
+  "COVER_MEDIA_URL": {
+   "type": "TEXT",
+   "comment": "대표(첫) 이미지 CloudFront URL(S3 보관 전이면 NULL)"
+  },
+  "USERNAME": {
+   "type": "TEXT",
+   "comment": "인스타그램 계정명(@ 제외)"
+  },
+  "ASSET_COUNT_LABELED": {
+   "type": "NUMBER",
+   "comment": "라벨 대상 이미지 수(캐러셀 제한 이전 게시물은 5 초과 가능)"
+  },
+  "ASSET_COUNT_SKIPPED": {
+   "type": "NUMBER",
+   "comment": "캐러셀 5장 제한으로 라벨하지 않은 이미지 수"
+  },
+  "PUBLISHED_AT_KST": {
+   "type": "TIMESTAMP_NTZ",
+   "comment": "게시 시각(KST)"
+  },
+  "CAPTION": {
+   "type": "TEXT",
+   "comment": "게시물 캡션 원문"
+  },
+  "LIKE_COUNT": {
+   "type": "NUMBER",
+   "comment": "좋아요 수(METRICS_OBSERVED_AT 시점 최신값)"
+  },
+  "ENGAGEMENT_RATE": {
+   "type": "FLOAT",
+   "comment": "ENGAGEMENT_TOTAL / 수집 시 팔로워 수"
+  },
+  "ISO_WEEK": {
+   "type": "NUMBER",
+   "comment": "게시 주 ISO 주차. MUSINSA_RANKING.ISO_WEEK와 조인"
+  },
+  "PERMALINK": {
+   "type": "TEXT",
+   "comment": "게시물 링크"
+  },
+  "PUBLISHED_DATE": {
+   "type": "DATE",
+   "comment": "게시일(KST)"
+  },
+  "ASSET_COUNT_FASHION": {
+   "type": "NUMBER",
+   "comment": "최종 판정 결과 아이템이 1개 이상인 이미지 수"
+  },
+  "LOADED_AT": {
+   "type": "TIMESTAMP_NTZ",
+   "comment": "Snowflake 적재 시각(KST)"
+  },
+  "ISO_YEAR": {
+   "type": "NUMBER",
+   "comment": "게시 주 ISO 연도(KST, 월요일 시작). MUSINSA_RANKING.ISO_YEAR와 조인"
+  },
+  "MEDIA_TYPE": {
+   "type": "TEXT",
+   "comment": "IMAGE / VIDEO / CAROUSEL_ALBUM"
+  },
+  "POST_ID": {
+   "type": "TEXT",
+   "comment": "Instagram 미디어 ID(게시물 키). IG_TREND_ITEM.POST_ID와 조인"
+  },
+  "FOLLOWERS_AT_COLLECTION": {
+   "type": "NUMBER",
+   "comment": "반응 수치 수집 시 계정 팔로워 수"
+  },
+  "ASSETS": {
+   "type": "VARIANT",
+   "comment": "이미지 목록 [{asset_id, asset_index, media_type, base_status, detail_status, is_label_final, item_count, is_archived, s3_object_key, media_url, source_sha256, source_bytes, width, height, is_released}]"
+  },
+  "ENGAGEMENT_TOTAL": {
+   "type": "NUMBER",
+   "comment": "LIKE_COUNT + COMMENTS_COUNT. 반응 합계는 이 테이블에서 계산"
+  }
+ },
+ "PREP_GTM": {
+  "COMPLETION_STATUS": {
+   "type": "TEXT",
+   "comment": "완료 상태 텍스트 (완료 / 완료 미확인)"
+  },
+  "SOURCE_KEY": {
+   "type": "TEXT",
+   "comment": "원천 구분 키. GTM 캘린더 매크로 = MLB_GTM_CALENDAR"
+  },
+  "UPLOAD_ID": {
+   "type": "TEXT",
+   "comment": "업로드 회차 ID(UUID). 업로드 버튼 1회 = 1개 ID"
+  },
+  "ORIGIN_KIND": {
+   "type": "TEXT",
+   "comment": "일정 출처 유형: USER(직접 입력), EXCEL, REFERENCE_DRAFT, REFERENCE_EXPANSION, PIPELINE_SPLIT, HTML_TABLE, HTML_NOTE"
+  },
+  "SESN": {
+   "type": "TEXT",
+   "comment": "시즌 코드 (예: 27S, 27F, 28S)"
+  },
+  "HEADER_TEXT": {
+   "type": "TEXT",
+   "comment": "원천 열 머리글 (파이프라인/기능)"
+  },
+  "ORIGIN_REF": {
+   "type": "TEXT",
+   "comment": "출처 근거 설명 (최대 2,000자)"
+  },
+  "UPLOADED_AT": {
+   "type": "TIMESTAMP_NTZ",
+   "comment": "업로드 시각 (TIMESTAMP_NTZ, UTC 기준 값. 한국 시간 = +9시간)"
+  },
+  "SOURCE_COL": {
+   "type": "NUMBER",
+   "comment": "원천 엑셀 열 번호 (ACC_ETC = 126~138)"
+  },
+  "SOURCE_CELL": {
+   "type": "TEXT",
+   "comment": "원천 엑셀 셀 주소 (예: DV120)"
+  },
+  "ORIGINAL_SEASON_LABEL": {
+   "type": "TEXT",
+   "comment": "최초 자료상의 시즌 라벨 (예: 28SS 가안, 27SS 원본 전개)"
+  },
+  "IS_DRAFT": {
+   "type": "BOOLEAN",
+   "comment": "가안 여부 (노란 입력)"
+  },
+  "WEEK_START_DATE": {
+   "type": "DATE",
+   "comment": "EVENT_DATE가 속한 주의 월요일"
+  },
+  "LANE_CD": {
+   "type": "TEXT",
+   "comment": "입력 블록 코드. 파이프라인 행은 TEAM_CD와 같고, 공통 일정은 shared_<TRACK_CD>"
+  },
+  "SOURCE_ROW": {
+   "type": "NUMBER",
+   "comment": "원천 엑셀 행 번호"
+  },
+  "TASK_TEXT": {
+   "type": "TEXT",
+   "comment": "업무 내용. 셀 안 줄바꿈 한 줄 = 1행"
+  },
+  "DATE_NOTE": {
+   "type": "TEXT",
+   "comment": "날짜 비고 (현재 미사용)"
+  },
+  "TRACK_CD": {
+   "type": "TEXT",
+   "comment": "일정 트랙: MAIN, SECOND(2nd TS), SECOND_2, MAIN_ADD, MAIN_NEW, Q2"
+  },
+  "SOURCE_FILE": {
+   "type": "TEXT",
+   "comment": "업로드에 사용한 파일명. 별도 프로세스 업로드라 임시 사본명 snapshot.xlsm 으로 기록됨"
+  },
+  "SOURCE_URL": {
+   "type": "TEXT",
+   "comment": "원본 통합문서 SharePoint 주소"
+  },
+  "EVENT_DATE": {
+   "type": "DATE",
+   "comment": "일정 날짜 (시즌 시트 A열 날짜)"
+  },
+  "MILESTONE": {
+   "type": "TEXT",
+   "comment": "주요 마일스톤 구분 (수주회, 품평, 품평1차, 품평2차). 해당 없으면 빈 값"
+  },
+  "LANE_NM": {
+   "type": "TEXT",
+   "comment": "입력 블록 이름 (공통 일정 구역명 등)"
+  },
+  "FUNCTION_NM": {
+   "type": "TEXT",
+   "comment": "담당 기능: Team, MD, Design, Fabric, Sourcing, Chn / SEA, Cate Oper / MKT"
+  },
+  "TASK_ID": {
+   "type": "TEXT",
+   "comment": "업무 고유 ID. 업로드 회차가 바뀌어도 같은 업무는 같은 ID 유지"
+  },
+  "SEASON_LABEL": {
+   "type": "TEXT",
+   "comment": "시즌 시트명 (27SS, 27SS 2nd TS, 27FW, 27FW 2nd TS, 28SS, 28SS 2nd TS, Spot)"
+  },
+  "TEAM_NM": {
+   "type": "TEXT",
+   "comment": "파이프라인 표시명 (Outer ... Shoes, ACC_ETC, 시즌 기준일정)"
+  },
+  "FILL_COLOR": {
+   "type": "TEXT",
+   "comment": "원천 셀 배경색 #RRGGBB (노랑 #FFF2CC 등은 가안 표시)"
+  },
+  "END_DATE": {
+   "type": "DATE",
+   "comment": "종료일 (현재 EVENT_DATE와 동일한 하루 일정)"
+  },
+  "TEAM_CD": {
+   "type": "TEXT",
+   "comment": "파이프라인 코드: outer, inner, bottom, sweater, denim, headwear, bag, shoes, acc_etc / common = 시즌 기준일정(공통)"
+  },
+  "IS_DONE": {
+   "type": "BOOLEAN",
+   "comment": "완료 체크 여부 (셀 체크박스)"
+  },
+  "BRD_CD": {
+   "type": "TEXT",
+   "comment": "브랜드 코드 (M = MLB)"
+  },
+  "SOURCE_SHEET": {
+   "type": "TEXT",
+   "comment": "원천 엑셀 시트명"
+  },
+  "FONT_BOLD": {
+   "type": "BOOLEAN",
+   "comment": "원천 셀 굵게 여부"
+  },
+  "__TABLE__": {
+   "type": "BASE TABLE",
+   "comment": "MLB GTM 캘린더 업로드 이력. 원천: SharePoint FMLMLB23FGTM2 사이트 \"MLB GTM Calendar_macro.xlsm\"의 GTM_RAW(업무 셀 한 줄=1행). 매크로 Snowflake 업로드 버튼 1회마다 전체 스냅샷을 새 UPLOAD_ID로 INSERT(삭제 없음). 최신본 조회는 PREP_GTM_CURRENT 뷰 사용."
+  }
+ },
+ "MUSINSA_PRODUCT": {
+  "ITEM_NAME": {
+   "type": "TEXT",
+   "comment": "MLB 아이템명"
+  },
+  "RANKED_PERIODS": {
+   "type": "NUMBER",
+   "comment": "오른 기간 수(주간+월간)"
+  },
+  "CAP_SERIES": {
+   "type": "TEXT",
+   "comment": "MLB 모자 시리즈"
+  },
+  "REVIEW_TOTAL": {
+   "type": "NUMBER",
+   "comment": "상세 시점 리뷰 수"
+  },
+  "ITEM_CODE": {
+   "type": "TEXT",
+   "comment": "대시보드가 분류한 MLB 아이템 코드"
+  },
+  "FETCHED_AT": {
+   "type": "TIMESTAMP_NTZ",
+   "comment": "상세 수집 시각"
+  },
+  "MLB_STYLE_ITEM": {
+   "type": "TEXT",
+   "comment": "MLB 품번 3~4번째 글자 아이템 코드"
+  },
+  "MATERIAL_TEXT": {
+   "type": "TEXT",
+   "comment": "소재 혼용률"
+  },
+  "CAP_BASIS": {
+   "type": "TEXT",
+   "comment": "모자 분류 근거"
+  },
+  "BRAND_NAME_ENG": {
+   "type": "TEXT",
+   "comment": "브랜드 영문명"
+  },
+  "CAT2_CODE": {
+   "type": "TEXT",
+   "comment": "상품 상세 중분류 코드"
+  },
+  "ESSENTIAL_FETCHED_AT": {
+   "type": "TIMESTAMP_NTZ",
+   "comment": "소재 수집 시각"
+  },
+  "CAP_TYPE": {
+   "type": "TEXT",
+   "comment": "모자 세부 유형"
+  },
+  "IS_MLB": {
+   "type": "BOOLEAN",
+   "comment": "MLB / MLB KIDS"
+  },
+  "THUMBNAIL_URL": {
+   "type": "TEXT",
+   "comment": "대표 이미지 URL"
+  },
+  "CAT1_TITLE": {
+   "type": "TEXT",
+   "comment": "상품 상세 대분류"
+  },
+  "BRAND": {
+   "type": "TEXT",
+   "comment": "무신사 브랜드 id"
+  },
+  "MATERIAL": {
+   "type": "VARIANT",
+   "comment": "핏·두께 등 속성"
+  },
+  "SNAPS": {
+   "type": "VARIANT",
+   "comment": "스냅 최대 20개 [{id,ord,thumbnail,media,like,view,gender,height}] (작성자 정보 없음)"
+  },
+  "__TABLE__": {
+   "type": "BASE TABLE",
+   "comment": "무신사 랭킹에 오른 상품(최신 상세) + MLB 아이템 분류 + MLB_PRDT_CD + 상세·스냅·사진 후기 원본 + 랭킹 요약"
+  },
+  "REVIEWS_FETCHED_AT": {
+   "type": "TIMESTAMP_NTZ",
+   "comment": "후기 수집 시각"
+  },
+  "IMAGES": {
+   "type": "VARIANT",
+   "comment": "이미지 URL 목록"
+  },
+  "PHOTO_TOTAL": {
+   "type": "NUMBER",
+   "comment": "사진 후기 수"
+  },
+  "SNAP_TOTAL": {
+   "type": "NUMBER",
+   "comment": "스냅 수"
+  },
+  "GOODS_NM_ENG": {
+   "type": "TEXT",
+   "comment": "영문 상품명"
+  },
+  "LAST_RANKED_DATE": {
+   "type": "DATE",
+   "comment": "마지막으로 오른 기간"
+  },
+  "BASE_CATEGORY_PATH": {
+   "type": "TEXT",
+   "comment": "상세 분류 경로"
+  },
+  "MLB_PRDT_CD": {
+   "type": "TEXT",
+   "comment": "MLB 품번(styleNo '-' 앞) → 사내 PRDT_CD 조인키"
+  },
+  "STYLE_NO": {
+   "type": "TEXT",
+   "comment": "브랜드 품번(styleNo)"
+  },
+  "GENDERS": {
+   "type": "VARIANT",
+   "comment": "상세 성별"
+  },
+  "REVIEW_SCORE": {
+   "type": "FLOAT",
+   "comment": "만족도"
+  },
+  "RANKING_RECORD": {
+   "type": "VARIANT",
+   "comment": "무신사 집계 역대 최고 순위"
+  },
+  "DETAIL": {
+   "type": "VARIANT",
+   "comment": "상세 페이지 상품 정보 원본(brandInfo 국가 등)"
+  },
+  "ITEM_GROUP": {
+   "type": "TEXT",
+   "comment": "MLB 그룹"
+  },
+  "ITEM_BASIS": {
+   "type": "TEXT",
+   "comment": "아이템 분류 근거"
+  },
+  "SEASON": {
+   "type": "TEXT",
+   "comment": "시즌"
+  },
+  "CAT2_TITLE": {
+   "type": "TEXT",
+   "comment": "상품 상세 중분류"
+  },
+  "GOODS_NM": {
+   "type": "TEXT",
+   "comment": "상품명"
+  },
+  "GOODS_NO": {
+   "type": "NUMBER",
+   "comment": "무신사 상품번호"
+  },
+  "REVIEWS": {
+   "type": "VARIANT",
+   "comment": "사진 후기 [{no,ord,grade,content(300자),option,past_date,like,images}] (작성자 정보 없음)"
+  },
+  "BEST_RANK": {
+   "type": "NUMBER",
+   "comment": "무신사 원래 순위 중 최고"
+  },
+  "SEASON_YEAR": {
+   "type": "TEXT",
+   "comment": "시즌 연도"
+  },
+  "FIRST_RANKED_DATE": {
+   "type": "DATE",
+   "comment": "처음 랭킹에 오른 기간"
+  },
+  "LOADED_AT": {
+   "type": "TIMESTAMP_NTZ",
+   "comment": "Snowflake 적재 시각"
+  },
+  "CAT1_CODE": {
+   "type": "TEXT",
+   "comment": "상품 상세 대분류 코드"
+  },
+  "BRAND_NAME": {
+   "type": "TEXT",
+   "comment": "브랜드명"
+  },
+  "PRICE": {
+   "type": "VARIANT",
+   "comment": "상세 시점 가격"
+  },
+  "LABELS": {
+   "type": "VARIANT",
+   "comment": "상품 라벨"
+  }
+ },
+ "MLB_DNA": {
+  "__TABLE__": {
+   "type": "BASE TABLE",
+   "comment": "MLB DNA의 AI 검색·답변용 주제별 원문 데이터. 구간당 1행이며 END_DT로 기준 주차를 조회하고 NOTE_ID로 KEY_MEETING_NOTE의 전체 원문에 연결."
+  },
+  "SECTION_ID": {
+   "type": "TEXT",
+   "comment": "구간 식별자. NOTE_ID:SECTION_ORDER 형식이며 기본키."
+  },
+  "NOTE_ID": {
+   "type": "TEXT",
+   "comment": "소속 게시글 식별자. KEY_MEETING_NOTE.NOTE_ID에 연결."
+  },
+  "SECTION_ORDER": {
+   "type": "NUMBER",
+   "comment": "게시글 내 구간 순서."
+  },
+  "SECTION_TITLE": {
+   "type": "TEXT",
+   "comment": "목차 번호를 제거한 원문 제목. 상위·하위 제목은 /로 구분."
+  },
+  "DOMAIN_CODE": {
+   "type": "TEXT",
+   "comment": "구간의 핵심 업무 주제 코드. BRAND_STRATEGY(브랜드 전략), PERFORMANCE(실적), MARKET_TREND(시장 동향), PRODUCT(상품), MARKETING(마케팅), RETAIL(매장), PRODUCT_OPERATIONS(상품 운영), DATA_AI(데이터·AI), OTHER(기타) 중 1개."
+  },
+  "CATEGORY_CODES": {
+   "type": "ARRAY",
+   "comment": "관련 제품군 코드 배열. OUTER, INNER, BOTTOM, SHOES, BAG, HEADWEAR, ACC_ETC, ALL(-> 전사·브랜드 공통 내용)."
+  },
+  "SUBCATEGORY_CODES": {
+   "type": "ARRAY",
+   "comment": "관련 사내 세부 품목 코드 배열. 특정 품목을 지정하지 않으면 빈 배열 []."
+  },
+  "SECTION_TEXT": {
+   "type": "TEXT",
+   "comment": "해당 구간의 원문 본문. (AI 요약문 X)"
+  },
+  "ATTACHMENTS": {
+   "type": "VARIANT",
+   "comment": "구간 관련 첨부 목록. [{file_name: 원본 파일명, url: 기존 OneDrive/SharePoint 링크}] 형식이며 연결된 첨부가 없으면 []."
+  },
+  "END_DT": {
+   "type": "DATE",
+   "comment": "기준 주차 종료일(일요일)"
+  }
+ },
+ "KEY_MEETING_NOTE": {
+  "__TABLE__": {
+   "type": "BASE TABLE",
+   "comment": "Key Meeting Note 게시글 전체 원문. 게시글당 1행이며 MLB DNA의 전체 맥락 확인·출처 추적·재정제에 사용."
+  },
+  "NOTE_ID": {
+   "type": "TEXT",
+   "comment": "원본 Teams 게시글 식별자이며 기본키. MLB_DNA.NOTE_ID와 연결."
+  },
+  "POSTED_AT": {
+   "type": "TIMESTAMP_TZ",
+   "comment": "원본 Teams 게시 시각. 업무 기준 주차는 END_DT로 관리."
+  },
+  "SOURCE_URL": {
+   "type": "TEXT",
+   "comment": "원본 Teams 게시글 링크."
+  },
+  "BODY_TEXT": {
+   "type": "TEXT",
+   "comment": "게시글 전체 원문. (AI 요약문 X)"
+  },
+  "END_DT": {
+   "type": "DATE",
+   "comment": "기준 주차 종료일(일요일)"
+  }
+ }
+}

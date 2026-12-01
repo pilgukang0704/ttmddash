@@ -1,0 +1,98 @@
+-- V_MUSINSA_RANKING: 생성기 build_view_sql.py 가 만든 파일. 직접 고치지 말고 생성기를 고친 뒤 다시 만든다.
+CREATE OR REPLACE VIEW FNF.ORG_MLB_AX.V_MUSINSA_RANKING (
+    PERIOD_TYPE             COMMENT 'weekly/monthly',
+    PERIOD                  COMMENT '주간=무신사 기준 목요일 YYYYMMDD, 월간=YYYYMM',
+    PERIOD_DATE             COMMENT '주간=기준 목요일, 월간=그 달 1일',
+    ISO_YEAR                COMMENT '주간 ISO 연도(월간 NULL)',
+    ISO_WEEK                COMMENT '주간 ISO 주차(월간 NULL)',
+    GF                      COMMENT 'A 전체 / M 남성 / F 여성',
+    GF_NAME                 COMMENT '성별 구분 한글명(GF: A=전체, M=남성, F=여성). 전체(A) 순위는 남성·여성을 합친 별도 순위라 A·M·F 를 함께 더하지 말 것',
+    CATEGORY_CODE           COMMENT '무신사 카테고리 코드(3자리 대분류, 6자리 소분류)',
+    CATEGORY_TITLE          COMMENT '무신사 카테고리명',
+    PARENT_CATEGORY_CODE    COMMENT '상위 대분류 코드',
+    PARENT_CATEGORY_TITLE   COMMENT '상위 대분류명',
+    CATEGORY_LEVEL          COMMENT '카테고리 단계(CATEGORY_CODE 3자리=대분류, 6자리=소분류). 같은 상품이 대분류·소분류 순위에 모두 나올 수 있으므로 집계 시 한 단계만 고를 것',
+    RANK                    COMMENT '무신사 원래 순위',
+    GOODS_NO                COMMENT '무신사 상품번호 → MUSINSA_PRODUCT.GOODS_NO',
+    GOODS_NAME              COMMENT '랭킹 시점 상품명',
+    BRAND                   COMMENT '무신사 브랜드 id',
+    BRAND_NAME              COMMENT '브랜드명',
+    IS_MLB                  COMMENT 'MLB / MLB KIDS 상품',
+    MLB_PRDT_CD             COMMENT 'MLB 품번(사내 PRDT_CD 조인키, MLB만)',
+    ITEM_GROUP              COMMENT '상품의 MLB 그룹(OUTER/INNER/BOTTOM/Headwear/Shoes/Bag/Acc_etc)',
+    ITEM_CODE               COMMENT '상품의 MLB 아이템 코드(대시보드 분류)',
+    ITEM_NAME               COMMENT 'MLB 아이템명',
+    ITEM_RANK               COMMENT '대시보드 아이템 TOP20 순위(이 행이 그 순위의 근거일 때만, 아니면 NULL)',
+    NORMAL_PRICE            COMMENT '같은 기간 정상가',
+    PRICE                   COMMENT '같은 기간 판매가',
+    COUPON_PRICE            COMMENT '쿠폰가',
+    FINAL_PRICE             COMMENT '최종가',
+    SALE_RATE               COMMENT '할인율',
+    FINAL_DISCOUNT          COMMENT '최종 할인율',
+    REVIEW_COUNT            COMMENT '같은 기간 리뷰 수',
+    REVIEW_SCORE            COMMENT '리뷰 점수(0~100)',
+    IS_SOLD_OUT             COMMENT '품절',
+    PRICE_OBSERVED_AT       COMMENT '가격 관측 시각',
+    IMAGE_URL               COMMENT '대표 이미지 URL',
+    STYLE_NO                COMMENT '브랜드 품번(styleNo)',
+    SEASON_YEAR             COMMENT '시즌 연도. 상품 최신 상세 기준(MUSINSA_PRODUCT)',
+    SEASON                  COMMENT '시즌. 상품 최신 상세 기준(MUSINSA_PRODUCT)',
+    BADGES                  COMMENT '같은 기간 다른 분류 순위 배지(무신사 원본)',
+    CLASSIFICATION_VERSION  COMMENT 'MLB 아이템 분류 기준 버전',
+    CRAWLED_AT              COMMENT '랭킹 수집 시각',
+    LOADED_AT               COMMENT 'Snowflake 적재 시각'
+)
+COPY GRANTS
+COMMENT = '[용도] 무신사 주간·월간 랭킹 TOP20(카테고리·성별·기간별 원래 순위)에 같은 기간 가격과 MLB 아이템 분류를 붙인 시장 랭킹 분석용 뷰. [1행 =] 기간(PERIOD_TYPE·PERIOD) × 성별(GF) × 카테고리(CATEGORY_CODE) × 순위(RANK) 1칸. [포함 조건] 원본 전체(필터 없음). 대시보드 아이템 TOP20 만 보려면 ITEM_RANK IS NOT NULL. MLB 상품만은 IS_MLB = TRUE. [주의] 주간 PERIOD 는 무신사 기준 목요일. 대분류·소분류(CATEGORY_LEVEL)와 전체·남·녀(GF) 순위가 겹치므로 상품 수를 셀 때 한 조합만 고르거나 COUNT(DISTINCT GOODS_NO). [조인 키] GOODS_NO → V_MUSINSA_PRODUCT / MLB_PRDT_CD → 사내 PRDT_CD / ITEM_CODE → V_TREND_ITEM·V_BRAND_PRODUCT / ISO_YEAR·ISO_WEEK → V_TREND_*. [갱신] 무신사 랭킹 에이전트 주간 실행(MERGE, 기간별 누적). [원본] FNF.ORG_MLB_AX.MUSINSA_RANKING + MUSINSA_PRODUCT'
+AS
+/*
+  무신사 랭킹 에이전트(Musinsa_rank) 랭킹 + 상품 품번·시즌.
+  뺀 컬럼: CONTENT(무신사 기획 콘텐츠 원본 JSON). 필요하면 원본 MUSINSA_RANKING 사용.
+*/
+SELECT
+    r.PERIOD_TYPE,
+    r.PERIOD,
+    r.PERIOD_DATE,
+    r.ISO_YEAR,
+    r.ISO_WEEK,
+    r.GF,
+    CASE r.GF WHEN 'A' THEN '전체' WHEN 'M' THEN '남성' WHEN 'F' THEN '여성' END  AS GF_NAME,
+    r.CATEGORY_CODE,
+    r.CATEGORY_TITLE,
+    r.PARENT_CATEGORY_CODE,
+    r.PARENT_CATEGORY_TITLE,
+    IFF(LENGTH(r.CATEGORY_CODE) = 3, '대분류', '소분류')  AS CATEGORY_LEVEL,
+    r.RANK,
+    r.GOODS_NO,
+    r.GOODS_NAME,
+    r.BRAND,
+    r.BRAND_NAME,
+    r.IS_MLB,
+    r.MLB_PRDT_CD,
+    r.ITEM_GROUP,
+    r.ITEM_CODE,
+    r.ITEM_NAME,
+    r.ITEM_RANK,
+    r.NORMAL_PRICE,
+    r.PRICE,
+    r.COUPON_PRICE,
+    r.FINAL_PRICE,
+    r.SALE_RATE,
+    r.FINAL_DISCOUNT,
+    r.REVIEW_COUNT,
+    r.REVIEW_SCORE,
+    r.IS_SOLD_OUT,
+    r.PRICE_OBSERVED_AT,
+    r.IMAGE_URL,
+    mp.STYLE_NO,
+    mp.SEASON_YEAR,
+    mp.SEASON,
+    r.BADGES,
+    r.CLASSIFICATION_VERSION,
+    r.CRAWLED_AT,
+    r.LOADED_AT
+FROM FNF.ORG_MLB_AX.MUSINSA_RANKING AS r
+LEFT JOIN FNF.ORG_MLB_AX.MUSINSA_PRODUCT AS mp
+  ON mp.GOODS_NO = r.GOODS_NO;
+
+GRANT SELECT ON VIEW FNF.ORG_MLB_AX.V_MUSINSA_RANKING TO ROLE S_R_ORG_MLB_AX;
