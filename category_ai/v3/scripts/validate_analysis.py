@@ -3,6 +3,7 @@
 사용: python -X utf8 validate_analysis.py DJ [TR ...]
 종료코드 1 = 오류 있음.
 """
+MKT_SCARCE = 6   # 12/6: 팩 market_items 가 이보다 적으면 시장 인용 최소 수를 있는 만큼으로
 import collections, json, re, sys
 from pathlib import Path
 
@@ -209,6 +210,7 @@ def validate(item):
 
     # derived
     derived_vals = set()
+    _derived_unknown = []
     for d in an.get("derived") or []:
         try:
             got = safe_eval(d.get("expr", ""))
@@ -218,7 +220,7 @@ def validate(item):
                 errs.append(f"derived '{d.get('name')}': {d.get('expr')} = {got:.3f} ≠ {d.get('value')}")
             for n in nums_in(d.get("expr", "")):
                 if not known(n, PACK_NUMS[item] | WEB_NUMS[item]):
-                    warns.append(f"derived '{d.get('name')}' 식의 숫자 {n} 출처 불명")
+                    _derived_unknown.append((d.get('name'), n))   # 12/6: 계산식(alloc) 값이면 아래에서 빼고 경고
         except Exception as e:  # noqa: BLE001
             errs.append(f"derived '{d.get('name')}' 계산 실패: {e}")
 
@@ -357,8 +359,10 @@ def validate(item):
                     errs.append(f"{tag}: numbers 항목에 label·value 필요")
             if p.get("source") in ("한국 시장", "경쟁사", "SNS"):
                 imgs = p.get("images") or []
-                if len(imgs) < 3:
-                    errs.append(f"{tag}: 사진 3장 이상 필요(현재 {len(imgs)})")
+                _nmi = len(pack.get("market_items") or {})
+                _ineed = (0 if _nmi < 3 else 3) if _nmi < MKT_SCARCE else 3   # 12/6: 시장 상품이 거의 없는 아이템(RS_28S 1개)은 있는 만큼
+                if len(imgs) < _ineed:
+                    errs.append(f"{tag}: 사진 {_ineed}장 이상 필요(현재 {len(imgs)})")
             for im in p.get("images") or []:
                 if not im.get("img") or im["img"] not in pack_txt:
                     errs.append(f"{tag}: 이미지 주소가 pack에 없음 — {str(im.get('img'))[:60]}")
@@ -562,6 +566,7 @@ def validate(item):
             for c in cs:
                 if c not in mi_:
                     errs.append(f"{path}.cites: {c} 는 pack market_items 에 없음")
+            need = (0 if len(mi_) < 3 else min(need, len(mi_))) if len(mi_) < MKT_SCARCE else need   # 12/6: 시장 상품 희소(3개 미만이면 같은 상품을 여러 곳에 억지로 달지 않는다)
             if len([c for c in cs if c in mi_]) < need:
                 errs.append(f"{path}: 시장 상품 인용 cites {need}개 이상 필요(현재 {len(cs)}) — 문장이 말하는 실제 상품을 find_market.py 로 찾아 달기(3-I ①)")
         for i, w in enumerate(sit.get("why") or []):
@@ -588,7 +593,7 @@ def validate(item):
         for st_ in (an.get("bridge") or {}).get("steps") or []:
             for ad in st_.get("add") or []:
                 rm = ad.get("ref_market") or []
-                if (not rm and not core) or any(c not in mi_ for c in rm):
+                if (not rm and not core and len(mi_) >= MKT_SCARCE) or any(c not in mi_ for c in rm):
                     errs.append(f"bridge add '{ad.get('name')}': ref_market(겨냥하는 시장 상품 1~3개, market_items id) 필요(3-I ③)")
     TFROM = re.compile(r"^(판매|한국과 중국|한국 시장|중국 시장|경쟁사|SNS|VOC|MLB DNA|기사|AI 판단 I\d+)$")
     for gname, lst in (("strategy.lines", (an.get("strategy") or {}).get("lines") or []), ("next_plan", [] if core else (an.get("next_plan") or []))):
@@ -797,6 +802,8 @@ def validate(item):
         for c in ci:
             if c not in mi_:
                 errs.append(f"{path}.cites: {c} 는 market_items 에 없음")
+        if len(mi_) < MKT_SCARCE:
+            need = min(need, len(pr) + len(mi_))
         if len(pr) + len(ci) < need:
             errs.append(f"{path}: 상품 카드(products+cites) {need}개 이상 필요(현재 {len(pr) + len(ci)}) — 3-N")
     for i, w in enumerate(sit.get("why") or []):
@@ -807,7 +814,7 @@ def validate(item):
           errs.append("directions.answer_refs 없음 — 27F 답을 보여 주는 상품 카드(3-N ②)")
     else:
         _refs(ar_, "directions.answer_refs", 4)
-        if len(ar_.get("products") or []) < 2 or len(ar_.get("cites") or []) < 2:
+        if len(ar_.get("products") or []) < 2 or len(ar_.get("cites") or []) < min(2, len(mi_) if len(mi_) < MKT_SCARCE else 2):
             errs.append("directions.answer_refs: MLB 품번 2개 이상 + 시장 상품 2개 이상(3-N ②)")
         if not ar_.get("why"):
             errs.append("directions.answer_refs.why 없음")
@@ -1197,6 +1204,9 @@ def validate(item):
                 continue
             if all(any(abs(o_ - a) <= max(1, a * 0.001) for a in allowed_v if a) for o_ in _ops) and abs(_val - float(_d.get("value") or 0)) <= 1:
                 allowed_v.add(abs(round(_val)))
+    for _nm, _n in _derived_unknown:
+        if not any(abs(float(_n) - a) <= max(1, a * 0.001) for a in allowed_v if a):
+            warns.append(f"derived '{_nm}' 식의 숫자 {_n} 출처 불명")
     PCS = re.compile(r"(\d{1,3}(?:,\d{3})+|\d{3,})\s*(?:장|pcs)(?![A-Za-z])")   # 12/6: 'pcs' 로 쓴 숫자도 3-U 검사(전에는 '장'만 봐서 빠져나감)
     bad_pcs = []
     for p_, s_ in walk_texts(an):
@@ -1321,8 +1331,9 @@ def validate(item):
     all_codes = cy_codes | {x["part_cd"] for x in pack["internal"]["styles"]["ny_all"]}
     for i, p in enumerate(pts):
         pr = p.get("products") or []
-        if p.get("source") in ("자사 판매", "지역", "라벨") and not 3 <= len(pr) <= 6:
-            errs.append(f"situation.points[{i}]({p.get('source')}): products 판매 시즌 품번 3~6개 필요(현재 {len(pr)}) — 사진 카드(3-F ④)")
+        _need = min(3, len(cy_codes))   # 12/6: 판매 시즌 품번이 3개 미만인 작은 아이템(PD 2개)은 있는 만큼
+        if p.get("source") in ("자사 판매", "지역", "라벨") and not _need <= len(pr) <= 6:
+            errs.append(f"situation.points[{i}]({p.get('source')}): products 판매 시즌 품번 {_need}~6개 필요(현재 {len(pr)}) — 사진 카드(3-F ④)")
         for c in pr:
             if c not in cy_codes:
                 errs.append(f"situation.points[{i}].products: {c} 는 pack 판매 시즌 품번이 아님")
@@ -1388,6 +1399,45 @@ def validate(item):
                     _web(v)
         _web(an)
         used_web &= all_web
+        # 12/6: S/S·F/W 두 페이지가 한 조사 파일을 같이 쓰면(WS_web.md) 다른 시즌 절에서만 쓰인 출처는 분모에서 뺀다
+        body = wf.read_text(encoding="utf-8").split("## 출처 목록", 1)[0]
+        secs = re.split(r"^(#{2,3} .*)$", body, flags=re.M)
+        if re.search(r"F/W|가을·겨울", body) and re.search(r"S/S|봄·여름", body):
+            ss_page = bool(re.search(r"_\d\dS$", str(an.get("stem") or item)))
+            SS_H, FW_H = re.compile(r"S/S|봄·여름|SS2\d"), re.compile(r"F/W|가을·겨울|FW2\d")
+            own, other, h2, h3 = set(), set(), "", ""
+            for chunk in secs:
+                if re.match(r"^## ", chunk or ""):
+                    h2, h3 = chunk, ""
+                    continue
+                if re.match(r"^### ", chunk or ""):
+                    h3 = chunk
+                    continue
+                h = h3 if (SS_H.search(h3) or FW_H.search(h3)) else h2
+                refs = set(re.findall(r"\[(\d+)\]", chunk or ""))
+                is_ss, is_fw = bool(SS_H.search(h)), bool(FW_H.search(h))
+                if is_ss and not is_fw:
+                    (own if ss_page else other).update(refs)
+                elif is_fw and not is_ss:
+                    (other if ss_page else own).update(refs)
+                else:   # 시즌 없는 절(경쟁사 표 등): 줄 단위로 시즌 글자를 본다
+                    LSS = re.compile(r"\(S/S\)|26S|27S|SS2\d|봄|여름|린넨|시어서커|냉감")
+                    LFW = re.compile(r"\(F/W\)|26F|27F|FW2\d|가을|겨울|플란넬|코듀로이")
+                    for ln_ in (chunk or "").splitlines():
+                        r_ = set(re.findall(r"\[(\d+)\]", ln_))
+                        if not r_:
+                            continue
+                        ss_, fw_ = bool(LSS.search(ln_)), bool(LFW.search(ln_))
+                        if ss_ and not fw_:
+                            (own if ss_page else other).update(r_)
+                        elif fw_ and not ss_:
+                            (other if ss_page else own).update(r_)
+                        else:
+                            own.update(r_)
+            only_other = (other - own) & all_web
+            if only_other:
+                all_web = all_web - only_other
+                used_web &= all_web
         if all_web and len(used_web) / len(all_web) < 0.7 and not core:
             miss = sorted(all_web - used_web, key=int)
             errs.append(f"기사 활용 부족: 조사한 출처 {len(all_web)}개 중 {len(used_web)}개만 인용(70% 이상 필요) — 안 쓴 번호 {miss}")
@@ -1438,6 +1488,11 @@ def validate(item):
              "중국 VOC": not pack.get("voc_chn"),
              "무신사 후기": not (pack["market"]["musinsa"].get("reviews") or {}).get("themes"), "컬러": not pack["internal"].get("color")}
     MIN = {"라벨 축": 40, "스타일 목록": 15, "무신사": 8, "경쟁사 카탈로그": 6, "인스타": 6, "웹 기사": 12, "중국 VOC": 4, "공통 기준": 4, "컬러": 3, "무신사 후기": 3, "사내 요약": 6, "전략서": 3, "회의 원문": 2, "브랜드 DNA": 6, "중국 지사 리포트": 10}
+    if len(pack.get("market_items") or {}) < MKT_SCARCE:   # 12/6: 시장 상품 희소 — 시장 묶음 최소 인용을 3으로
+        for _k in ("무신사", "경쟁사 카탈로그", "인스타"):
+            if _k in MIN:
+                MIN[_k] = min(MIN[_k], 3)
+        warns.append(f"시장 상품 희소 모드: market_items {len(pack.get('market_items') or {})}개 — 시장 인용 최소 수를 있는 만큼으로 낮춤(페이지에 '시장 자료 없음 — 이유'를 밝혔는지 독자 검토에서 확인)")
     for nm, need in ({} if core else MIN).items():
         if empty.get(nm):
             continue
@@ -1500,7 +1555,336 @@ def validate(item):
         for sect in ("summary", "next_plan", "decisions", "gaps"):
             if "bridge" in json.dumps([{k: v for k, v in x.items() if k != "evidence"} for x in an.get(sect) or []], ensure_ascii=False):
                 errs.append(f"{sect}: 화면 문장에 내부 용어 'bridge' — '모델 수 변화표'로 쓴다")
+    try:   # 12/6 사실 대조(독립 재검토 오류 종류): TAG 범위·RAW 모델 수·지역 판매율·순위·S/S 의 F/W 근거
+        errs += _fact_checks(item, an, pack)
+    except Exception as _efc:  # noqa: BLE001
+        warns.append(f"사실 대조 검사 실패: {_efc}")
     return errs, warns, n_ev
+
+
+# ═══ 12/6 사실 대조 검사(독립 재검토에서 찾은 오류 종류 — review/_independent_findings_1206.md) ═══
+# 확실한 패턴만 본다: TAG 범위 · RAW 모델 수 · 지역 판매율 · '가장 많이 늘리는 칸' · S/S 페이지의 F/W 근거
+_FC_SKIP = {"evidence", "refs", "derived", "styles", "styles_27f", "gap_ids", "plan_ids", "winners", "losers", "img", "url", "links", "cites", "trace", "glossary"}
+_FC_SEG = re.compile(r"(?<!\d)\.\s+|\s·\s|;\s|\n")
+_FC_RNG = re.compile(r"(\d[\d,]*(?:\.\d)?)\s*(만\s*)?(원|위안)?\s*[~∼]\s*(\d[\d,]*(?:\.\d)?)\s*(만\s*)?(원|위안)")
+_FC_MKT = re.compile(r"티몰|무신사|경쟁|가운데|상위|카탈로그|브랜드|FILA|Nike|나이키|아디다스|lululemon|룰루레몬|MISS|ONLY|MO&Co|기사|시장|유니클로")
+_FC_CHG = re.compile(r"제외|내림|낮춤|낮춘|낮춰|올림|올린|올려|조정|바꿔|바꾼|바꾸")
+_FC_AX = ("lifestyle", "FIT_INFO1", "NECK_TYPE", "GRAPHIC", "PRDT_WEIGHT", "SLOT2_NM", "WEAVE", "TYPE", "LENGTH_NM")
+_FC_GEN = {"여성": "women's", "남성": "men's"}
+
+
+def _fc_leaves(o, p="", ctx=None):
+    """화면 문장(문자열 잎) + 문맥 라이프스타일(strategy.lines[].line · plan_top.lifestyles[].value)."""
+    if isinstance(o, dict):
+        c = o.get("line") if isinstance(o.get("line"), str) else (o.get("value") if ("models_to" in o and isinstance(o.get("value"), str)) else ctx)
+        for k, v in o.items():
+            if k in _FC_SKIP:
+                continue
+            yield from _fc_leaves(v, f"{p}.{k}", c)
+    elif isinstance(o, list):
+        for i, v in enumerate(o):
+            yield from _fc_leaves(v, f"{p}[{i}]", ctx)
+    elif isinstance(o, str):
+        yield p, o, ctx
+
+
+def _fact_checks(item, an, pack):
+    errs = []
+    st_ = (pack.get("internal") or {}).get("styles") or {}
+    ny = st_.get("ny_all") or []
+    if not ny:
+        return errs
+    base = (pack.get("meta") or {}).get("ny") or ""
+    plan = ((pack.get("meta") or {}).get("seasons") or {}).get("plan") or ""
+    lifes = sorted({(x.get("labels") or {}).get("lifestyle") for x in ny} - {None, "", "TBA"}, key=len, reverse=True)
+    PT = an.get("plan_top") or {}
+    LSD = {x.get("value"): x for x in PT.get("lifestyles") or [] if isinstance(x.get("value"), str)}
+    leaves = list(_fc_leaves(an))
+
+    # ① TAG 범위 — 문장의 'TAG/정가/RAW a~b원(위안)' 이 그 라이프스타일(없으면 RAW 전체)·지역의 기준 시즌 RAW 실제 TAG 와 맞나
+    def _prices(life, cur, scope):
+        k = "tag_price" if cur == "원" else "tag_price_chn"
+        out = set()
+        for x in ny:
+            if life and (x.get("labels") or {}).get("lifestyle") != life:
+                continue
+            o = {"KOR": x.get("ord_kor") or 0, "CHN": x.get("ord_chn") or 0}.get(scope)
+            if o is None:
+                o = (x.get("ord_kor") or 0) + (x.get("ord_chn") or 0) + (x.get("ord_gvl") or 0)
+            if o > 0 and x.get(k):
+                out.add(float(x[k]))
+        return sorted(out)
+    def _covers(seg, cur, pr):
+        got = []
+        for mm in re.finditer(r"(\d[\d,]*(?:\.\d)?)\s*(만\s*)?" + cur, seg):
+            got.append(float(mm.group(1).replace(",", "")) * (10000 if mm.group(2) else 1))
+        for mm in _FC_RNG.finditer(seg):
+            if mm.group(6) == cur:
+                got.append(float(mm.group(1).replace(",", "")) * (10000 if (mm.group(2) or mm.group(5)) and float(mm.group(1).replace(",", "")) < 1000 else 1))
+        return bool(got) and min(got) == pr[0] and max(got) == pr[-1]
+    for p, t, ctx in leaves:
+        for seg in _FC_SEG.split(t):
+            for m in _FC_RNG.finditer(seg):
+                cur = m.group(6)
+                b = float(m.group(4).replace(",", "")) * (10000 if m.group(5) else 1)
+                a = float(m.group(1).replace(",", "")) * (10000 if (m.group(2) or (m.group(5) and float(m.group(1).replace(",", "")) < 1000)) else 1)
+                pre, post = seg[max(0, m.start() - 30):m.start()], seg[m.end():m.end() + 25]
+                if not (re.search(r"TAG|정가|RAW", pre) or "RAW" in post) or _FC_MKT.search(pre):
+                    continue
+                if re.search(r"원대|구간|가격대", pre) or post.startswith("대"):
+                    continue   # 가격 구간(10~14만원대) 표기
+                if m.group(5) and a % 10000 == 0 and b % 10000 == 0:
+                    continue   # 12/6: '5~7만 원' 같은 만원 단위 구간 이름(실제 TAG 는 59,000 처럼 끝자리가 있다)
+                if _FC_CHG.search(seg):
+                    continue   # '(…제외)' · 가격을 내리는/바꾸는 제안은 예외
+                life, pos = None, -1
+                for L in lifes:
+                    i_ = seg[:m.start()].rfind(L)
+                    if i_ > pos:
+                        pos, life = i_, L
+                if life is None and isinstance(ctx, str) and ctx in lifes:
+                    life = ctx
+                if life is None and not ("RAW" in pre or "RAW" in post):
+                    continue   # 라이프스타일 없이 전체 범위와 비교하는 것은 'RAW' 가 범위 바로 앞뒤에 있을 때만
+                if ".regions.KOR." in p or ".regions.CHN." in p:
+                    scope = "KOR" if ".regions.KOR." in p else "CHN"
+                elif cur == "원":
+                    scope = "KOR" if "한국" in pre else None
+                else:
+                    scope = "CHN" if "중국" in pre else None
+                pr = _prices(life, cur, scope)
+                if not pr or (a, b) == (pr[0], pr[-1]):
+                    continue
+                unit = cur
+                where = f"{life or '전체'}{' ' + ('한국' if scope == 'KOR' else '중국') if scope else ''}"
+                shown = "·".join(f"{v:,.0f}" for v in pr[:10])
+                if a not in pr or b not in pr:
+                    errs.append(f"사실(TAG): {p} '{m.group(0)}' — {base} RAW {where} 발주 모델 TAG 는 {pr[0]:,.0f}~{pr[-1]:,.0f}{unit}({shown}), {a:,.0f}·{b:,.0f} 중 RAW 에 없는 값이 있다(예외면 '(…제외)' 표기)")
+                elif ((life and re.search(r"RAW\s*(?:\S+\s*)?(?:와|과)?\s*같|RAW\s*(?:\S+\s*)?그대로|RAW\s*범위", post))
+                      or (not life and re.search(r"\.tag\.(?:to|now)$", p) and re.match(r"\s*\(\s*" + re.escape(base) + r"\s*RAW\s*(?:와|과)?\s*(?:같|그대로|범위)", post)))                         and not re.search(r"기본|반팔|긴팔|집업|중심|신규|일부|베이직", seg[:m.start()])                         and not _covers(seg, cur, pr):   # 'RAW 와 같다'고 밝힌 범위는 최소~최대가 같아야 한다(같은 문장에 나머지 가격을 따로 적었으면 통과)
+                    errs.append(f"사실(TAG): {p} '{m.group(0)}' 를 '{base} RAW 와 같다'고 썼지만 {base} RAW {where} 발주 모델 TAG 는 {pr[0]:,.0f}~{pr[-1]:,.0f}{unit}({shown}) — 범위를 맞추거나 일부만이면 대상을 적는다")
+
+    # ② RAW 모델 수 — '<라벨값>(을|은) <base> RAW (한국|중국) n개(에서 m개)' : n 은 팩 ny_all, m 은 plan_top(라이프스타일·칸)
+    vals = {}
+    axes_of = {}
+    for x in ny:
+        for a_ in _FC_AX:
+            v = str((x.get("labels") or {}).get(a_) or "")
+            if v and v != "TBA" and len(v) >= 3:
+                vals.setdefault(v.lower(), v)
+                axes_of.setdefault(v.lower(), set()).add(a_)
+    vlist = sorted(vals, key=len, reverse=True)
+    lsv = {v.lower() for v in LSD}
+    fits = {str((x.get("labels") or {}).get("FIT_INFO1") or "").lower() for x in ny}
+    has_reg = {"한국": any((x.get("ord_kor") or 0) > 0 for x in ny), "중국": any((x.get("ord_chn") or 0) > 0 for x in ny)}
+
+    def _labs(sub):
+        out, t_ = [], sub.lower()
+        for v in vlist:
+            for mm in list(re.finditer(r"(?<![a-z0-9])" + re.escape(v) + r"(?![a-z0-9])", t_)):
+                out.append(v)
+                t_ = t_[:mm.start()] + " " * len(v) + t_[mm.end():]
+        for k, g in _FC_GEN.items():
+            if k in t_:
+                out.append(g)
+                t_ = t_.replace(k, " ")
+        return out, t_
+
+    def _counts(ls, reg):
+        import itertools
+        opts = [sorted(axes_of.get(v, set())) + ["*"] if v not in ("women's", "men's") else ["gender"] for v in ls]
+        res = set()
+        for combo in itertools.product(*opts):
+            for raw in (False, True):
+                for only_ord in (False, True):
+                    n_ = 0
+                    for x in ny:
+                        L = x.get("labels") or {}
+                        if only_ord and (x.get("ord_kor") or 0) + (x.get("ord_chn") or 0) + (x.get("ord_gvl") or 0) <= 0:
+                            continue
+                        if reg and (x.get("ord_kor" if reg == "한국" else "ord_chn") or 0) <= 0:
+                            continue
+                        ok = True
+                        for v, ax in zip(ls, combo):
+                            axs = (_FC_AX + ("gender",)) if ax == "*" else (ax,)
+                            if not any(str((L.get("_raw_" + a_) if raw and ("_raw_" + a_) in L else L.get(a_)) or "").lower() == v for a_ in axs):
+                                ok = False
+                                break
+                        n_ += ok
+                    res.add(n_)
+        return res
+    P_ = re.compile(re.escape(base) + r"\s*RAW\s*(?:(한국|중국)\s*)?(?:발주\s*)?(\d+)개(?:\s*(?:에서|→|->)\s*(?:" + re.escape(plan) + r"\s*)?(\d+)개(?!\s*(?:를|을)))?") if base else None
+    RES_ = re.compile(r"한국|중국|모델|수|에는|은|는|을|를|이|가|도|×|\bx\b|\s" + (("|" + re.escape(plan)) if plan else "") + "|" + re.escape(base))
+    for p, t, ctx in (leaves if P_ else []):
+        for seg in _FC_SEG.split(t):
+            if "바로잡" in seg:
+                continue   # RAW 라벨 바로잡기 설명은 원값·바로잡은 값이 섞인다
+            for m in P_.finditer(seg):
+                n = int(m.group(2))
+                pre = seg[:m.start()]
+                cut = max(pre.rfind(c) for c in (",", "—", "(", "，", ":", "."))
+                sub = pre[cut + 1:]
+                ls, rest = _labs(sub)
+                if RES_.sub("", rest):
+                    continue   # 라벨값이 아닌 묶음(텐셀·장식형 등)은 판단하지 않는다
+                rs = [r for r in ("한국", "중국") if r in sub]
+                if len(rs) > 1:
+                    continue
+                reg = m.group(1) or (rs[0] if rs else None)
+                if reg and not has_reg[reg]:
+                    continue
+                if not ls:
+                    if isinstance(ctx, str) and ctx in LSD and p.startswith(".plan_top.lifestyles"):
+                        ls = [ctx.lower()]
+                    else:
+                        continue
+                cs = _counts(ls, reg)
+                lab = " × ".join(vals.get(v, v) for v in ls) + (f" {reg}" if reg else "")
+                if n not in cs:
+                    errs.append(f"사실(모델 수): {p} '{lab} {base} RAW {n}개' — 팩 {base} RAW 는 {'/'.join(map(str, sorted(cs)))}개")
+                if m.group(3) is not None:
+                    to, want = int(m.group(3)), None
+                    if len(ls) == 1 and ls[0] in lsv:
+                        x = LSD[[v for v in LSD if v.lower() == ls[0]][0]]
+                        want = x.get("models_to") if reg is None else ((x.get("regions") or {}).get("KOR" if reg == "한국" else "CHN") or {}).get("models_to")
+                    elif len(ls) == 2 and set(ls) <= (lsv | fits):
+                        for c in PT.get("cells") or []:
+                            if {str(c.get("lifestyle")).lower(), str(c.get("fit")).lower()} == set(ls):
+                                want = c.get("models_to") if reg is None else (c.get("regions") or {}).get("KOR" if reg == "한국" else "CHN")
+                    if want is not None and want != to:
+                        errs.append(f"사실(모델 수): {p} '{lab} {n}개 → {to}개' — plan_top 의 {plan} 모델 수는 {want}개")
+
+    # ②-2 'RAW n개(한국 a·중국 b)' — n 이 RAW 전체 모델 수일 때 a·b 는 한국·중국 발주 모델 수
+    if base:
+        BD = re.compile(re.escape(base) + r"\s*RAW\s*(\d+)개\s*\(\s*한국\s*(\d+)\s*개?\s*[·,]\s*중국\s*(\d+)\s*개?\s*\)")
+        n_all = len(ny)
+        n_k = sum(1 for x in ny if (x.get("ord_kor") or 0) > 0)
+        n_c = sum(1 for x in ny if (x.get("ord_chn") or 0) > 0)
+        for p, t, ctx in leaves:
+            for m in BD.finditer(t):
+                n, a_, b_ = int(m.group(1)), int(m.group(2)), int(m.group(3))
+                if n == n_all and has_reg["한국"] and has_reg["중국"] and (a_, b_) != (n_k, n_c):
+                    errs.append(f"사실(모델 수): {p} '{m.group(0)}' — 팩 {base} RAW {n_all}개 중 한국 발주 {n_k}개·중국 발주 {n_c}개")
+
+    # ③ 지역 판매율 — '중국(한국) 판매율 x%' 가 같은 문장 품번·라벨값의 전체 판매율과 같고 그 지역 값이 아니면 ✗
+    cy = {x["part_cd"]: x for x in st_.get("cy_all") or []}
+    rows = {}
+    for a_ in (pack.get("internal") or {}).get("axes") or []:
+        for r in a_.get("rows") or []:
+            v = str(r.get("value"))
+            if v and v != "TBA" and len(v) >= 3:
+                rows.setdefault(v, []).append(r)
+    rvl = sorted(rows, key=len, reverse=True)
+    RR = re.compile(r"(한국|중국)\s*(?:판매율\s*)?(\d{1,3}\.\d)%")
+    for p, t, ctx in leaves:
+        for seg in _FC_SEG.split(t):
+            ms = list(RR.finditer(seg))
+            if not ms or "×" in seg:
+                continue   # 조합(라이프스타일 × 핏) 값은 축 표에 없어 판단하지 않는다
+            T, RG, ents = set(), {"한국": set(), "중국": set()}, []
+            for pc in re.findall(r"(?<![A-Za-z0-9])[0-9][A-Z]{3,4}[A-Z0-9]{4,6}(?![A-Za-z0-9])", seg):
+                x = cy.get(pc)
+                if x:
+                    ents.append(pc); T.add(x.get("st")); RG["한국"].add(x.get("kor_st")); RG["중국"].add(x.get("chn_st"))
+            tt = seg
+            for v in rvl:
+                if re.search(r"(?<![A-Za-z0-9])" + re.escape(v) + r"(?![A-Za-z0-9])", tt):
+                    tt = tt.replace(v, " ")
+                    for r in rows[v]:
+                        ents.append(v); T.add(r.get("cy_st"))
+                        RG["한국"].update({r.get("kor_st"), r.get("kor_ly_sw_st"), r.get("kor_ly_cl_st")})
+                        RG["중국"].update({r.get("chn_st"), r.get("chn_ly_sw_st"), r.get("chn_ly_cl_st")})
+            if not ents:
+                continue
+            for m in ms:
+                reg, x = m.group(1), float(m.group(2))
+                inT = any(v is not None and abs(v - x) < 0.051 for v in T)
+                inR = any(v is not None and abs(v - x) < 0.051 for v in RG[reg])
+                if inT and not inR:
+                    errs.append(f"사실(지역 판매율): {p} '{m.group(0)}' — {x}% 는 {'·'.join(dict.fromkeys(ents))} 의 전체 판매율이다(그 {reg} 값이 아님)")
+
+    # ④ 순위 — '가장 많이/크게 늘(어나|리)는 칸·곳·조합' 이 alloc 증가폭(28S 물량 − 27S 발주) 1위 칸을 가리키나
+    try:
+        import importlib.util as _ilf
+        _spf = _ilf.spec_from_file_location("scale_fc", ROOT / "scripts" / "scale.py"); _smf = _ilf.module_from_spec(_spf); _spf.loader.exec_module(_smf)
+        sc = (pack.get("internal") or {}).get("scale")
+        al = _smf.alloc(sc, {k: x.get("models_to") or 0 for k, x in LSD.items()},
+                        {k: {r: ((x.get("regions") or {}).get(r) or {}).get("models_to") for r in ("KOR", "CHN")} for k, x in LSD.items()}, PT.get("cells")) if (sc and PT.get("cells")) else None
+    except Exception:  # noqa: BLE001
+        al = None
+    if al:
+        inc = {"KOR": {}, "CHN": {}, "TTL": {}}
+        for life, o in al.items():
+            if not isinstance(o, dict):
+                continue
+            for fit, cr in (o.get("cells") or {}).items():
+                tot = 0
+                for r in ("KOR", "CHN"):
+                    if cr.get(r) is None:
+                        continue
+                    d = (cr.get(r) or 0) - (((cr.get("calc") or {}).get(r) or {}).get("ord27") or 0)
+                    inc[r][(life, fit)] = d
+                    tot += d
+                inc["TTL"][(life, fit)] = tot
+        top = {r: max(v, key=v.get) for r, v in inc.items() if v}
+        RK = re.compile(r"가장\s*(?:많이|크게)\s*늘(?:어나|리)는\s*(?:(칸|곳|조합)|(?=\S+\s*×))")
+        CELL = re.compile(r"(한국|중국)?\s*([A-Z][A-Za-z]+)\s*×\s*([A-Z][A-Za-z]+(?:\s[A-Z][A-Za-z]+)?)")
+        for p, t, ctx in leaves:
+            for seg in _FC_SEG.split(t):
+                for m in RK.finditer(seg):
+                    after = seg[m.end():m.end() + 90]
+                    if m.group(1) is None:
+                        after = seg[m.end():m.end() + 40]
+                    claims = [c for c in CELL.finditer(after) if c.group(2) in LSD or c.group(2) in lifes][:3]
+                    if not claims:
+                        continue
+                    span = after[:claims[-1].end()]
+                    bare = {L for L in lifes if re.search(r"(?<![A-Za-z])" + re.escape(L) + r"(?![A-Za-z])(?!\s*×)", span)}   # '중국 Oldmoney와 …' 처럼 라이프스타일 단위로 쓴 곳
+                    pre = seg[max(0, m.start() - 60):m.start()]
+                    reg = None
+                    if ".regions.KOR" in p:
+                        reg = "KOR"
+                    elif ".regions.CHN" in p:
+                        reg = "CHN"
+                    if claims[0].group(1):
+                        reg = "KOR" if claims[0].group(1) == "한국" else "CHN"
+                    elif "한국+중국" in pre + after[:40]:
+                        reg = "TTL"
+                    elif reg is None:
+                        rs = [r for r, w in (("KOR", "한국"), ("CHN", "중국")) if w in pre]
+                        reg = rs[-1] if len(rs) == 1 else None
+                    cand = [reg] if reg else ["TTL", "KOR", "CHN"]
+                    ok = False
+                    for r in cand:
+                        tl = top.get(r)
+                        if tl and (any(c.group(2) == tl[0] and c.group(3).strip() == tl[1] for c in claims) or tl[0] in bare):
+                            ok = True
+                    if not ok and reg and top.get(reg):
+                        tl = top[reg]
+                        nm = {"KOR": "한국", "CHN": "중국", "TTL": "한국+중국"}[reg]
+                        errs.append(f"사실(순위): {p} '가장 많이 늘리는' 칸을 {', '.join(c.group(0).strip() for c in claims)}(으)로 썼지만 scale.py --alloc 기준 {nm} 증가폭 1위는 {tl[0]} × {tl[1]}(+{inc[reg][tl]:,.0f}장)")
+                    elif not ok and not reg:
+                        tl = top.get("TTL")
+                        errs.append(f"사실(순위): {p} '가장 많이 늘리는' 칸 {', '.join(c.group(0).strip() for c in claims)} 이 scale.py --alloc 증가폭 1위(한국+중국 {tl[0]} × {tl[1]})·한국·중국 1위 어디에도 없다")
+
+    # ⑤ 시즌 — S/S 페이지의 결정·전략·점검 문장에 F/W(W4x 중국 주간·'가을 신상') 수치를 근거로 쓰지 않는다
+    if str(plan).endswith("S"):
+        SCOPE = re.compile(r"^\.(decisions|strategy|next_plan|verdict|plan_top\.(risks|category\.(why|hits_why|regions\.\w+\.why)|insights_top|action_plan))")
+        FW = re.compile(r"W4\d|W5[0-2]|가을\s*신상|FW\s*신상|F/W\s*신상|26FW|가을\s*(?:중국|W4)")
+        EXC = re.compile(r"참고|분위기|신호로|신호다|쓰지 않|반대|공백|틀릴|다시 본|다시 봅|기준이라|겨울 주간|F/W 시점|가을 시장")
+        for p, t, ctx in leaves:
+            if not SCOPE.search(p) or re.search(r"\.(risk|what|fallback|counter|growth_why)$", p) or ".market" in p:
+                continue   # 틀릴 수 있는 이유·반론·시장 성장 설명은 F/W 반대 신호를 적어도 된다
+            if p.endswith(".watch") and re.search(r"인데|지만|다만|와 달리|반면", t):
+                continue   # 지켜볼 것: '계산은 늘지만 F/W 흐름은 반대' 같은 경고
+            for seg in _FC_SEG.split(t):
+                for m in FW.finditer(seg):
+                    near = seg[max(0, m.start() - 40):m.end() + 40]
+                    if not re.search(r"[-−+]?\d+(?:\.\d+)?\s*%", near) or EXC.search(seg):
+                        continue
+                    errs.append(f"시즌: {p} — {plan} 페이지 결정·전략 문장에 F/W 수치('{seg[max(0, m.start() - 20):m.end() + 30].strip()}')를 근거로 썼다. 빼거나 '분위기 참고·물량 판단에 쓰지 않음'을 밝힌다")
+                    break
+    return list(dict.fromkeys(errs))
 
 
 PACK_NUMS, WEB_NUMS = {}, {}

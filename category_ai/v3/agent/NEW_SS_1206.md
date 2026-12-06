@@ -14,9 +14,10 @@
 4. S/S 규칙: 비교 기준 = 27S 발주(RAW, 실제 발주). 26S 는 8/30 마감 시즌(마감 판매율). 시장·인스타 자료는 S/S 판매 창(pack meta.seasons.windows) 안 자료만, 중국 지사 FW 주간 리포트는 '지금 중국 시장 분위기'로만.
 5. 웹 조사: `research/<STEM>_web.md` 를 만든다(형식은 `research/TR_28S_web.md`, '## 출처 목록' [n] 번호). 2026 S/S 실적·2027 S/S 트렌드, 한국·중국 경쟁사(무신사 상위 브랜드·나이키·아디다스·뉴발란스·디스커버리·코오롱 등 해당 아이템), 최근 기사 20~40개. 같은 아이템 F/W 조사(`research/<ITEM>_web.md`)에서 쓸 수 있는 것은 가져와도 된다(S/S 에 맞는 것만).
 6. 물량은 `python -X utf8 scripts/scale.py --alloc <STEM>` 결과만(plan_top.cells 를 채운 뒤).
-7. `analysis/<STEM>.json` 작성 → `scripts/validate_analysis.py <STEM>` 오류 0 → `scripts/build_site.py <STEM>` → `scripts/check_page.py <STEM>` 문제 0.
+7. `analysis/<STEM>.json` 작성 → `scripts/validate_analysis.py <STEM>` 오류 0 → `scripts/build_site.py <STEM>` → `scripts/check_page.py <STEM>` 문제 0 → `scripts/check_images.py <STEM>` 깨진 이미지 0(분석에 인용한 사진이 깨졌으면 사진 확인표 ok 인 다른 사진으로 바꾼다).
 8. 인용 사진은 직접 본다: 후보 여러 장을 PIL 로 한 장에 붙여 Read(토큰 절약). 결과는 `review/<STEM>_photo_check.json`(형식: `review/TR_28S_photo_check.json`).
 9. READER_REVIEW.md 기준으로 페이지 글(`review/<STEM>_page.txt`, page_text.py)을 처음 보는 담당자 눈으로 다시 읽고 고친다. `review/<STEM>.json` final_check 도 이 판 기준으로. 최종 재검토는 고친 곳만이 아니라 **페이지 글 전체**를 다시 읽고 매기며(페이지 글은 page_text.py 결과 한 번만 읽으면 된다), 앞선 open 의 해결 기록은 지우지 말고 남긴다.
+10. **독립 재검토(표준 단계, 생략 금지):** 작성자 재검토(9)가 끝나면 **다른 에이전트**가 `agent/INDEPENDENT_REVIEW_1206.md` 대로 페이지 전체를 처음 보는 눈으로 다시 보고, `READER_REVIEW.md` '사실 대조 체크리스트'를 팩·`scale.py --alloc` 과 python 으로 대조한다. 결과는 `review/<STEM>.json` 의 `final_check_independent_1206`(scores·고친 곳·pcs 대조·open). 12/6 독립 재검토는 작성자 검토를 통과한 10개 페이지에서 사실 오류 86건을 찾았다(`review/_independent_findings_1206.md`). 게시는 이 단계 open 0 뒤에만.
 
 ## 토큰 효율 (사용자 12/6: "전체를 여러 번 읽는 무식한 방법 말고 파트를 나눠 똑똑하게, 품질은 낮추지 말고")
 - **규칙서는 한 번만 전부 읽는다.** 읽으면서 이 아이템에 필요한 규칙 번호·요점을 `review/<STEM>_notes.md` 에 짧게 적어 두고, 이후에는 그 메모와 필요한 절만 grep 으로 다시 본다. 같은 파일 전체를 두 번 읽지 않는다.

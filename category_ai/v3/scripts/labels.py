@@ -17,6 +17,7 @@ SYNONYM = {
     "GOOSE": "Goose", "DUCK": "Duck", "CROP": "Crop", "SEMI CROP": "Semi Crop",
     "SMALL & MEDIUM LOGO": "Small & Medium Logo", "DOUBLE KNIT": "Double Knit",
     "WATER REPELLENT": "Water Repellent", "RIB": "Rib",
+    "TWILL": "Twill", "SLUB": "Slub", "SHINE": "Shine",   # 12/6: 27F RAW 조직이 대문자라 26F 값과 이어지지 않음(DR)
 }
 
 

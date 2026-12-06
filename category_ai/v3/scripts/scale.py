@@ -25,6 +25,7 @@ NEW_DEPTH_RULE = True   # R26: 늘린 모델·새 칸 = 모델당 평균 × (모
 MIN_DEPTH_N = 3   # 라이프스타일 깊이 비율을 쓰는 최소 모델 수(미만이면 지역 전체 비율)
 STRONG_START_RULE = True   # R27(12/6 사용자): 잘 팔린 칸의 출발 물량 = max(기준 발주, 판매 시즌 입고)는 판매율 배수 STRONG_IDX 이상인 칸만, 1~STRONG_IDX 칸은 기준 발주에서 출발(False 면 R26 계산)
 STRONG_IDX = 1.10
+ONE_CELL_LY_RULE = True   # R30: 판매 칸이 하나뿐인 지역은 지역 평균 대신 그 지역 전년 마감 판매율과 비교
 
 
 def _r(v, d=1):
@@ -48,8 +49,13 @@ def _wmed(pairs):
     return pairs[-1][0]
 
 
+MIN_PROG = 0.05
+
+
 def _vol(stor, sale, prog, ly_cl_st, closed):
-    est = sale if closed else (sale / prog if prog else None)
+    est = sale if closed else (sale / prog if prog and prog >= MIN_PROG else None)   # 12/6: 전년 같은 주 진도가 너무 작으면(5% 미만) 예상 마감을 만들지 않는다(PD 동남아 293.6%)
+    if est is not None and stor and est > stor:
+        est = stor   # 예상 마감 판매는 입고를 넘을 수 없다
     est_st = _pct(est, stor) if est is not None else None
     tgt = ly_cl_st if ly_cl_st else est_st
     vol0 = est / (tgt / 100) if est is not None and tgt else None
@@ -350,6 +356,10 @@ def alloc_grow(sc, models_to, reg_models, cells_to):
         R_ = cat["regions"][reg]
         avg = R_.get("st_cy") if cat.get("closed") else R_.get("est_close_st")
         G = lambda c: (((c or {}).get("reg") or {}).get(reg) or {})
+        # 12/6(R30): 그 지역에 판매 이력 있는 칸이 하나뿐이면 지역 평균 = 그 칸이라 배수가 늘 1 → 비교 기준을 그 지역 전년 마감 판매율로
+        sold_cells = [c for c in rows if (G(c).get("stor") or 0) > 0]
+        if ONE_CELL_LY_RULE and len(sold_cells) == 1 and R_.get("ly_close_st"):
+            avg = R_["ly_close_st"]
         off = lambda v: (((reg_models or {}).get(v) or {}).get(reg) == 0) or not models_to.get(v)
         base_of = lambda c: (G(c).get("ord") or 0) if ready else (G(c).get("stor") or 0)
         nb_of = lambda c: (G(c).get("n_base") or 0) if ready else (G(c).get("n") or 0)
