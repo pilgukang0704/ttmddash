@@ -35,6 +35,8 @@ def extract_all():
     res = {}
     for wk, f in week_files().items():
         dst = CA / f"cache/china_weekly_{wk}.json"
+        if dst.exists() and "ACC_ALL_CAT_M" not in dst.read_text(encoding="utf-8")[:4000000] and "ACC_ALL_CAT_M" in f.read_text(encoding="utf-8"):
+            dst.unlink()                             # 12/6 2차: ACC 표 없이 풀어 둔 옛 파일 → 다시 푼다(의류 키는 같음)
         if not dst.exists():
             r = subprocess.run([sys.executable, "-X", "utf8", str(HERE / "china_weekly.py"), "--src", str(f), "--out", str(dst)], capture_output=True, text=True)
             if r.returncode != 0:
@@ -51,8 +53,14 @@ def mlb_rank(rows):
     return None
 
 
-def trend(item, files):
+def trend(item, files, sales=None, stem=None):
     import build_pack as BP
+    import fetch_season as FS
+    acc = BP.acc_grouped(item, stem or item)                       # 12/6 2차: ACC 는 티몰 ACC 표(china_weekly_acc), S/S 페이지는 비움(리포트가 26FW 뿐)
+    if acc and sales and FS.parse_season(sales)[1] == "S":
+        return []
+    if acc and sales:
+        BP.CY = FS.norm_season(sales)
     out = []
     keep = BP.ROOT
     tmp = Path(tempfile.mkdtemp())
@@ -62,14 +70,14 @@ def trend(item, files):
         for wk, f in files.items():
             shutil.copy(f, tmp / "cache/china_weekly.json")
             try:
-                cw, _ = BP.china_weekly(item)
+                cw = BP.china_weekly_acc(item)[0] if acc else BP.china_weekly(item)[0]
             except Exception as e:  # 오래된 리포트는 상수 구조가 다를 수 있다
                 print(f"  [{item} {wk}] 건너뜀: {e}")
                 continue
             if not cw:
                 continue
             per = cw.get("period") or {}
-            allm = (cw.get("brand_rank_month") or {}).get("all") or []
+            allm = (cw.get("brand_rank_month") or {}).get("all") or (cw.get("brand_rank_month") or {}).get("cat") or []
             out.append(dict(week=wk, w0=per.get("w0"), m0=per.get("m0"), market_cat_week=cw.get("market_cat_week"), market_cat_month=cw.get("market_cat_month"),
                             mlb_cat_week=cw.get("mlb_cat_week"), mlb_cat_month=cw.get("mlb_cat_month"), mlb_rank_month=mlb_rank(allm),
                             top3_month=[dict(name=r.get("name"), share_pct=r.get("share_pct"), yoy=r.get("yoy")) for r in allm[:3]]))
@@ -96,7 +104,7 @@ def md_section(tr):
 def augment(stem, files):
     jf, mf = V3 / f"packs/{stem}.json", V3 / f"packs/{stem}.md"
     pack = json.loads(jf.read_text(encoding="utf-8"))
-    tr = trend(stem.split("_")[0], files)
+    tr = trend(stem.split("_")[0], files, (pack.get("meta") or {}).get("cy"), stem)
     pack["china_weekly_trend"] = {t["week"]: t for t in tr}
     jf.write_text(json.dumps(pack, ensure_ascii=False, default=str, indent=1), encoding="utf-8")
     md = mf.read_text(encoding="utf-8")

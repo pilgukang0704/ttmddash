@@ -13,6 +13,11 @@ OT = ROOT.parent / "Other_Teams"
 CONSTS = ["CAT_B", "CAT_B_W", "COMP_TOP5_DATA", "ALL_TOP", "ALL_TOP_W", "FEM_TOP", "FEM_TOP_W", "SPO_TOP", "SPO_TOP_W",
           "INSIGHT_M", "INSIGHT_W", "MLB_FW26_D", "MLB_FW26_D_W", "ALL_NEW_D", "ALL_NEW_D_W", "KPI_NEW_M", "KPI_NEW_W", "MKT_NEW_META"]
 WINDOW = ["FW_VOCSEC"]
+# 12/6 2차: ACC(용품) 표 — 티몰 시장·MLB 카테고리(cat)별 매출, 인사이트, 그룹(모자·가방·신발)·카테고리별 브랜드 순위. 숫자 상수(*_TOTAL 값 하나)는 뺀다
+ACC_CONSTS = ["ACC_ALL_CAT_M", "ACC_ALL_CAT_W", "ACC_MLB_CAT_M", "ACC_MLB_CAT_W", "ACC_ALL_TOTAL_M", "ACC_ALL_TOTAL_W", "ACC_MLB_TOTAL_M", "ACC_MLB_TOTAL_W",
+              "ACC_INSIGHT_M", "ACC_INSIGHT_W", "ACC_KPI_SUB_M", "ACC_KPI_SUB_W", "ACC_CAP_BRAND_M", "ACC_CAP_BRAND_W", "ACC_BAG_BRAND_M", "ACC_BAG_BRAND_W",
+              "ACC_SHOES_BRAND_M", "ACC_SHOES_BRAND_W"]
+ACC_BRAND_RE = r"const\s+(ACC_BRAND_[A-Z_]+?_M)\s*="                # 카테고리별 브랜드 순위(월), 예: ACC_BRAND_SNEAKERS_M · ACC_BRAND_CAP_M
 
 
 def literal(t, start):
@@ -53,6 +58,13 @@ def main():
         m = re.search(r"const\s+" + n + r"\s*=", t)
         if m:
             parts[n] = literal(t, m.end())
+    for n in ACC_CONSTS:
+        m = re.search(r"const\s+" + n + r"\s*=", t)
+        if m and t[m.end():m.end() + 20].lstrip()[:1] in "[{":
+            parts[n] = literal(t, m.end())
+    for m in re.finditer(ACC_BRAND_RE, t):
+        if t[m.end():m.end() + 20].lstrip()[:1] in "[{":
+            parts[m.group(1)] = literal(t, m.end())
     for n in WINDOW:
         m = re.search(r"window\." + n + r"\s*=", t)
         if m:

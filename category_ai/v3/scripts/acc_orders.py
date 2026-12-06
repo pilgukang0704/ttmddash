@@ -29,6 +29,8 @@ def parts_of(cur, alias, sesn):
 
 
 def orders(cur, parts, sesn):
+    if not parts:                                    # 그 시즌 PREP 품번이 없는 카테고리(예: 26F 청키) — 빈 IN () SQL 오류 방지
+        return {}
     ph = ",".join(["%s"] * len(parts))
     cur.execute(f"""SELECT a.PART_CD, a.PO_CNTRY, a.ORD_TYPE, SUM(c.QTY), MIN(COALESCE(a.APV_DT, a.PO_SEND_DT)), MAX(COALESCE(a.APV_DT, a.PO_SEND_DT))
         FROM FNF.PRCS.DW_ORD a JOIN FNF.PRCS.DW_ORD_SCS c ON a.PRDT_CD = c.PRDT_CD AND a.PO_NO = c.PO_NO
@@ -55,7 +57,7 @@ def weekly_sales(cur, parts, sesn, mod):
     cur.execute("SELECT DISTINCT end_dt FROM FNF.PRCS.DB_SCS_W WHERE brd_cd='M' AND end_dt BETWEEN %s AND %s ORDER BY 1",
                 ((w0 - dt.timedelta(days=7)).isoformat(), min(w1, today).isoformat()))
     ends = [r[0] for r in cur.fetchall()]
-    if not ends:
+    if not ends or not parts:
         return [], {}
     pre, wks = ends[0], ends[1:]
     kor = "a.ac_sale_nml_qty_cns + a.ac_sale_ret_qty_cns"

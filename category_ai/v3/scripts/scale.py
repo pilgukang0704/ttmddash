@@ -89,6 +89,12 @@ def _tags(rows, reg, avg):
     return dict(all=_wmed((s.get(key), _rs(s, reg, "sale")) for s in pool), hit=_wmed((s.get(key), _rs(s, reg, "sale")) for s in hit))
 
 
+def cell_axis(pack):
+    """칸 = 라이프스타일 × 이 축. 의류·UBC 는 FIT_INFO1, ACC 그룹 페이지(12/6)는 팩 meta.acc_group.order_axis(가방=크기, 신발=굽 높이 등)."""
+    oa = ((pack.get("meta") or {}).get("acc_group") or {}).get("order_axis") or {}
+    return oa.get("key") or "FIT_INFO1"
+
+
 def scale(pack):
     it = pack["internal"]
     se = (pack.get("meta") or {}).get("seasons") or {}
@@ -200,7 +206,8 @@ def scale(pack):
     for x in lifes:
         x["vol_base_share"] = _r(kc(x) / vb * 100) if vb else None  # 한국+중국 기준 물량 비중
     # 3-V: 잘 팔린 칸 점검 — 라이프스타일 × 핏 칸마다 판매 시즌 수요(판매 ÷ 목표 판매율)와 기준 구성(RAW) 발주 비교
-    ck = lambda s: (life(s), (s.get("labels") or {}).get("FIT_INFO1") or "TBA")
+    CAX = cell_axis(pack)
+    ck = lambda s: (life(s), (s.get("labels") or {}).get(CAX) or "TBA")
     cells = {}
     for s in cy:
         c = cells.setdefault(ck(s), dict(lifestyle=ck(s)[0], fit=ck(s)[1], n_cy=0, stor_cy=0, sale_cy=0, n_base=0, ord_base=0))
@@ -668,7 +675,8 @@ def acc_attach(pack, cat, lifes, cy, life):
     A = json.loads(f.read_text(encoding="utf-8"))
     st_ = pack["internal"]["styles"]
     # 26S 스타일 라벨, 다음 기획(RAW)에도 이어지는 스타일은 RAW 라벨로(RAW에서 라이프스타일을 바꾼 스타일이 다음 칸으로 이어지게)
-    lab = {s["part_cd"]: (life(s), (s.get("labels") or {}).get("FIT_INFO1") or "TBA") for g in ("cy_all", "ny_all") for s in st_.get(g) or []}
+    CAX = cell_axis(pack)
+    lab = {s["part_cd"]: (life(s), (s.get("labels") or {}).get(CAX) or "TBA") for g in ("cy_all", "ny_all") for s in st_.get(g) or []}
     cy_set = {s["part_cd"] for s in cy}
     lab = {k: v for k, v in lab.items() if k in cy_set}
     cells, LS = {}, {}

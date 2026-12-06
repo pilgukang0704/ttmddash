@@ -16,11 +16,96 @@ from pathlib import Path
 
 import fetch_season as FS
 
-# 짧은 이름(파일 이름·팩 item) ↔ PREP CATEGORY
-ALIAS = {"UnstructuredBallCap": "UBC"}
-CATEGORY = {v: k for k, v in ALIAS.items()}
-# 시장 표(무신사 랭킹·인스타·경쟁사 카탈로그)에서 이 카테고리를 부르는 ITEM_CODE
-MKT_CODES = {"UBC": ["UNSTRUCTURED BALLCAP", "UNSTRUCTUREDBALLCAP"]}
+# 짧은 이름(파일 이름·팩 item) ↔ PREP CATEGORY. 전체 분류·묶음·근거 = plan/acc_groups.json · plan/ACC_PREP_1206.md (2026-12-06)
+ALIAS = {
+    # HEADWEAR
+    "UnstructuredBallCap": "UBC", "Structured BallCap": "SBC", "CP66": "CBC", "CP77": "CBC", "BEANIE": "BNE", "HAT": "HAT",
+    "SUN CAP": "SUC", "MESH CAP": "MSC", "WINTER CAP": "WTC",
+    # BAG
+    "HOBO BAG": "HOB", "CROSS BAG": "CRB", "TOTE BAG": "TOB", "BUCKET BAG": "BKB", "BACKPACK": "BPK",
+    # SHOES
+    "SNEAKERS": "SNK", "LINER": "LNR", "RUNNER": "RUN", "OUTDOOR": "ODR", "CHUNKY": "CHK", "SUMMER SHOES": "SMS", "WINTER SHOES": "WTS",
+    # ETC_ACC
+    "SOCKS": "SOX", "POUCH": "POU", "ETC ACC": "ETC", "KEYRING": "ETC", "SUNGLASSES": "SGL", "MUFFLER": "MUF",
+}
+CATEGORY = {}
+for _k, _v in ALIAS.items():
+    CATEGORY.setdefault(_v, _k)
+# 여러 PREP 칸을 한 짧은 이름으로 읽는 경우(표시 이름). 조건은 MATCH 에 있다
+CATEGORY.update({"CBC": "CP66+CP77", "POU": "POUCH", "SGL": "SUNGLASSES", "MUF": "MUFFLER", "ETC": "ETC ACC+KEYRING", "BGX": "BUCKET BAG+BACKPACK"})
+# PREP 조건이 CATEGORY 하나로 끝나지 않는 짧은 이름: [(CATEGORY, 이 ITEM 만, 이 ITEM 빼고)]
+# 시즌마다 같은 물건이 다른 칸에 들어간다(12/6 확인): 파우치 26S=POUCH, 27S·27F=ETC ACC/ITEM PO · 선글라스 26S=ETC ACC/GA, 27F=SUNGLASSES
+#  · 머플러 26F=ETC ACC/MF, 27F=MUFFLER · 키링 26F=KEYRING(ITEM ET, ETC ACC 와 같은 ITEM)
+MATCH = {
+    "CBC": [("CP66", None, None), ("CP77", None, None)],
+    "POU": [("POUCH", None, None), ("ETC ACC", ["PO"], None)],
+    "SGL": [("SUNGLASSES", None, None), ("ETC ACC", ["GA"], None)],
+    "MUF": [("MUFFLER", None, None), ("ETC ACC", ["MF"], None)],
+    "ETC": [("ETC ACC", None, ["PO", "GA", "MF"]), ("KEYRING", None, None)],
+    "BGX": [("BUCKET BAG", None, None), ("BACKPACK", None, None)],          # F/W 묶음 페이지(버킷백+백팩)
+}
+# 시장 표(무신사 랭킹·인스타·경쟁사 카탈로그)에서 이 카테고리를 부르는 ITEM_CODE (12/6 세 표의 실제 값으로 확인)
+MKT_CODES = {
+    "UBC": ["UNSTRUCTURED BALLCAP", "UNSTRUCTUREDBALLCAP"],
+    "SBC": ["STRUCTURED BALLCAP"], "CBC": ["UNSTRUCTURED BALLCAP", "UNSTRUCTUREDBALLCAP", "STRUCTURED BALLCAP"],
+    "BNE": ["BEANIE", "BN"],                                                # 경쟁사 카탈로그는 비니를 'BN' 으로 적음(사진 검토 323개), 'BEANIE' 29개는 검토 전
+    "HAT": ["HAT"], "SUC": ["SUN CAP"], "MSC": ["MESH CAP"], "WTC": ["WINTER CAP"],
+    "HOB": ["HOBO BAG"], "CRB": ["CROSS BAG"], "TOB": ["TOTE BAG"], "BKB": ["BUCKET BAG"], "BPK": ["BACKPACK"], "BGX": ["BUCKET BAG", "BACKPACK"],
+    "SNK": ["SNEAKERS"], "LNR": ["LINER"], "RUN": ["RUNNER"], "ODR": ["OUTDOOR"], "CHK": ["CHUNKY"], "SMS": ["SUMMER SHOES"], "WTS": ["WINTER SHOES"],
+    "SOX": ["SOCKS"], "POU": ["POUCH"], "ETC": ["ETC ACC", "KEYRING"], "SGL": ["SUNGLASS"], "MUF": ["MUFFLER"],
+}
+# 중국 지사 주간 리포트(티몰 ACC 표 ACC_ALL_CAT_* · ACC_MLB_CAT_*)의 cat 값. 없는 짧은 이름 = 티몰 자료 없음
+TMALL_CAT = {
+    "UBC": "BALLCAP", "SBC": "BALLCAP", "CBC": "BALLCAP", "BNE": "FW BEANIE", "HAT": "HAT", "SUC": "SUMMER CAP", "MSC": "SUMMER CAP", "WTC": "FW ETC",   # WTC→FW ETC 는 추정(방한모 전용 칸 없음)
+    "HOB": "HOBO BAG", "CRB": "CROSS BAG", "TOB": "TOTE BAG", "BKB": "BUCKET BAG", "BPK": "BACKPACK",
+    "SNK": "SNEAKERS", "LNR": "LINER", "RUN": "RUNNER", "ODR": "OUTDOOR", "CHK": "CHUNKY", "SMS": "SUMMER SHOES", "WTS": "WINTER SHOES",
+}
+
+
+# 12/6 2차: 그룹·라벨 축·DNA 키워드·무신사 필터·페이지(묶음 절) = plan/acc_groups.json 에서 읽는다
+GROUPS_JSON = Path(__file__).resolve().parents[1] / "plan/acc_groups.json"
+_CFG = None
+
+
+def groups_cfg():
+    global _CFG
+    if _CFG is None:
+        import json
+        _CFG = json.loads(GROUPS_JSON.read_text(encoding="utf-8")) if GROUPS_JSON.exists() else {"groups": {}, "subs": {}, "pages": []}
+    return _CFG
+
+
+def sub_cfg(alias):
+    return groups_cfg()["subs"].get(alias) or {}
+
+
+def group_cfg(alias):
+    g = sub_cfg(alias).get("group")
+    return (g, groups_cfg()["groups"].get(g) or {}) if g else (None, {})
+
+
+def page_cfg(stem):
+    return next((p for p in groups_cfg()["pages"] if p["stem"] == stem), None)
+
+
+# 티몰 브랜드 표 이름: ACC_BRAND_<cat>_M (볼캡만 CAP). 그룹 표 = ACC_CAP/BAG/SHOES_BRAND_M
+TMALL_BRAND_KEY = {"BALLCAP": "CAP"}
+TMALL_GROUP_KEY = {"HEADWEAR": "CAP", "BAG": "BAG", "SHOES": "SHOES"}
+
+# PREP 칸 중 의류 SQL(PREP_ATTR_COLS)에 없어 따로 읽는 칸: 가방 크기·신발 굽 높이·비니 길이(FABRIC_BLEND) · 챙 길이·마치·로고 기법(UPF)
+EXTRA_COLS = ("FABRIC_BLEND", "UPF")
+
+
+def prep_extra(conn, alias, sesns, cols=EXTRA_COLS):
+    """{(시즌, PART_CD): {칸: 값}} — 그룹 라벨 축용(UBC 기존 페이지는 쓰지 않음). 기본 = FABRIC_BLEND·UPF."""
+    cols = tuple(dict.fromkeys(cols))
+    if not all(re.fullmatch(r"[A-Z0-9_]+", c) for c in cols):
+        raise SystemExit(f"PREP 칸 이름이 이상함: {cols}")
+    sel = ", ".join(f"MAX(NULLIF(TRIM(p.{c}::string),''))" for c in cols)
+    cur = conn.cursor()
+    cur.execute(f"SELECT REPLACE(UPPER(TRIM(p.SESN)),'SS','S'), p.PART_CD, {sel} FROM FNF.DASHFF.PREP_PRDT_PLAN p "
+                f"WHERE {_prep_where(alias, sesns)} GROUP BY 1, 2")
+    return {(s, p): dict(zip(cols, v)) for s, p, *v in cur.fetchall()}
 
 
 def norm_cat(s):
@@ -35,6 +120,8 @@ def parse_item(arg):
     cat = a[4:].strip()
     if not re.fullmatch(r"[A-Za-z0-9 _\-]+", cat):
         raise SystemExit(f"ACC 카테고리 이름이 이상함: {cat!r}")
+    if cat.upper() in CATEGORY:                      # 'ACC:SBC' 처럼 짧은 이름(묶음 BGX 포함)을 바로 준 경우
+        return cat.upper()
     by_norm = {norm_cat(k): v for k, v in ALIAS.items()}
     if norm_cat(cat) in by_norm:
         return by_norm[norm_cat(cat)]
@@ -76,11 +163,24 @@ def ref_weeks(sales, ly):
 
 
 # ═══ SQL ════════════════════════════════════════════════════════
+def _cat_eq(tbl, cat):
+    return f"REPLACE(REPLACE(REPLACE(LOWER(TRIM({tbl}.CATEGORY)),' ',''),'-',''),'_','') = '{norm_cat(cat)}'"
+
+
 def _prep_where(alias, sesns, tbl="p"):
-    cat = CATEGORY[alias]
     ss = ",".join(f"'{FS.norm_season(s)}'" for s in sesns)
-    return (f"{tbl}.BRD_CD = 'M' AND {tbl}.PART_CD IS NOT NULL AND REPLACE(UPPER(TRIM({tbl}.SESN)),'SS','S') IN ({ss}) "
-            f"AND REPLACE(REPLACE(REPLACE(LOWER(TRIM({tbl}.CATEGORY)),' ',''),'-',''),'_','') = '{norm_cat(cat)}'")
+    head = f"{tbl}.BRD_CD = 'M' AND {tbl}.PART_CD IS NOT NULL AND REPLACE(UPPER(TRIM({tbl}.SESN)),'SS','S') IN ({ss}) "
+    if alias not in MATCH:                           # CATEGORY 하나(UBC 등) — 원래 글자 그대로
+        return head + f"AND {_cat_eq(tbl, CATEGORY[alias])}"
+    ors = []
+    for cat, only, drop in MATCH[alias]:
+        c = _cat_eq(tbl, cat)
+        if only:
+            c += f" AND UPPER(TRIM({tbl}.ITEM)) IN ({','.join(repr(x) for x in only)})"
+        if drop:
+            c += f" AND COALESCE(UPPER(TRIM({tbl}.ITEM)),'') NOT IN ({','.join(repr(x) for x in drop)})"
+        ors.append(f"({c})")
+    return head + "AND (" + " OR ".join(ors) + ")"
 
 
 def _S(expr, d):

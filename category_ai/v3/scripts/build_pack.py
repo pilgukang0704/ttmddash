@@ -91,7 +91,19 @@ def is_default():
 ITEM_NAME = {"SWT": "스웨터 (가디건 KC + 풀오버 KP)", "DJ": "다운 점퍼 (Down Jumper)", "TR": "트레이닝 집업 (Training zip-up)", "TS": "티셔츠 (T-shirt)", "WP": "우븐 팬츠 (Woven Pants)", "HD": "후드 티셔츠 (Hoodie)",
              "UBC": "언스트럭쳐 볼캡 (Unstructured Ball Cap)", "MT": "맨투맨 (Sweatshirt)", "PT": "니트·트레이닝 팬츠 (Pants)",
              "WJ": "우븐 재킷 (Woven Jacket · 바람막이)", "JP": "점퍼 (Jumper · 바시티·봄버)", "DP": "데님 팬츠 (Denim Pants)",
-             "SM": "우븐 반바지 (Woven Shorts)", "SP": "니트 반바지 (Knit Shorts · 스웨트 쇼츠)", "PQ": "카라 티셔츠 (Polo · 피케)"}
+             "SM": "우븐 반바지 (Woven Shorts)", "SP": "니트 반바지 (Knit Shorts · 스웨트 쇼츠)", "PQ": "카라 티셔츠 (Polo · 피케)",
+             "OP": "원피스 (One-piece · Dress)", "SK": "스커트 (Skirt)", "TO": "탑 · 나시 티셔츠 (Top · Sleeveless)", "DR": "데님 셔츠 (Denim Shirt)",
+             "WS": "우븐 셔츠 (Woven Shirt · 셔캣)", "DS": "데님 스커트 (Denim Skirt · 진스커트)", "DV": "다운 베스트 (Down Vest · 패딩 조끼)",
+             "PD": "패딩 점퍼 (Padded Jumper · 경량·커브 패딩)", "FD": "플리스 점퍼 (Fleece Jumper · 후리스·뽀글이·페이크퍼)",
+             "DK": "데님 재킷 (Denim Jacket · 트러커)", "RS": "반팔 맨투맨 (Short-sleeve Sweatshirt)",
+             # 12/6 2차 ACC 24페이지(plan/acc_groups.json pages — 묶음 페이지 이름은 item_name 이 pages[].title_ko 로 바꾼다) · 절 하위 카테고리
+             "SBC": "스트럭쳐 볼캡 (Structured Ball Cap)", "HAT": "햇 (Hat · 버킷·사파리)", "BNE": "비니 (Beanie)",
+             "HOB": "호보백 (Hobo Bag)", "CRB": "크로스백 (Cross Bag)", "TOB": "토트백 (Tote Bag)", "BGX": "버킷백·백팩 (Bucket Bag · Backpack)",
+             "SNK": "스니커즈 (Sneakers)", "LNR": "라이너 (Liner)", "RUN": "러너 (Runner)", "CHK": "청키 (Chunky)", "SMS": "여름 신발 (Summer Shoes · 샌들·슬리퍼·뮬)",
+             "SOX": "양말 (Socks)", "POU": "파우치 (Pouch)", "ETC": "기타 소품 (Etc Acc · 키링·참·헤어 액세서리)",
+             "SUC": "선캡 (Sun Cap)", "MSC": "메쉬캡 (Mesh Cap)", "WTC": "방한모 (Winter Cap)", "CBC": "클래식 볼캡 (Classic Ball Cap · CP66·CP77)",
+             "BKB": "버킷백 (Bucket Bag)", "BPK": "백팩 (Backpack)", "ODR": "아웃도어 (Outdoor Shoes)", "WTS": "방한화 (Winter Shoes)",
+             "SGL": "선글라스 (Sunglasses)", "MUF": "머플러 (Muffler)"}
 GROUP = {"DJ": "outer_down", "TR": "tops_neck"}
 # V3: 여러 아이템을 한 묶음으로 보는 그룹 — 전략서 '스웨터' = KC 가디건 + KP 풀오버(26F 30모델 = 전략서 26F 30M)
 CODES = {"SWT": ["KC", "KP"]}
@@ -148,7 +160,12 @@ def item_in(item):
 DNA_KW = {"MT": ["MT", "맨투맨", "스웨트셔츠", "크루넥"], "PT": ["PT", "트랙팬츠", "조거", "트레이닝 팬츠", "니트팬츠"], "WJ": ["WJ", "바람막이", "윈드", "우븐 재킷", "아노락"], "JP": ["JP", "점퍼", "바시티", "봄버", "블루종"], "DP": ["DP", "데님", "청바지"],
           "SWT": ["스웨터", "니트", "가디건", "풀오버", "KC", "KP"], "DJ": ["DJ", "다운", "패딩", "구스", "덕다운", "경량"], "TR": ["TR", "트레이닝", "트랙", "집업", "져지"], "TS": ["TS", "티셔츠", "반팔", "긴팔", "그래픽 티"], "WP": ["WP", "팬츠", "우븐", "나일론", "와이드", "카고"], "HD": ["HD", "후드", "후디", "스웨트"],
           "UBC": ["볼캡", "캡", "모자", "CP"],
-          "SM": ["SM", "반바지", "쇼츠", "우븐 반바지", "버뮤다", "카고 반바지"], "SP": ["SP", "반바지", "쇼츠", "스웨트 쇼츠", "트레이닝 반바지"], "PQ": ["PQ", "카라", "피케", "폴로", "카라 티셔츠"]}
+          "SM": ["SM", "반바지", "쇼츠", "우븐 반바지", "버뮤다", "카고 반바지"], "SP": ["SP", "반바지", "쇼츠", "스웨트 쇼츠", "트레이닝 반바지"], "PQ": ["PQ", "카라", "피케", "폴로", "카라 티셔츠"],
+          "OP": ["OP", "원피스", "드레스"], "SK": ["SK", "스커트", "치마"], "TO": ["TO", "나시", "슬리브리스", "민소매", "탱크탑", "크롭"],
+          "DR": ["DR", "데님셔츠", "데님 셔츠", "청남방"], "WS": ["WS", "셔츠", "우븐 셔츠", "셔캣", "남방"], "DS": ["DS", "데님 스커트", "데님스커트", "청치마", "진스커트"],
+          "DV": ["DV", "다운 베스트", "패딩 베스트", "패딩 조끼", "베스트"],
+          "PD": ["PD", "패딩", "패디드", "경량 패딩", "커브", "퀼팅"], "FD": ["FD", "플리스", "후리스", "뽀글이", "보아", "페이크퍼", "무톤"],
+          "DK": ["DK", "데님 재킷", "데님 자켓", "청자켓", "트러커"], "RS": ["RS", "반팔 맨투맨", "반팔 스웨트", "반소매 스웨트셔츠"]}
 # 위 표에 없는 아이템은 '공통 축'(AXES_COMMON)으로 만든다 — 숫자는 나오지만 아이템 전용 축(충전재·소재 묶음 등)은 없다.
 
 # 분석 축: (key, 이름, 값 함수(row, item) )
@@ -251,8 +268,93 @@ AXES_COMMON = [
 AXES["UBC"] = [a if a[0] != "PRICE_BAND" else ("PRICE_BAND", "가격대(정가)", lambda r, it: price_band_acc(r.get("tag_price"))) for a in AXES_COMMON]
 
 
+# ═══ ACC 그룹 축(12/6 2차) — plan/acc_groups.json groups.*.axes(하위 카테고리 axes 가 있으면 그것). PREP 칸 뜻이 그룹마다 다르다(가방 NECK_TYPE=경도 등)
+ACC_LEGACY = {"UBC_28S"}                             # 완료 페이지(STEM): 기존 축(공통 축 + ACC 가격대) 그대로 — UBC_28S 팩 불변. UBC F/W 는 그룹 축
+
+
+def acc_grouped(item, stem=None):
+    return AS.is_acc(item) and (stem or out_stem(item)) not in ACC_LEGACY and bool(AS.sub_cfg(item).get("group"))
+
+
+def _canon(v):
+    """대소문자만 다른 값을 하나로(MINI·Mini → Mini, Over volume → Over Volume). 섞인 표기(Zip-top)는 그대로."""
+    s = L.norm(v)
+    if s == L.TBA:
+        return s
+    return " ".join(w.capitalize() if len(w) > 2 and (w.isupper() or w.islower()) else w for w in s.split())
+
+
+def brim_band(v):
+    """챙 길이(cm) 구간. cm 숫자가 아니면 원래 값."""
+    s = L.norm(v)
+    m = re.fullmatch(r"(\d+(?:\.\d+)?)\s*cm", s.lower()) if s != L.TBA else None
+    if not m:
+        return _canon(v)
+    x = float(m.group(1))
+    return "<5cm" if x < 5 else ("5~5.9cm" if x < 6 else "≥6cm")
+
+
+def sole_of(v):
+    """FIBER_CONTENT 글의 'Sole :' 뒤 → 밑창 소재 묶음. 글에 밑창이 없으면 TBA."""
+    m = re.search(r"sole\s*[:：]\s*([^,\n]+?)(?:\s{2,}|,|$)", str(v or ""), re.I)
+    if not m:
+        return L.TBA
+    s = m.group(1).lower()
+    has = lambda *k: any(x in s for x in k)
+    if has("eva") and has("rubber", "고무"):
+        return "EVA+고무"
+    if has("rubber", "고무"):
+        return "고무"
+    for k, lab in (("eva", "EVA"), ("tpu", "TPU"), ("phylon", "파이론"), ("pu", "PU"), ("tpr", "TPR")):
+        if k in s:
+            return lab
+    return _canon(m.group(1))
+
+
+def price_band_small(p):
+    """양말·소품 가격대(정가 1~3만 원대)."""
+    k = f0(p) / 10000
+    if not k:
+        return L.TBA
+    for cut, lab in ((1, "<1만"), (2, "1~1.9만"), (3, "2~2.9만"), (5, "3~4.9만")):
+        if k < cut:
+            return lab
+    return "≥5만"
+
+
+def _acc_axis_fn(a):
+    col, fn = a["col"], a.get("fn")
+    if fn == "brim_cm":
+        return lambda r, it: brim_band(r.get(col))
+    if fn == "sole":
+        return lambda r, it: sole_of(r.get(col))
+    if fn in ("price_acc", "price_common", "price_small"):
+        band = {"price_acc": price_band_acc, "price_common": price_band_common, "price_small": price_band_small}[fn]
+        return lambda r, it: band(r.get("tag_price"))
+    return lambda r, it: _canon(r.get(col))
+
+
+def acc_axes_cfg(item):
+    return AS.sub_cfg(item).get("axes") or AS.group_cfg(item)[1].get("axes") or []
+
+
+def acc_axes(item):
+    return [(a["key"], a["name"], _acc_axis_fn(a)) for a in acc_axes_cfg(item) if a.get("col")]
+
+
 def axes_for(item):
+    if acc_grouped(item):
+        return acc_axes(item)
     return AXES.get(item) or AXES_COMMON
+
+
+def _labels(item, s):
+    """스타일 목록의 라벨 — 의류·UBC 는 LABEL_COLS 원값, ACC 그룹 아이템은 그룹 축 값(정리된 값)을 덧붙인다."""
+    d = {c: L.norm(s.get(c)) for c in LABEL_COLS if c not in ("FABRIC_NM", "FIBER_CONTENT")}
+    if acc_grouped(item):
+        for k, _, fn in acc_axes(item):
+            d[k] = fn(s, item)
+    return d
 
 
 LABEL_COLS = ["lifestyle", "gender", "FIT_INFO1", "LENGTH_NM", "NECK_TYPE", "TYPE", "PRDT_WEIGHT", "DOWN_NM", "SLOT2_NM",
@@ -335,6 +437,11 @@ def source():
 def raw_rows(conn, sesn):
     """한 시즌의 RAW 스타일 줄(의류 전체). 받아 둔 게 없으면 Snowflake에서 그때 확인한다."""
     src = source()
+    import os as _os
+    if _os.environ.get("FRESH_RAW") and not src.get("acc_cat") and not src.get(f"_fresh_{sesn}"):   # 12/6: 주간 캐시가 오래돼 RAW 새 품번(ADD)이 빠질 때
+        print(f"  RAW {sesn}: FRESH_RAW — Snowflake 에서 새로 받음")
+        src["raw"][sesn] = FS.fetch_raw(conn, sesn)
+        src[f"_fresh_{sesn}"] = True
     if sesn not in src["raw"]:
         print(f"  RAW {sesn}: 받아 둔 자료에 없어 Snowflake에서 확인")
         src["raw"][sesn] = AS.fetch_acc_raw(conn, src["acc_cat"], sesn) if src.get("acc_cat") else FS.fetch_raw(conn, sesn)
@@ -436,6 +543,11 @@ def load_internal(conn, item, base_arg=None):
         for (sesn, p), s in styles.items():
             if sesn == CY and s["reg"]["TTL"].get("stor", 0) > 0:
                 ny.append({k: v for k, v in s.items() if k not in ("reg", "st", "cl_st")})
+    if acc_grouped(item):                            # 그룹 축 칸 중 스타일 줄(LABEL_COLS)에 없는 것(FABRIC_BLEND·UPF·SLOT3_NM·WASHED·FINISHING …)
+        need = [a["col"] for a in acc_axes_cfg(item) if a.get("col") and a["col"] not in LABEL_COLS and a["col"] != "tag_price"]
+        ex = AS.prep_extra(conn, _ACC, sesns, list(AS.EXTRA_COLS) + need)
+        for s in list(styles.values()) + ny:
+            s.update(ex.get((s["sesn"], s["part_cd"])) or {})
     for s in list(styles.values()) + ny:
         s["tag_price"] = s.get("tag_price")
     parts = {s["part_cd"] for s in styles.values()} | {d["part_cd"] for d in ny}
@@ -765,6 +877,89 @@ def china_weekly(item):
     return out, items
 
 
+def china_weekly_acc(item):
+    """④ 중국 지사 주간 리포트의 티몰 ACC 표(ACC_ALL_CAT_* 시장 · ACC_MLB_CAT_* MLB · ACC_BRAND_<cat>_M 브랜드) 중 이 카테고리(acc_source.TMALL_CAT).
+    → (자료, 상품 dict, 자료 없음 이유|None). 리포트는 26FW(W39~)뿐이라 S/S 페이지에는 쓰지 않는다(S/S 에 가을·겨울 자료 금지)."""
+    if FS.parse_season(CY)[1] == "S":
+        return None, {}, "자료 없음 — 중국 지사 리포트의 티몰 ACC 표는 26FW 시장(W39~)뿐이라 S/S 판매 창(3~8월) 자료가 아님(S/S 페이지에 가을·겨울 자료 금지)"
+    cat = AS.TMALL_CAT.get(item)
+    if item == "BGX":
+        cat = None                                   # 묶음 페이지: 절(BKB·BPK)마다 따로 읽는다
+    p = ROOT / "cache/china_weekly.json"
+    d = json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
+    if not cat:
+        return None, {}, f"자료 없음 — 티몰 ACC 표에 이 카테고리 칸이 없음(acc_source.TMALL_CAT 에 {item} 없음)"
+    if not d.get("ACC_ALL_CAT_M"):
+        return None, {}, "자료 없음 — cache/china_weekly.json 에 ACC 표가 없음(scripts/china_weekly.py 를 다시 돌린다)"
+    strip = lambda h: re.sub(r"<[^>]+>", "", str(h or "")).replace("&nbsp;", " ").replace("&yen;", "¥").strip()
+    row = lambda arr: next((dict(sales=r.get("s"), ly=r.get("ly"), yoy=r.get("yoy"), share=r.get("share")) for r in (arr or []) if r.get("cat") == cat), None)
+    g = AS.sub_cfg(item).get("group")
+    gk = AS.TMALL_GROUP_KEY.get(g)
+    bk = AS.TMALL_BRAND_KEY.get(cat, cat.replace(" ", "_"))
+    brands = lambda rows: [dict(rank=r.get("rank"), name=r.get("name"), sales_cny=r.get("s"), share_pct=r.get("share"), yoy=r.get("yoy")) for r in (rows or [])[:20]]
+    out = dict(source=d["_meta"]["source"], week=d["_meta"]["week"], period=d["_meta"].get("meta"), tmall_cat=cat, kind="ACC",
+               market_cat_month=row(d.get("ACC_ALL_CAT_M")), market_cat_week=row(d.get("ACC_ALL_CAT_W")),
+               mlb_cat_month=row(d.get("ACC_MLB_CAT_M")), mlb_cat_week=row(d.get("ACC_MLB_CAT_W")),
+               brand_rank_month={"cat": brands(d.get(f"ACC_BRAND_{bk}_M"))} if d.get(f"ACC_BRAND_{bk}_M") else {},
+               group_brand_rank={"month": brands(d.get(f"ACC_{gk}_BRAND_M")), "week": brands(d.get(f"ACC_{gk}_BRAND_W"))} if gk else {},
+               insights=[dict(title=strip(x.get("ttl")), body=strip(x.get("body"))[:900]) for x in (d.get("ACC_INSIGHT_M") or []) + (d.get("ACC_INSIGHT_W") or [])],
+               note="티몰 ACC 표(월·주). 볼캡은 구조 구분 없이 BALLCAP, 선캡·메쉬캡은 SUMMER CAP, 방한모→FW ETC 는 추정. 상품 사진 표는 없음(브랜드 순위만)")
+    return out, {}, None
+
+
+def acc_group_meta(item, styles, ny, pack, cw_why):
+    """② 그룹 라벨 축별 채움률(판매 시즌·비교 시즌·기준 구성) — 0% 축은 'VLM 필요'로 표시만 한다(값을 만들지 않음). ⑤ 이니셜 오더 묶음 축."""
+    g, G = AS.group_cfg(item)
+    cy = [s for s in styles.values() if s["sesn"] == CY and s["reg"]["TTL"].get("stor", 0) > 0]
+    ly = [s for s in styles.values() if s["sesn"] == LY and (s["reg"]["TTL"].get("cl_stor") or 0) > 0]
+    fill = lambda rows, fn: (rnd(pct(sum(1 for s in rows if fn(s, item) != L.TBA), len(rows))) if rows else None)
+    axes = []
+    for a in acc_axes_cfg(item):
+        if not a.get("col"):
+            axes.append(dict(key=a["key"], name=a["name"], col=None, status="VLM 필요 — PREP 칸 없음", note=a.get("note")))
+            continue
+        fn = _acc_axis_fn(a)
+        fs, fl, fb = fill(cy, fn), fill(ly, fn), fill(ny, fn)
+        vals = collections.Counter(fn(s, item) for s in cy + ny if fn(s, item) != L.TBA)
+        st = "ok"
+        if not fs and not fb:
+            st = "VLM 필요 — 판매 시즌·기준 구성 모두 0%"
+        elif not fb and ny:
+            st = f"VLM 필요 — 기준 구성({NY_LBL}) 0%"
+        elif not fs:
+            st = f"VLM 필요 — 판매 시즌({CY}) 0%"
+        axes.append(dict(key=a["key"], name=a["name"], col=a["col"], fill_sales=fs, fill_ly=fl, fill_base=fb, n_values=len(vals),
+                         top=[[v, n] for v, n in vals.most_common(6)], status=st, **({"note": a["note"]} if a.get("note") else {})))
+    oa = G.get("order_axis") or "auto"
+    pick = None
+    if oa != "auto":
+        pick = next((a for a in axes if a["key"] == oa), None)
+    else:
+        pick = next((a for a in axes if a.get("col") and a["key"] not in ("lifestyle", "gender", "PRICE_BAND")
+                     and (a.get("fill_sales") or 0) >= 50 and a["n_values"] >= 2), None)
+    order = (dict(key=pick["key"], name=pick["name"], why="그룹 고정 축" if oa != "auto" else "판매 시즌 채움률 50% 이상인 첫 그룹 축")
+             if pick else dict(key=None, name=None, why="채워진 그룹 축 없음 → 라이프스타일만"))
+    pg = AS.page_cfg(out_stem(item)) or {}
+    return dict(group=g, group_name=G.get("name_ko"), sub=item, sub_name=AS.sub_cfg(item).get("name_ko"), page=pg.get("stem"),
+                title=pg.get("title_ko"), status=pg.get("status"), axes=axes, order_axis=order,
+                vlm_needed=[a["name"] for a in axes if a["status"] != "ok"],
+                china_weekly=cw_why or "있음 — pack.china_weekly(티몰 ACC 표)",
+                rule="축 = plan/acc_groups.json groups.*.axes(하위 카테고리 axes 우선). 'VLM 필요' 축은 값을 만들지 않고 표시만.")
+
+
+def acc_sections(conn, stem):
+    """묶음 페이지의 절(plan/acc_groups.json pages[].sections) — 하위 카테고리별 판매·모델·이니셜/리오더·라벨 요약. 모양 = section_schema."""
+    pg = AS.page_cfg(stem)
+    if not pg or not pg.get("sections"):
+        return None
+    import build_group_pack as GP
+    out = {}
+    for s in pg["sections"]:
+        print(f"  [절 {s['key']}] {s['sub']} {s['sales']}→{s['base']}")
+        out[s["key"]] = GP.sub_summary(conn, s["sub"], s["sales"], s["ly"], s["base"], ref_raw=s.get("ref_raw"), why=s.get("why"))
+    return out
+
+
 def brand_dna():
     """MLB 브랜드 DNA 큰 방향성(DNA/01_MLB_DNA_큰방향성.md)을 절(###, 없으면 ##) 단위로 — 근거 경로 brand_dna/D01 …"""
     p = ROOT.parent / "DNA/01_MLB_DNA_큰방향성.md"
@@ -892,7 +1087,7 @@ def style_lists(item, styles, ny):
                     kor_st=rnd(pct(s["reg"].get("KOR", {}).get("sale", 0), s["reg"].get("KOR", {}).get("stor", 0))),
                     chn_st=rnd(pct(s["reg"].get("CHN", {}).get("sale", 0), s["reg"].get("CHN", {}).get("stor", 0))),
                     chn_sale_share=rnd(pct(s["reg"].get("CHN", {}).get("sale", 0), t.get("sale", 0))),
-                    labels={c: L.norm(s.get(c)) for c in LABEL_COLS if c not in ("FABRIC_NM", "FIBER_CONTENT")},
+                    labels=_labels(item, s),
                     fabric=s.get("FABRIC_NM"), tag_price_chn=s.get("tag_price_chn"), n_colors=s.get("n_colors"),
                     reg={r: {k: s["reg"].get(r, {}).get(k) for k in ("stor", "sale")} for r in ("KOR", "CHN", "SEA")})
 
@@ -901,7 +1096,7 @@ def style_lists(item, styles, ny):
         return dict(part_cd=s["part_cd"], prdt_nm=s["prdt_nm"], tag_price=s.get("tag_price"), tag_price_chn=s.get("tag_price_chn"),
                     n_colors=s.get("n_colors"), cl_stor=t.get("cl_stor"), cl_sale=t.get("cl_sale"), cl_st=rnd(s.get("cl_st")),
                     reg={r: {"cl_stor": s["reg"].get(r, {}).get("cl_stor"), "cl_sale": s["reg"].get(r, {}).get("cl_sale")} for r in ("KOR", "CHN", "SEA")},
-                    labels={c: L.norm(s.get(c)) for c in LABEL_COLS if c not in ("FABRIC_NM", "FIBER_CONTENT")})
+                    labels=_labels(item, s))
     top = sorted(big, key=lambda s: -(s["st"] or 0))[:10]
     bottom = sorted(big, key=lambda s: (s["st"] or 0))[:10]
     best_qty = sorted(cy, key=lambda s: -s["reg"]["TTL"].get("sale", 0))[:10]
@@ -925,7 +1120,7 @@ def style_lists(item, styles, ny):
         ny_list.append(dict(part_cd=d["part_cd"], prdt_nm=d["prdt_nm"], img=d["img"], tag_price=d.get("tag_price"),
                             ord_kor=d.get("ord_kor"), ord_chn=d.get("ord_chn"), similar=sim, similar_ref=ref,
                             tag_price_chn=d.get("tag_price_chn"), n_colors=d.get("n_colors"), ord_gvl=d.get("ord_gvl"), launch_kor=d.get("launch_kor"),
-                            labels={c: L.norm(d.get(c)) for c in LABEL_COLS if c not in ("FABRIC_NM", "FIBER_CONTENT")},
+                            labels=_labels(item, d),
                             fabric=d.get("FABRIC_NM")))
     return dict(min_stor_for_rank=min_stor, top_st=[brief(s) for s in top], bottom_st=[brief(s) for s in bottom],
                 best_qty=[brief(s) for s in best_qty], cy_all=[brief(s) for s in sorted(cy, key=lambda s: -s["reg"]["TTL"].get("sale", 0))],
@@ -1114,8 +1309,34 @@ def market_musinsa(conn, item):
         "SM": dict(hard_n=r"데님|청바지|레깅스|바이커", soft_d={"capri pants", "Palazzo Pants", "skort", "Biker Shorts"}, keep=r"반바지|쇼츠|숏 ?팬츠|버뮤다|[Ss]horts"),
         "SP": dict(hard_n=r"데님|청바지|레깅스|바이커", soft_d={"skort", "Biker Shorts"}, keep=r"반바지|쇼츠|숏 ?팬츠|버뮤다|[Ss]horts"),
         "PQ": dict(hard_n=r"니트|스웨터|[Kk]nit", soft_d={"Polo Sweater", "Draped Jersey Top", "Utility Shirt", "Corset Top", "Button-up Shirt"}, keep=r"카라|피케|폴로|[Pp]olo|PK|럭비|[Rr]ugby"),
+        # 12/6 새 아이템 8페이지: S/S 원피스(OP)·스커트(SK)·탑(TO)·데님셔츠(DR)·우븐셔츠(WS)·진스커트(DS), F/W 다운베스트(DV)·우븐셔츠(WS)
+        # 무신사 분류: OP=맥시/미디/미니원피스 · SK=미니/미디/롱스커트 · TO=민소매 티셔츠 · DR·WS=셔츠/블라우스·상의 · DS=미디/롱/미니스커트 · DV=베스트·경량 패딩/패딩 베스트
+        "OP": dict(hard_n=r"셋업|투피스|점프 ?수트|점프슈트", soft_d={"Dungarees / Overalls"}, soft_n=r"오버롤|스커트", keep=r"원피스|드레스|[Dd]ress"),
+        "SK": dict(hard_n=r"데님|[Dd]enim|청치마|원피스|드레스|레깅스", soft_d={"bodycon dress", "slip dress"}, keep=r"스커트|치마|[Ss]kirt"),
+        "TO": dict(hard_n=r"브라|반팔|반소매|니트|[Kk]nit|런닝|속옷|언더웨어|이너웨어|A-?셔츠|원피스|드레스",
+                   soft_d={"undershirt", "bodycon dress", "slip dress", "henley shirt"}, keep=r"나시|슬리브리스|민소매|탱크|[Tt]ank|[Ss]leeveless|홀터|크롭"),
+        "DR": dict(hard_n=r"트러커|[Tt]rucker|원피스|드레스|팬츠|청바지", soft_d={"denim jacket", "trucker jacket"}, soft_n=r"재킷|자켓|[Jj]acket", keep=r"셔츠|[Ss]hirts?"),
+        "WS": dict(hard_n=r"데님|[Dd]enim|청남방|니트|[Kk]nit|원피스|드레스|베스트",
+                   soft_d={"Blouse", "halter top", "camisole", "peasant top", "Sleeveless Top", "Wrap Top", "Crewneck Sweater"}, soft_n=r"블라우스|탑",
+                   keep=r"셔츠|셔캣|셔켓|남방|[Ss]hirt"),
+        "DS": dict(hard_n=r"팬츠|쇼츠|원피스|드레스|스코트", soft_d={"skort"}, keep=r"데님|[Dd]enim|청치마|진 ?스커트"),
+        "DV": dict(hard_n=r"니트|[Kk]nit|플리스|[Ff]leece|후리스|양털|보아", soft_d={"Sweater Vest", "Fleece Vest", "Knit Vest", "Tailored Vest"},
+                   keep=r"다운|패딩|퍼프|푸퍼|[Pp]uffer|[Dd]own|덕|구스|경량"),
+        # 12/6 소형 의류 7페이지: F/W 패딩 점퍼(PD)·플리스 점퍼(FD)·데님 재킷(DK)·데님셔츠(DR)·스커트(SK), S/S 반팔 맨투맨(RS_28S)·데님 재킷(DK_28S)
+        # 무신사 분류: PD=숏/롱패딩·경량 패딩·블루종·스타디움 등 섞임 → 충전재 이름 있는 상품만(다운/패딩 구분은 RAW 기준이라 다운 이름도 남김), 베스트·코트·플리스·가죽은 뺌
+        #             FD=무스탕/퍼·플리스/뽀글이 → 니트·코트·가디건·베스트·패딩·가죽 뺌 · DK=트러커 재킷 → 셔츠(DR)·청바지·트랙탑(TR) 뺌 · RS=맨투맨/스웨트 → 긴팔·후드·집업 뺌
+        "PD": dict(hard_n=r"베스트|조끼|[Vv]est|VEST|코트|[Cc]oat|COAT|플리스|[Ff]leece|FLEECE|뽀글|레더|가죽|[Ll]eather|LEATHER|데님|[Dd]enim|트러커",
+                   soft_n=r".", keep=r"패딩|패디드|[Pp]add|PADD|퍼프|푸퍼|[Pp]uff|PUFF|다운|[Dd]own|DOWN|덕 ?다운|구스|[Gg]oose|인슐레이|[Ii]nsulat|INSULAT|프리마로프트|[Pp]rima[Ll]oft|PRIMALOFT|"
+                                     r"퀼팅|퀼티드|퀼트|[Qq]uilt|QUILT|경량|씬라이트|써마 ?핏|세륨|아톰|눕시|온볼|온 ?자켓|[Tt]hermal|THERMAL"),
+        "FD": dict(hard_n=r"니트|[Kk]nit|KNIT|코트|[Cc]oat|COAT|가디건|베스트|조끼|[Vv]est|VEST|패딩|패디드|다운|[Dd]own|퍼프|푸퍼|[Pp]uffer|레더|가죽|[Ll]eather|램스킨|[Ll]ambskin|스웨이드|[Ss]uede",
+                   soft_n=r".", keep=r"플리스|후리스|뽀글|보아|[Bb]oa|BOA|[Ff]leece|FLEECE|퍼|[Ff]ur|FUR|[Ff]aux|FAUX|시어링|쉐르파|[Ss]herpa|[Ss]hear|SHEAR|무스탕|무톤|[Mm]outon|MOUTON|"
+                                     r"테디|[Tt]eddy|TEDDY|신칠라|파일|[Pp]ile|폴라텍|폴라(?!티)|[Pp]olartec|레트로-?X|양털|덤블|[Dd]umble|플러피|[Ff]luffy|FLUFFY"),
+        "DK": dict(hard_n=r"셔츠|[Ss]hirt|SHIRT|남방|청바지|팬츠|[Pp]ants|[Jj]eans|스커트|원피스|트랙 ?탑|트랙 ?재킷|[Tt]rack|TRACK|베스트|조끼",
+                   soft_n=r".", keep=r"데님|[Dd]enim|DENIM|트러커|트럭커|[Tt]rucker|TRUCKER|청자켓|셀비지|[Ss]elvedge|SELVEDGE"),
+        "RS": dict(hard_n=r"긴팔|긴소매|롱 ?슬리브|[Ll]ong ?[Ss]leeve|후드|후디|[Hh]ood|집업|[Zz]ip", soft_n=r".",
+                   keep=r"반팔|반소매|숏 ?슬리브|[Ss]hort ?[Ss]leeve|하프 ?슬리브"),
         "UBC": dict(soft_d={"Neck Flap Cap", "Newsboy Cap"}, soft_n=r"쉴드|반다나|플랩|헌팅", keep=r"볼캡|[Bb]all ?[Cc]ap"),
-    }.get(item, {})
+    }.get(item) or {k: (set(v) if k == "soft_d" else v) for k, v in ((AS.sub_cfg(item).get("musinsa_filter") or {}) if acc_grouped(item) else {}).items()}
     HARD = re.compile(RULES["hard_n"]) if RULES.get("hard_n") else None
     NOT_ITEM = RULES.get("soft_d", set())
     NOT_NAME = re.compile(RULES["soft_n"]) if RULES.get("soft_n") else None
@@ -1399,7 +1620,10 @@ def competitors(conn, item):
 # ═══ 방향(DNA·전략) ═════════════════════════════════════════════
 def dna(conn, item):
     cur = conn.cursor()
-    kws = DNA_KW.get(item) or [item]
+    acc_kw = AS.sub_cfg(item).get("dna_kw") if (item not in DNA_KW and acc_grouped(item)) else None   # 12/6 2차: ACC 하위 카테고리별 낱말(acc_groups.json)
+    kws = DNA_KW.get(item) or acc_kw or [item]
+    acc_hit = lambda ln: any(re.search(rf"(^|[^A-Za-z]){re.escape(k)}([^A-Za-z]|$)", ln, re.I) if k.isascii() else k in ln for k in kws)
+    acc_drop = re.compile(AS.sub_cfg(item)["dna_drop"]) if acc_kw and AS.sub_cfg(item).get("dna_drop") else None
     cond = " OR ".join(["SECTION_TEXT ILIKE %s"] * len(kws))
     cur.execute(f"""SELECT d.END_DT::string, d.SECTION_TITLE, d.DOMAIN_CODE, d.SECTION_TEXT, d.NOTE_ID, k.SOURCE_URL
                     FROM FNF.ORG_MLB_AX.MLB_DNA d LEFT JOIN FNF.ORG_MLB_AX.KEY_MEETING_NOTE k ON k.NOTE_ID=d.NOTE_ID
@@ -1411,6 +1635,8 @@ def dna(conn, item):
         hit = [ln for ln in lines if any(k in ln for k in kws)]
         if item == "TR":
             hit = [ln for ln in hit if re.search(r"(^|[^A-Z])TR([^A-Z]|$)|트레이닝|트랙|집업|져지", ln)]
+        elif acc_kw:                                 # ACC: 영문 낱말은 따로 쓰인 것만(대소문자 무시), 다른 물건 낱말(라이너 재킷 등)이 있는 줄은 뺀다
+            hit = [ln for ln in lines if acc_hit(ln) and not (acc_drop and acc_drop.search(ln))]
         elif item not in DNA_KW:                     # 전용 낱말이 없는 아이템: 코드가 낱말로 따로 쓰인 줄만(PANTS 속 'TS' 제외)
             hit = [ln for ln in hit if re.search(rf"(^|[^A-Za-z]){re.escape(item)}([^A-Za-z]|$)", ln)]
         if hit:
@@ -1734,6 +1960,10 @@ def write_md(p):
 # ═══ main ═══════════════════════════════════════════════════════
 def item_name(conn, item):
     """아이템 이름. 표(ITEM_NAME)에 없으면 상품 마스터의 이름을 쓴다."""
+    if acc_grouped(item):                            # ACC 페이지 이름 = acc_groups.json pages[].title_ko(묶음 페이지는 절 이름까지)
+        pg = AS.page_cfg(out_stem(item))
+        if pg:
+            return f"{re.sub(r' (S/S|F/W)(?= |$)', '', pg['title_ko'])} ({pg['title_en']})"
     if item in ITEM_NAME:
         return ITEM_NAME[item]
     cur = conn.cursor()
@@ -1886,7 +2116,14 @@ def build(item, conn, base_arg=None, out_dir=None):
     mi = {}
     for x in (mkt.pop("all_goods", None) or []) + (comp.pop("all_products", None) or []) + (ig.pop("all_posts", None) or []):
         mi[x["id"]] = x
-    cw, cn_items = china_weekly(item)
+    if acc_grouped(item):                            # ④ ACC: 티몰 ACC 표(F/W 만) · ② 그룹 축 채움 · 묶음 절
+        cw, cn_items, cw_why = china_weekly_acc(item)
+        pack["meta"]["acc_group"] = acc_group_meta(item, styles, ny, pack, cw_why)
+        secs = acc_sections(conn, out_stem(item))
+        if secs:
+            pack["acc"] = dict(sections=secs, schema="plan/acc_groups.json section_schema")
+    else:
+        cw, cn_items = china_weekly(item)
     if cw:
         pack["china_weekly"] = cw
         mi.update(cn_items)

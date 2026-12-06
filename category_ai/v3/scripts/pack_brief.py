@@ -376,21 +376,25 @@ def acc_order_section(pack, stem):
             sl = "–" if t.get("sale") is None else f"{t['sale']:,.0f}"
             o.append(f"| {X['season']} | {r} | {t['init']:,.0f} | {t['re']:,.0f} | {t['re_share']}% | {sl} | "
                      f"{sv(m, 'w4')}·{sv(m, 'w8')}·{sv(m, 'w13')}·{sv(m, 'last')} | {sv(m, 'wk_50')}·{sv(m, 'wk_100')} |")
+    # 12/6 2차 ⑤: 핏 칸이 없는 그룹(가방·신발·양말·소품)은 그룹 축(meta.acc_group.order_axis — 판매 시즌에 채워진 첫 축)으로, 그것도 없으면 라이프스타일만
+    oa = ((pack.get("meta") or {}).get("acc_group") or {}).get("order_axis")
+    ok_, on_ = ("FIT_INFO1", "핏") if oa is None else (oa.get("key"), oa.get("name") or "")
+    on_ = on_.split("(")[0].strip()
     cmb = {}
     for x in A["parts"]:
         lb = lab.get(x["part_cd"], {})
-        k = (lb.get("lifestyle") or "TBA", lb.get("FIT_INFO1") or "TBA")
+        k = (lb.get("lifestyle") or "TBA", (lb.get(ok_) or "TBA") if ok_ else "-")
         c = cmb.setdefault(k, dict(n=0, KOR=[0, 0, 0, 0], CHN=[0, 0, 0, 0]))
         c["n"] += 1
         for r in ("KOR", "CHN"):
             g = x["regions"][r]
             cv = g.get("curve") or []
             c[r][0] += g["init"]; c[r][1] += g["re"]; c[r][2] += (cv[7] if len(cv) > 7 else (cv[-1] if cv else 0)); c[r][3] += g.get("sale") or 0
-    o += [f"\n### 라이프스타일 × 핏 조합 — {A['season']} (8주 소진 = 창 8주차 누적 판매 ÷ 이니셜, 평균보다 빠르면 리오더 후보·이니셜 확대 후보)",
+    o += [f"\n### 라이프스타일{' × ' + on_ if ok_ else ''} 조합 — {A['season']} (8주 소진 = 창 8주차 누적 판매 ÷ 이니셜, 평균보다 빠르면 리오더 후보·이니셜 확대 후보)",
           "| 조합 | 모델 | 한국 이니셜·리오더·8주 소진·시즌 판매÷이니셜 | 중국 이니셜·리오더·8주 소진·시즌 판매÷이니셜 |", "|---|---|---|---|"]
     for (v, fit), c in sorted(cmb.items(), key=lambda z: -(z[1]["KOR"][3] + z[1]["CHN"][3])):
         K, C = c["KOR"], c["CHN"]
-        o.append(f"| {v} × {fit} | {c['n']} | {K[0]:,.0f}·{K[1]:,.0f}·{pct(K[2], K[0])}·{pct(K[3], K[0])} | {C[0]:,.0f}·{C[1]:,.0f}·{pct(C[2], C[0])}·{pct(C[3], C[0])} |")
+        o.append(f"| {v}{' × ' + fit if ok_ else ''} | {c['n']} | {K[0]:,.0f}·{K[1]:,.0f}·{pct(K[2], K[0])}·{pct(K[3], K[0])} | {C[0]:,.0f}·{C[1]:,.0f}·{pct(C[2], C[0])}·{pct(C[3], C[0])} |")
     if A.get("plan"):
         P = A["plan"]
         o.append(f"\n- **{P['season']} 이니셜 진행({P['asof']} 기준, 스타일 {P['parts']}개)**: 한국 {P['init']['KOR']:,.0f} · 중국 {P['init']['CHN']:,.0f} · 동남아 등 {P['init']['ETC']:,.0f}장 (리오더 이미 {sum(P['re'].values()):,.0f}장). "

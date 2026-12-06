@@ -7,7 +7,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / "site"
-ITEMS = {"DJ": "다운 점퍼", "TR": "트레이닝 집업", "SWT": "스웨터 · 가디건 KC + 풀오버 KP", "TS": "티셔츠", "WP": "우븐 팬츠", "HD": "후드 티셔츠", "UBC": "언스트럭쳐 볼캡"}
+ITEMS = {"DJ": "다운 점퍼", "TR": "트레이닝 집업", "SWT": "스웨터 · 가디건 KC + 풀오버 KP", "TS": "티셔츠", "WP": "우븐 팬츠", "HD": "후드 티셔츠", "UBC": "언스트럭쳐 볼캡",
+         "SBC": "스트럭쳐 볼캡", "HAT": "햇·선캡·메쉬캡·비니", "BNE": "비니·방한모", "HOB": "호보백", "CRB": "크로스백", "TOB": "토트백·버킷백", "BGX": "버킷백·백팩",
+         "SNK": "스니커즈", "LNR": "라이너", "RUN": "러너·아웃도어", "CHK": "청키", "SMS": "여름 신발(샌들·슬리퍼·뮬)", "SOX": "양말", "POU": "파우치", "ETC": "기타 소품"}
 
 
 def web_sources(item):
@@ -86,6 +88,39 @@ def sns_diverse(pack, n=24, stem=None):
     return dict(posts=out, accounts=len(best), band_counts=counts)
 
 
+def resolve_refs(pack, an):
+    """화면용(메모리에서만): 근거 ref 의 목록 번호를 값 이름으로 바꾼다 — '기장 0'·'상위 상품 0' 같은 번호 라벨이 화면에 나오지 않게.
+      internal.label_cuts.….inner.KEY/0/field → KEY/<value>/field · market.musinsa.top_goods/0/field → top_goods/<상품 번호>/field"""
+    import copy
+    an = copy.deepcopy(an)
+    LC = (pack.get("internal") or {}).get("label_cuts") or {}
+    TG = ((pack.get("market") or {}).get("musinsa") or {}).get("top_goods") or []
+
+    def fix(r):
+        m = re.match(r"^(internal\.label_cuts[./](\w+)[./]([^./]+)[./]inner[./]([A-Za-z0-9_]+))[./](\d+)[./]([a-z0-9_]+)$", r)
+        if m:
+            lst = ((((LC.get(m.group(2)) or {}).get(m.group(3)) or {}).get("inner") or {}).get(m.group(4)))
+            i = int(m.group(5))
+            if isinstance(lst, list) and i < len(lst) and isinstance(lst[i], dict) and lst[i].get("value") is not None:
+                return f"{m.group(1)}/{lst[i]['value']}/{m.group(6)}"
+        m = re.match(r"^market\.musinsa\.top_goods[./](\d{1,3})[./](\w+)$", r)
+        if m and int(m.group(1)) < len(TG) and (TG[int(m.group(1))] or {}).get("goods"):
+            return f"market.musinsa.top_goods/{TG[int(m.group(1))]['goods']}/{m.group(2)}"
+        return r
+
+    def walk(o):
+        if isinstance(o, dict):
+            if isinstance(o.get("ref"), str):
+                o["ref"] = fix(o["ref"])
+            for v in o.values():
+                walk(v)
+        elif isinstance(o, list):
+            for v in o:
+                walk(v)
+    walk(an)
+    return an
+
+
 def plan_alloc(pack, an):
     """scale.alloc 으로 라이프스타일·칸별 권장 물량(계산식)을 화면에 넘긴다. plan_top.cells 가 없으면 라이프스타일 단위만."""
     import importlib.util as ilu
@@ -121,7 +156,81 @@ def plan_alloc(pack, an):
                     rm2[v] = {r: (sum(((c.get("regions") or {}).get(r) or 0) for c in cs) if any(c.get("regions") for c in cs) else (rm.get(v) or {}).get(r)) for r in ("KOR", "CHN")}
                 p = (sm.alloc(sc, mt2, rm2, cells).get("_plan") or {})
                 dec.setdefault(d.get("id"), {})[od.get("label")] = {k: p.get(k) for k in ("KOR", "CHN", "ETC", "total")}
+    # '기준 발주 유지·그대로' 선택지: 칸이 지정되지 않았으면 — 이름의 수량이 어느 칸의 기준 발주와 같으면 그 칸만 기준 발주로 되돌린 계산,
+    # 수량이 없으면 카테고리 전체 기준 발주(scale.category.base_order). 그 밖에는 화면에 '계산식 물량 없음'.
+    bp = (base or {}).get("_plan") or {}
+    bo = ((sc.get("category") or {}).get("base_order") or {})
+    for d in an.get("decisions") or []:
+        for o in d.get("options") or []:
+            o = str(o)
+            if o in (dec.get(d.get("id")) or {}) or o == d.get("recommend") or not re.search(r"발주\s*(유지|그대로)|발주대로", o) or re.search(r"계산", o):
+                continue
+            nums = [float(x.replace(",", "")) for x in re.findall(r"\d{1,3}(?:,\d{3})+|\d{4,}", o)]
+            regs = [r for r, w in (("KOR", "한국"), ("CHN", "중국")) if w in o] or ["KOR", "CHN"]
+            got = None
+            if nums and bp:
+                for v, lo in base.items():
+                    if v.startswith("_") or not isinstance(lo, dict):
+                        continue
+                    for fit, cc in (lo.get("cells") or {}).items():
+                        for r in regs:
+                            k = ((cc.get("calc") or {}).get(r) or {})
+                            if k.get("ord27") is not None and any(abs(k["ord27"] - x) <= 1 for x in nums) and cc.get(r) is not None:
+                                got = (r, cc[r], k["ord27"])
+                if got:
+                    r, was, now = got
+                    e = {k: bp.get(k) for k in ("KOR", "CHN", "ETC", "total")}
+                    e[r] = (e.get(r) or 0) - was + now
+                    kc_old = (bp.get("KOR") or 0) + (bp.get("CHN") or 0)
+                    kc_new = (e.get("KOR") or 0) + (e.get("CHN") or 0)
+                    eb = ((sc.get("category") or {}).get("etc") or {}).get("vol_base") or 0
+                    if bp.get("ETC") and kc_old and abs((bp.get("ETC") or 0) - eb) > 1:   # 동남아 등이 한국+중국 비율로 늘어난 경우만 같은 비율로
+                        e["ETC"] = round(bp["ETC"] * kc_new / kc_old)
+                    e["total"] = (e.get("KOR") or 0) + (e.get("CHN") or 0) + (e.get("ETC") or 0)
+                    e["keep"] = "cell"
+                    dec.setdefault(d.get("id"), {})[o] = e
+            elif not nums and bo.get("ready") and bo.get("total"):
+                dec.setdefault(d.get("id"), {})[o] = {"KOR": bo.get("KOR"), "CHN": bo.get("CHN"), "ETC": bo.get("ETC"), "total": bo.get("total"), "keep": "all"}
+    # 12/6 DR 독립 검토: 선택지 cells 에서 빠지는 칸을 모델 0 으로 적지 않으면 계산식 물량이 문장(effect)과 달라진다.
+    # effect 의 '중국/한국/전체 … n pcs'가 계산식의 그 값과 ±1% 넘게 다르면 기록 → check_page 가 ✗
+    issues = []
+    for d in an.get("decisions") or []:
+        for od in d.get("options_detail") or []:
+            e = (dec.get(d.get("id")) or {}).get(od.get("label")) or {}
+            tot, eff = e.get("total"), str(od.get("effect") or "")
+            if not tot or not eff:
+                continue
+            want = {}   # 엄격한 꼴만: '중국/한국/전체 (계산식) 물량(은/이/는) n pcs' — 칸 단위·증감 숫자는 보지 않는다
+            for mm in re.finditer(r"(중국|한국|전체)\s*(?:계산식\s*)?물량(?:은|이|는)?\s*(?:약\s*)?(\d{1,3}(?:,\d{3})+|\d{4,})\s*(?:pcs|장)(?!\s*(?:→|줄|늘|적|많|차이|빠))", eff):
+                if re.search(r"칸\s*$|이 칸", eff[max(0, mm.start() - 6):mm.start()]):
+                    continue
+                if re.match(r"(?:(?!, |다\.).){0,45}?(늘어|줄어|늘고|줄고|늘린|줄인|많아|적어)", eff[mm.end():mm.end() + 50]):
+                    continue   # 증감량(…장 늘어난다)
+                want.setdefault({"중국": "CHN", "한국": "KOR", "전체": "total"}[mm.group(1)], []).append(float(mm.group(2).replace(",", "")))
+            for key, xs in want.items():
+                got = e.get(key)
+                if got and not any(abs(x - got) <= max(2, got * 0.01) for x in xs):
+                    issues.append({"decision": d.get("id"), "option": od.get("label"), "effect": eff[:120], "calc_total": got, "key": key})
+    try:
+        f = ROOT / "review/_decision_check.json"
+        allc = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
+        allc[(pack.get("meta") or {}).get("stem") or an.get("stem") or an.get("item") or "?"] = issues
+        f.write_text(json.dumps(allc, ensure_ascii=False, indent=1), encoding="utf-8")
+    except Exception:  # noqa: BLE001
+        pass
     return dict(life=base, cells_to=pt.get("cells"), dec=dec)
+
+
+def _common_axes(pack):
+    """12/6: 스커트·원피스처럼 RAW 기장이 Mini·Midi·Micro 인 아이템은 상의 기장 묶음(크롭~롱)에 안 맞아
+    Mini 가 빠지고 Long 만 남아 '롱 100%'로 보인다 → 기장 비교 행의 MLB 칸을 비우고 note 로 이유를 남긴다(외부 칸은 유지)."""
+    ax = list(pack.get("common_axes") or [])
+    vals = {str(r.get("value") or "").strip().lower() for a in (pack["internal"].get("axes") or []) if a.get("key") == "LENGTH_NM" for r in a.get("rows") or []}
+    if vals & {"mini", "midi", "micro", "maxi"}:
+        ax = [dict(a, mlb_26f_sale={}, mlb_26f_models={}, mlb_26f_st={}, mlb_27f_models={},
+                   note=(a.get("note") or "") + " · MLB 칸 비움: RAW 기장(Mini·Midi·Long)이 상의 기장 묶음과 달라 Mini 가 빠지고 Long 만 남는다 — MLB 기장은 본문 라벨 표 기준")
+              if a.get("axis") == "기장" else a for a in ax]
+    return ax
 
 
 def fit_glossary(pack, an):
@@ -218,6 +327,11 @@ def slim(pack, item):
                                        "simi": s.get("similar_ref") if isinstance(s.get("similar_ref"), dict) else None, "ok": s.get("ord_kor"), "oc": s.get("ord_chn"), "fab": s.get("fabric"), "tpc": s.get("tag_price_chn"), "nc": s.get("n_colors")})
     ny_labels = {s["part_cd"]: s.get("labels") or {} for s in st["ny_all"]}
     cy_labels = {s["part_cd"]: s.get("labels") or {} for s in st["cy_all"]}
+    for pc_, v_ in imgs.items():   # RAW 유사 스타일이 라이프스타일·핏이 다른 품번이면 '참고(라벨 다름)'로만 보인다
+        if v_.get("ny") and v_.get("sim") and v_["sim"] in cy_labels:
+            a_, b_ = ny_labels.get(pc_) or {}, cy_labels[v_["sim"]]
+            if any(a_.get(k) and b_.get(k) and "TBA" not in (a_.get(k), b_.get(k)) and a_.get(k) != b_.get(k) for k in ("lifestyle", "FIT_INFO1")):
+                v_["simx"] = True
     lab_keys = set()
     for v in ny_labels.values():
         lab_keys |= set(v)
@@ -227,7 +341,7 @@ def slim(pack, item):
     return dict(
         naver=[x.get("kwd") for x in (pack.get("naver_kwd") or {}).get("top", [])],
         meta=pack["meta"], summary=pack["internal"]["summary"], avg=pack["internal"]["avg"], axes=pack["internal"]["axes"],
-        color=pack["internal"]["color"], common=pack["common_axes"], styles=imgs,
+        color=pack["internal"]["color"], common=_common_axes(pack), styles=imgs,
         cwwk=(pack.get("china_weekly") or {}).get("week"), cwvoc={k: [f"{x.get('label','')}({x.get('brief','')})" for x in (((pack.get("china_weekly") or {}).get("voc") or {}).get("overview") or {}).get(k) or []] for k in ("pos", "neg")},
         ny_codes=[s["part_cd"] for s in st["ny_all"]], ny_labels=ny_labels, cy_labels=cy_labels, mx_dims=mx_dims,
         top=st["top_st"][:8], bottom=st["bottom_st"][:8], best=st["best_qty"][:8], ny_n=len(st["ny_all"]),
@@ -248,9 +362,15 @@ def slim(pack, item):
 ITEM_EN = {"SWT": ("INNER", "Sweater"), "DJ": ("OUTER", "Down Jumper"), "DV": ("OUTER", "Down Vest"), "WJ": ("OUTER", "Windbreaker"), "JP": ("OUTER", "Jumper"),
            "TR": ("INNER", "Training Top"), "TS": ("INNER", "T-shirt"), "MT": ("INNER", "Sweatshirt"), "HD": ("INNER", "Hoodie"),
            "PT": ("BOTTOM", "Pants"), "DP": ("BOTTOM", "Denim Pants"), "WP": ("BOTTOM", "Woven Pants"), "UBC": ("ACC", "Unstructured Ball Cap"),
-           "SM": ("BOTTOM", "Woven Shorts"), "SP": ("BOTTOM", "Knit Shorts"), "PQ": ("INNER", "Polo Shirt")}
+           "SM": ("BOTTOM", "Woven Shorts"), "SP": ("BOTTOM", "Knit Shorts"), "PQ": ("INNER", "Polo Shirt"),
+           "OP": ("INNER", "One-piece Dress"), "SK": ("BOTTOM", "Skirt"), "TO": ("INNER", "Sleeveless Top"), "DR": ("INNER", "Denim Shirt"),
+           "WS": ("INNER", "Woven Shirt"), "DS": ("BOTTOM", "Denim Skirt"),
+           "PD": ("OUTER", "Padded Jumper"), "FD": ("OUTER", "Fleece Jumper"), "DK": ("OUTER", "Denim Jacket"), "RS": ("INNER", "Short-sleeve Sweatshirt"),
+           "SBC": ("ACC", "Structured Ball Cap"), "HAT": ("ACC", "Hat · Sun Cap · Mesh Cap · Beanie"), "BNE": ("ACC", "Beanie · Winter Cap"), "HOB": ("ACC", "Hobo Bag"),
+           "CRB": ("ACC", "Cross Bag"), "TOB": ("ACC", "Tote Bag · Bucket Bag"), "BGX": ("ACC", "Bucket Bag · Backpack"), "SNK": ("ACC", "Sneakers"), "LNR": ("ACC", "Liner"),
+           "RUN": ("ACC", "Runner · Outdoor"), "CHK": ("ACC", "Chunky"), "SMS": ("ACC", "Summer Shoes"), "SOX": ("ACC", "Socks"), "POU": ("ACC", "Pouch"), "ETC": ("ACC", "Etc Acc")}
 
-PCS_JS = r"""<script>(function(){const RX=/(\d)\s?장(?=$|[^가-힣]|이|으로|을|은|의|과|와|에|씩|만|도|보다|까지|인|부터|가|뿐|대로|으로|이다|이며|이고|이면|쯤|가량|안팎|내외|정도|에서)/g,RX2=/(?<![가-힣])장수(?!선)/g,PJM={은:'는',을:'를',으로:'로',과:'와'};function PJ(s){return s.replace(/pcs(\)?)(으로|은|을|과)/g,(m,b,p)=>'pcs'+b+PJM[p]).replace(/pcs\)이(?=$|[^가-힣])/g,'pcs)가').replace(/pcs이(?=$|[^가-힣])/g,'pcs가').replace(/pcs이(고|며|면|다|지만|라)/g,'pcs$1')}function fix(root){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const v=n.nodeValue;if(v.indexOf('장')<0&&v.indexOf('TBA')<0&&v.indexOf('pcs')<0)continue;const t=PJ(v.replace(/\(장\)/g,'(pcs)').replace(RX2,'pcs').replace(RX,'$1pcs')).replace(/\bTBA\b/g,'미입력');if(t!==v)n.nodeValue=t;}}
+PCS_JS = r"""<script>(function(){const RX=/(\d)\s?장(?=$|[^가-힣]|이|으로|을|은|의|과|와|에|씩|만|도|보다|까지|인|부터|가|뿐|대로|으로|이다|이며|이고|이면|쯤|가량|안팎|내외|정도|에서)/g,RX2=/(?<![가-힣])장수(?!선)/g,PJM={은:'는',을:'를',으로:'로',과:'와'};function PJ(s){return s.replace(/pcs(\)?)(으로|은|을|과)/g,(m,b,p)=>'pcs'+b+PJM[p]).replace(/pcs\)이(?=$|[^가-힣])/g,'pcs)가').replace(/pcs이(?=$|[^가-힣])/g,'pcs가')}function fix(root){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const v=n.nodeValue;if(v.indexOf('장')<0&&v.indexOf('TBA')<0&&v.indexOf('pcs')<0)continue;const t=PJ(v.replace(/\(장\)/g,'(pcs)').replace(RX2,'pcs').replace(RX,'$1pcs')).replace(/\bTBA\b/g,'미입력');if(t!==v)n.nodeValue=t;}}
 fix(document.body);new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(x=>{if(x.nodeType===1)fix(x);else if(x.nodeType===3&&x.parentNode)fix(x.parentNode)}))).observe(document.body,{childList:true,subtree:true});})();</script>"""  # 12/4 사용자: 장·장수 → pcs (화면 글 전체)
 
 CSS = r"""
@@ -619,8 +739,9 @@ const esc=s=>PJ(String(s??'').replace(/\(장\)/g,'(pcs)').replace(/(?<![가-힣]
 const fmt=v=>v==null||v===''?'–':(typeof v==='number'?(Math.abs(v)>=1000?Math.round(v).toLocaleString():(+v.toFixed(1)).toString()):esc(v));
 const IGW=(()=>{const w=(((P.meta||{}).seasons||{}).windows||{}).instagram; return w&&w[0]?(+w[0].slice(5,7))+'/'+(+w[0].slice(8,10))+' 이후':'9월 이후'})();
 const idName=l=>{const m=String(l).match(/^([A-Z]+)(\d+)$/), N={P:'제안',R:'지역 전략',D:'결정',G:'부족한 점',I:'AI 판단',L:'라인',S:'시나리오',H:'주력'}; return m&&N[m[1]]?N[m[1]]+' '+m[2]:String(l)};
-(function(){const RL=[[/^(early |late |hot )?(spring|summer|fall|winter)$/i,'원단 시즌'],[/^(c\d+|c[\/ ].*|cp|tencel.*|lycra.*)$/i,'혼용률'],[/(indigo|blue|grey|gray|denim|pink|beige|cream|sand|black|white)$/i,'워싱 컬러'],[/^(single|padding|brushed|fleece|fur|mouton|lining)$/i,'안감·충전'],[/^(\d(\.\d)?l|no layer|3 in 1|gore-tex|chong feng yi|padding|brushed)$/i,'원단 레이어'],[/^(brushed|far-infrared|peached|velour)$/i,'원단 가공'],[/(logo|cursive|lettering|graphics|coopers)$/i,'로고 유형'],[/ballcap$/i,'볼캡 라인'],[/^(.*terry|.*double knit|jacquard|ribbed|waffle|pique|jersey|tricot|sweater|seersucker|twill.*|plain.*|dobby|ripstop|double weaved|ottoman|velvet|velour|fleece|knit like|woven|washing|poly span|brushed.*)$/i,'원단 조직'],[/^(nylon\/poly|jacquard|jersey|leather|wool blend|suede|corduroy|cotton)$/i,'겉감 소재']];
- P.axes.forEach(a=>{if(!/아이템별 의미 다름/.test(a.name||'')) return; const k=(String(a.key).match(/\d/)||['?'])[0], vs=(a.rows||[]).map(r=>String(r.value||'').trim()).filter(v=>v&&v!=='TBA'); const h=vs.length?RL.find(([rx])=>vs.every(v=>rx.test(v))):null; a.name=h?`${h[1]}(슬롯${k})`:`구분값(슬롯${k})`;});
+(function(){const RL=[[/^(jacquard|pique|jersey|ribbed|rib|woven|sweater|double knit|tricot|terry|mesh|interlock|seersucker|poplin|twill|slub|oxford|chambray|linen|satin|crepe|chiffon|velvet|double pique|corduroy|denim|knit|fleece|piquet)$/i,'원단 조직'],[/^(early |late |hot )?(spring|summer|fall|winter)$/i,'원단 시즌'],[/^(c\d+|c[\/ ].*|cp|tencel.*|lycra.*)$/i,'혼용률'],[/(indigo|blue|grey|gray|denim|pink|beige|cream|sand|black|white)$/i,'워싱 컬러'],[/^(single|padding|brushed|fleece|fur|mouton|lining)$/i,'안감·충전'],[/^(\d(\.\d)?l|no layer|3 in 1|gore-tex|chong feng yi|padding|brushed)$/i,'원단 레이어'],[/^(brushed|far-infrared|peached|velour)$/i,'원단 가공'],[/(logo|cursive|lettering|graphics|coopers)$/i,'로고 유형'],[/ballcap$/i,'볼캡 라인'],[/^(.*terry|.*double knit|jacquard|ribbed|waffle|pique|jersey|tricot|sweater|seersucker|twill.*|plain.*|dobby|ripstop|double weaved|ottoman|velvet|velour|fleece|knit like|woven|washing|poly span|brushed.*)$/i,'원단 조직'],[/^(nylon\/poly|jacquard|jersey|leather|wool blend|suede|corduroy|cotton)$/i,'겉감 소재']];
+ P.axes.forEach(a=>{if(!/아이템별 의미 다름/.test(a.name||'')) return; const k=(String(a.key).match(/\d/)||['?'])[0], vs=(a.rows||[]).map(r=>String(r.value||'').trim()).filter(v=>v&&v!=='TBA'); const h=vs.length?RL.find(([rx])=>vs.every(v=>rx.test(v))):null; a.name=h?h[1]:(vs.length?`기타 구분값 ${k}`:`구분값 ${k}(RAW 미입력)`); if(!vs.length) a.usable=false; const sig=x=>JSON.stringify((x.rows||[]).filter(r=>r.value!=='TBA').map(r=>[r.cy_n||0,r.ny_n||0])), nz=x=>(x.rows||[]).filter(r=>r.value!=='TBA'&&(r.cy_n||r.ny_n)).length; const tw=nz(a)>=2?P.axes.find(z=>z!==a&&!/아이템별 의미 다름/.test(z.name||'')&&sig(z)===sig(a)):null; if(tw){a.name=tw.name; a.dup=tw.key; a.usable=false;}});
+ const DUP=new Set(P.axes.filter(a=>a.dup).map(a=>a.key)); if(DUP.size){if(P.region_compare&&P.region_compare.rows) P.region_compare.rows=P.region_compare.rows.filter(r=>!DUP.has(r.axis)); if(P.mx_dims) P.mx_dims=P.mx_dims.filter(d=>!DUP.has(d[0]));}
  const NM=Object.fromEntries(P.axes.map(a=>[a.key,a.name])); (P.mx_dims||[]).forEach(d=>{if(NM[d[0]]) d[1]=NM[d[0]]}); ((P.region_compare||{}).rows||[]).forEach(r=>{if(NM[r.axis]) r.axis_name=NM[r.axis]});})();
 const AXN=Object.fromEntries(P.axes.map(a=>[a.key,a.name])), REG={TTL:'전체',KOR:'한국',CHN:'중국',SEA:'동남아'};
 const FLD={cy_idx:'26F 판매율 ÷ 평균(배)',ly_sw_idx:'25F 같은 주 판매율 ÷ 평균(배)',ly_cl_idx:'25F 마감 판매율 ÷ 평균(배)',kor_idx:'한국 26F 판매율 ÷ 평균(배)',chn_idx:'중국 26F 판매율 ÷ 평균(배)',
@@ -638,14 +759,14 @@ const BKD=(ax,b)=>(ax==='핏'&&b==='레귤러')?'레귤러 묶음(Regular·Comfo
 const FTK={comp_top5:'중국 경쟁 브랜드 상위',products:'상품',price_cny:'가격(위안)',qty:'판매 수량',top_goods:'상위 상품',tag_price_chn:'중국 정가',tag_price:'정가',ly_same_week:'전년 같은 주',ly_cl_st_avg:'전년 마감 평균 판매율',ly_close:'전년 마감',cy_st_avg:'평균 판매율',sale:'판매',stor:'입고',st:'판매율',yoy:'전년 대비',share:'비중',styles:'모델 수',amt_mkrw:'판매액(백만원)',cy:'판매 시즌',ly:'전년',kor:'한국',chn:'중국',avg:'평균',rank:'순위',brand:'브랜드',name:'이름',sales:'판매',market_cat_month:'시장 카테고리 4주',mlb_cat_month:'MLB 카테고리 4주',weeks:'주',points:'점수',eng:'반응',followers:'팔로워',voc:'중국 VOC',overview:'요약',pos:'긍정',neg:'부정',n:'건수',naver_kwd:'네이버 검색어',top:'상위',kwd:'검색어',r4_yoy:'최근 4주 전년 대비',r4_cy:'최근 4주',reg:'',rows:'',cells:'조합',common_axes:'공통 기준 비교',instagram:'인스타',competitors:'경쟁사',musinsa:'무신사',mlb_26f_sale:'MLB 판매 시즌 판매 비중',mlb_26f_models:'MLB 판매 시즌 모델 비중',mlb_27f_models:'MLB RAW 모델 비중',internal:'',label_fix:'RAW 라벨 바로잡기',raw:'RAW 원래 값',value:'계산에 쓴 값',label_cuts:'라벨 나눠 보기',models:'모델',lifestyle:'라이프스타일',brand_rank_month:'티몰 브랜드 순위(최근 4주)',all:'전체',sportive:'스포티브',feminine:'페미닌',share_pct:'점유율(%)',ly_cl_st_avg:'전년 마감 평균 판매율'};
 const BRAW=(((P.meta||{}).seasons||{}).base_label||'27F')+' RAW 구성';
 const PX={hit_codes:'적중 품번',growth_pct:'증감(%)',share_pct:'점유율(%)',tag_cn:'중국 정가(위안)',tag_kr:'한국 정가',mlb_rank_month:'MLB 티몰 순위(최근 4주)',rank:'순위',tr_type:'트레이닝 유형',tr_mat:'트레이닝 소재',vlm_vfit:'사진 라벨 핏',vlm_color:'사진 라벨 컬러',vlm_mat:'사진 라벨 소재',vlm_design:'사진 라벨 디자인',vlm_vlen:'사진 라벨 기장',vlm_silhouette:'사진 라벨 실루엣',vlm_pattern:'사진 라벨 패턴',vlm_collar:'사진 라벨 칼라',vlm_neckline:'사진 라벨 넥라인',voc_extra:'추가 VOC',comp_top:'경쟁 브랜드 상위',region_compare:'한국·중국 비교',change_decomp:'판매량 변화 나눠 보기',axes:'라벨별',top_posts:'반응 상위 게시물',monthly_posts:'월별 게시물',by_lifestyle:'라이프스타일별',seasons:'시즌',sales_week:'판매 기준 주',base_n:'기준 구성 모델 수',ly_n:'전년 모델 수',cy_n:'모델 수',all_product_weighted:'전체 상품(판매 가중)',tr_type:'트레이닝 유형',region:'지역',meta:'',ITEM_KIND:'아이템 종류',RA_BAND:'터치감 구간',units:'판매 수량',season:'시즌 중',before:'시즌 전',design:'디자인',dist:'분포(%)',mat:'소재',fit:'핏',color:'컬러',labeled_posts:'라벨 붙은 게시물 수',posts:'게시물 수',reviews:'후기',themes:'주제',mentions:'언급 수',mention_pct:'언급 비중(%)',avg_grade:'평균 평점',low_grade_n:'3점 이하 후기 수',brands:'브랜드',category_share:'분류별 점수 비중(%)',price_q:'가격 분포',p25:'25% 지점',p50:'가운데',p75:'75% 지점',goods:'상품 수',best_rank:'최고 순위',median_price:'가운데 가격',kor_idx:'한국 판매율 ÷ 한국 평균',chn_idx:'중국 판매율 ÷ 중국 평균',kor_st:'한국 판매율(%)',chn_st:'중국 판매율(%)',ly_close:'전년 마감',ly_cl_st:'전년 마감 판매율(%)',cy_st:'판매율(%)',kor_avg:'한국 평균 판매율(%)',chn_avg:'중국 평균 판매율(%)',vlm_dist:'사진 라벨',coverage_pct:'라벨 붙은 비중(%)',sales_cny:'매출(위안)',month_category_share:'월별 분류 비중(%)',followers:'팔로워',eng:'반응',permalink:'게시물'};
-const KX={ev:'구체 의견',ls:'라이프스타일',gap:'평균 대비 평가 차이',resp:'응답 수',val:'평가',body:'본문',title:'제목',insights:'주간 리포트 요점',cross:'라벨별 교차',top_neg:'가장 많은 불만',top_pos:'가장 많은 칭찬',label:'항목',note:'참고값',n_colors:'컬러 수',low_grade_n:'3점 이하 후기 수',user:'계정',tags:'태그',sale_pct:'판매 비중(%)',ord_kor:'한국 발주 수량',ord_chn:'중국 발주 수량',base_order:'기준 발주(pcs)',kw:'검색어',lines:'라인',dna:'MLB DNA',points:'점수',score:'점수',market_items:'시장 상품',ny_all:'기준 구성 모델',cy_all:'판매 시즌 모델',labels:'RAW 라벨',ov:'요약',n:'모델 수',ETC:'동남아 등',SEA:'동남아',KOR:'한국',CHN:'중국',TTL:'전체'};
+const KX={mentions:'언급 수',share:'점유율(%)',demand:'수요(pcs)',demand_kc:'수요 한국+중국(pcs)',ord_kc:'기준 발주 한국+중국(pcs)',ini:'이니셜(pcs)',init:'이니셜(pcs)',re:'리오더(pcs)',w8:'첫 8주 판매(pcs)',ev:'구체 의견',ls:'라이프스타일',gap:'평균 대비 평가 차이',resp:'응답 수',val:'평가',body:'본문',title:'제목',insights:'주간 리포트 요점',cross:'라벨별 교차',top_neg:'가장 많은 불만',top_pos:'가장 많은 칭찬',label:'항목',note:'참고값',n_colors:'컬러 수',low_grade_n:'3점 이하 후기 수',user:'계정',tags:'태그',sale_pct:'판매 비중(%)',ord_kor:'한국 발주 수량',ord_chn:'중국 발주 수량',base_order:'기준 발주(pcs)',kw:'검색어',lines:'라인',dna:'MLB DNA',points:'점수',score:'점수',market_items:'시장 상품',ny_all:'기준 구성 모델',cy_all:'판매 시즌 모델',labels:'RAW 라벨',ov:'요약',n:'모델 수',ETC:'동남아 등',SEA:'동남아',KOR:'한국',CHN:'중국',TTL:'전체'};
 const hseg=x=>/^\d+$/.test(x)?'':(x in PX?PX[x]:(x in FTK?FTK[x]:(x in KX?KX[x]:(FLD[x]?FLD[x]:(AXN[x]?AXN[x]:(/^[a-z]+(_[a-z0-9]+)+$/.test(x)?'':x))))));
 const hp=r=>String(r).split(/[./]/).map(hseg).filter(Boolean).join(' · ')||'자료';
-const fl=k=>FLD[k]||KX[k]||(/[a-z]_|\.\d/.test(String(k))?String(k).split('.').map(x=>/^\d+$/.test(x)?'':(FLD[x]||(x in FTK?FTK[x]:(KX[x]||(/^[a-z]+(_[a-z0-9]+)+$/.test(x)?'':x))))).filter(Boolean).join(' · ')||'자료':k);
+const fl=k=>FLD[k]||KX[k]||(/[a-z]_|\.|\//.test(String(k))?String(k).split(/[./]/).map(x=>/^\d+$/.test(x)||x==='reg'?'':(REG[x]||FLD[x]||(x in FTK?FTK[x]:(KX[x]||(/^[a-z][a-z0-9]*(_[a-z0-9]+)*$/.test(x)?'':x))))).filter(Boolean).join(' · ')||'자료':(/^[a-z]+(_[a-z0-9]+)*$/.test(String(k))?'자료':k));
 const axv=(k,v)=>{v=String(v).replace(/^rows[./]/,''); if(/^\d+$/.test(v)){const a=P.axes.find(z=>z.key===k), w=a&&(a.rows||[])[+v]; return w?String(w.value):''} return v==='TBA'?'미입력':v};
 const VOCK={'版型':'핏','面料与做工':'소재·만듦새','面料':'소재','做工':'만듦새','配色':'배색','设计辨识度':'디자인 개성','保暖':'보온','尺码':'사이즈','价格':'가격','舒适度':'착용감','款式':'스타일','质量':'품질'};
 const vocLb=s=>{s=String(s||''); const m=s.match(/^([^(（]+)[(（](.+)[)）]$/); return m&&VOCK[m[1].trim()]?`${VOCK[m[1].trim()]}(${m[2]})`:(VOCK[s]||s)};
-function evInfo(e){const _r=evInfo0(e); if(!_r) return _r; return [_r[0],String(_r[1]).replace(/\b([a-z]+(?:_[a-z0-9]+)+)\b/g,(w)=>PX[w]||FTK[w]||({hit_codes:'적중 품번',growth_pct:'증감(%)',share_pct:'점유율(%)'})[w]||w.replace(/_/g,' ')).replace(/TBA/g,'미입력')];}
+function evInfo(e){const _r=evInfo0(e); if(!_r) return _r; return [_r[0],String(_r[1]).replace(/\b([a-z]+(?:_[a-z0-9]+)+)\b/g,(w)=>PX[w]||FTK[w]||KX[w]||({hit_codes:'적중 품번',growth_pct:'증감(%)',share_pct:'점유율(%)'})[w]||w.replace(/_/g,' ')).replace(/TBA/g,'미입력')];}
 function evInfo0(e){ if(String(e.ref||'').startsWith('brand_dna')){const k=(String(e.ref).match(/D\d+/)||[''])[0];return ['MLB DNA',`${esc(P.dna_sec[k]||k)}`]} if(e.src==='web'){const ids=(e.ref.match(/\d+/g)||[]);return ['웹 기사',ids.map(i=>{const w=P.web[i];return w?`<a href="${esc(w.u)}" target="_blank">${esc(w.t.slice(0,70))}</a>`:`[${i}]`}).join('<br>')||esc(e.ref)]}
   const r=e.ref; let m;
   if(m=r.match(/^internal\.axes\.([^/]+)\/(.+)\/([a-z0-9_]+)$/)) return [/^ny_|d_ny|tba_ny/.test(m[3])?BRAW:'MLB 판매',`${esc(AXN[m[1]]||m[1])} <b>${esc(axv(m[1],m[2]))}</b> · ${fl(m[3])}`];
@@ -653,11 +774,11 @@ function evInfo0(e){ if(String(e.ref||'').startsWith('brand_dna')){const k=(Stri
   if(m=r.match(/^internal\.label_cuts[./]lifestyle[./]([^./]+)[./]models[./]([^./]+)[./]([a-z0-9_]+)$/)){const y=P.styles[m[2]]||{}; return ['라벨 나눠 보기',`라이프스타일 ${esc(m[1])} 판매 중 ${esc(y.nm||'')} <span class="lbl">${esc(m[2])}</span> · ${fl(m[3])}`];}
   if(m=r.match(/^internal\.label_cuts[./]lifestyle[./]([^./]+)[./]inner[./]([A-Za-z0-9_]+)[./](.+)[./]([a-z0-9_]+)$/)) return ['라벨 나눠 보기',`라이프스타일 ${esc(m[1])} 안에서 ${esc(AXN[m[2]]||m[2])} <b>${esc(m[3]==='TBA'?'미입력':m[3])}</b> · ${fl(m[4])}`];
   if(m=r.match(/^internal\.axes\.([^/]+)\/([a-z0-9_]+)$/)) return [BRAW,`${esc(AXN[m[1]]||m[1])} · ${fl(m[2])}`];
-  if(m=r.match(/^internal\.styles[./](cy_all|ny_all|top_st|bottom_st|best_qty)[./]([^./]+)[./](.+)$/)){const s=P.styles[m[2]]||{}, f=m[3].split(/[./]/), lab=f[0]==='labels'&&f[1]?('RAW 라벨 '+(AXN[f[1]]||KX[f[1]]||f[1])):(REG[f[f.length-1]]?REG[f[f.length-1]]:fl(f.filter(x=>!/^\d+$/.test(x)).join('.'))); return [m[1]==='ny_all'?BRAW:'MLB 판매',`${esc(s.nm||'')} <span class="lbl">${esc(m[2])}</span> · ${esc(lab)}`]}
+  if(m=r.match(/^internal\.styles[./](cy_all|ny_all|ly_all|top_st|bottom_st|best_qty)[./]([^./]+)[./](.+)$/)){const s=P.styles[m[2]]||{}, f=m[3].split(/[./]/), LYF={cl_st:'전년 마감 판매율(%)',sw_st:'전년 같은 주 판매율(%)',kor_cl_st:'한국 전년 마감 판매율(%)',chn_cl_st:'중국 전년 마감 판매율(%)',qty:'전년 판매 수량',stor:'전년 입고'}, lab=(m[1]==='ly_all'&&LYF[f[f.length-1]])?LYF[f[f.length-1]]:f[0]==='labels'&&f[1]?('RAW 라벨 '+(AXN[f[1]]||KX[f[1]]||f[1])):(REG[f[f.length-1]]?REG[f[f.length-1]]:fl(f.filter(x=>!/^\d+$/.test(x)).join('.'))); return [m[1]==='ny_all'?BRAW:'MLB 판매',`${esc(s.nm||'')} <span class="lbl">${esc(m[2])}</span> · ${esc(lab)}`]}
   if(m=r.match(/^internal\.summary\.(\w+)\.(.+)$/)) return ['MLB 판매',`${REG[m[1]]||m[1]} · ${fl(m[2])}`];
   if(m=r.match(/^internal\.color\/(.+)\/(\w+)$/)) return ['MLB 판매',`컬러 <b>${esc(m[1])}</b> · ${fl(m[2])}`];
   if(m=r.match(/^internal\.region_top[./](KOR|CHN)[./]([^./]+)[./](\w+)$/)){const s=P.styles[m[2]]||{};return ['MLB 판매',`${REG[m[1]]} 판매량 상위 · ${/^\d+$/.test(m[2])?`${+m[2]+1}위`:`${esc(s.nm||'')} <span class="lbl">${esc(m[2])}</span>`} · ${m[3]==='st'?REG[m[1]]+' 판매율(%)':REG[m[1]]+' 판매 수량'}`]}
-  if(m=r.match(/^internal\.brand_region[./](.+)$/)) return ['MLB 전체',`의류 아이템 기준값 · ${esc(m[1].replace(/(^|[./])(items|\d+)(?=[./]|$)/g,'').replace(/^[./]/,'').replace(/[./]/g,' · ').replace('chn_share','중국 판매 비중(%)').replace('kor_sale_vs_ly','한국 판매량 작년 대비(%)').replace('chn_sale_vs_ly','중국 판매량 작년 대비(%)').replace('this','이 아이템').replace('brand','의류 전체').replace('median','중간값'))}`];
+  if(m=r.match(/^internal\.brand_region[./](.+)$/)) return ['MLB 전체',`의류 아이템 기준값 · ${esc(m[1].replace(/(^|[./])(items|\d+)(?=[./]|$)/g,'').replace(/^[./]/,'').replace(/[./]/g,' · ').replace('n_items','아이템 수').replace('chn_share','중국 판매 비중(%)').replace('kor_sale_vs_ly','한국 판매량 작년 대비(%)').replace('chn_sale_vs_ly','중국 판매량 작년 대비(%)').replace('this','이 아이템').replace('brand','의류 전체').replace('median','중간값'))}`];
   if(m=r.match(/^internal\.summary\.(KOR|CHN|SEA|TTL)[./](.+)$/)) return ['MLB 판매',`${REG[m[1]]} · ${fl(m[2])}`];
   {const K={diff:'판매 변화(장)',stor_effect:'입고를 바꿔서 생긴 변화(장)',rate_effect:'판매율이 바뀌어 생긴 변화(장)',cy_st:'올해 판매율(%)',ly_st:'작년 같은 주 판매율(%)',cy_sale:'올해 판매(장)',ly_sale:'작년 같은 주 판매(장)',cy_stor:'올해 입고(장)',ly_stor:'작년 입고(장)',cy_wk:'이번 주 판매(장)',ly_wk:'작년 같은 주 한 주 판매(장)',wk_vs_ly:'이번 주 작년 대비(%)',diff_share:'전체 변화 중 비중(%)',wk_share:'이번 주 판매 중 비중(%)',sale_share:'누적 판매 중 비중(%)',wk:'이번 주(장)',wk1:'1주 전(장)',wk2:'2주 전(장)',share_now:'이번 주 비중(%)',share_2wk_ago:'2주 전 비중(%)'};
    let mm;
@@ -667,33 +788,40 @@ function evInfo0(e){ if(String(e.ref||'').startsWith('brand_dna')){const k=(Stri
     if(mm=r.match(/^internal[./](?:region_compare|avg)[./](\w+)$/)) return ['MLB 판매',AV[mm[1]]||esc(mm[1])];
     if(mm=r.match(/^internal[./]region_compare[./]rows[./](.+)[./](\w+)$/)){let v=mm[1]; if(/^\d+$/.test(v)){const w=((P.region_compare||{}).rows||[])[+v]; v=w?`${AXN[w.axis]||w.axis_name||''} ${w.value}`.trim():''} return ['MLB 판매',`${v?`<b>${esc(v)}</b> · `:''}${RX[mm[2]]||fl(mm[2])}`];}}
    if(r.match(/^meta[./]sales_week$/)) return ['자료','판매 기준 주(일요일)'];
+   if(r.match(/^meta[./]limits$/)) return ['자료','자료 한계(팩 요약)'];
    if(mm=r.match(/^sns[./](season|before)[./](\w+)[./]labeled_posts$/)) return ['인스타그램',`${mm[1]==='season'?'시즌 중':'시즌 전'} 게시물 중 라벨이 붙은 게시물 수`];
    if(mm=r.match(/^china_weekly[./]comp_top5[./]([^./]+)[./](\w+)$/)) return ['중국 지사 리포트',`경쟁 브랜드 상위 · ${/^\d+$/.test(mm[1])?`${+mm[1]+1}위`:esc(brName(mm[1]))} · ${({units:'판매 수량',qty:'판매 수량',amt:'판매액',share:'비중(%)'})[mm[2]]||esc(mm[2])}`];
    if(r.match(/^china_weekly[./]voc[./]cat_dim$/)) return ['중국 지사 리포트','고객 의견 분류 항목'];
    if(mm=r.match(/^market[./]musinsa[./]vlm_dist[./]vlm_design_by_cat[./]([^./]+)[./](labeled_pct|design_pct_of_labeled[./](.+))$/)){return ['무신사 사진 라벨(VLM)',mm[2]==='labeled_pct'?`${esc(mm[1])} 분류 점수 중 사진 라벨이 붙은 비중(%)`:`${esc(mm[1])} 분류 중 라벨 붙은 점수의 ${esc(mm[3])} 비중(%)`];}
    if(mm=r.match(/^style_cards[./]cards[./]([^./]+)[./](.+)$/)){const y=P.styles[mm[1]]||{};return ['스타일 카드',`${esc(y.nm||'')} <span class="lbl">${esc(mm[1])}</span> · ${esc(mm[2].replace(/[./]/g,' · ').replace('launch_kor','한국 출시일').replace('launch_chn','중국 출시일').replace('tag_kr','정가').replace('sale_dt_1st','첫 판매일'))}`]}}
   {const SEz=(P.meta&&P.meta.seasons)||{}, S_=SEz.sales||'26F', Y_=SEz.ly||'25F', B_=(SEz.base_label||SEz.plan||'27F')+' RAW';
-   const KZ={styles_cy:`${S_} 모델 수`,styles_base:`${B_} 모델 수`,styles_ly:`${Y_} 모델 수`,sku_cy:`${S_} 컬러(SKU) 수`,sku_base:`${B_} 컬러(SKU) 수`,stor_cy:`${S_} 입고(장)`,sale_cy:`${S_} 판매(장)`,st_cy:`${S_} 판매율(%)`,
+   const KZ={styles_cy:`${S_} 모델 수`,styles_base:`${B_} 모델 수`,styles_ly:`${Y_} 모델 수`,sku_cy:`${S_} 컬러 수`,sku_base:`${B_} 컬러 수`,stor_cy:`${S_} 입고(pcs)`,sale_cy:`${S_} 판매(장)`,st_cy:`${S_} 판매율(%)`,
      ly_close_st:`${Y_} 마감 판매율(%)`,est_close_sale:`${S_} 예상 마감 판매(장)`,est_close_st:`${S_} 예상 마감 판매율(%)`,target_st:`목표 판매율(%) = ${Y_} 마감`,vol_g0:'시장이 그대로일 때 적정 물량(장)',
      vol_g0_pct:`적정 물량 − ${S_} 입고(%)`,vol_base:'비교 기준 물량(장)',base_order:'기준 발주(pcs)',models_with_order:'발주가 있는 모델 수',styles_pct_base_vs_cy:`${B_} 모델 수 ÷ ${S_} 모델 수(%)`,vol_base_share:'비교 기준 물량 비중(%)',stor_share:`${S_} 입고 비중(%)`,sale_share:`${S_} 판매 비중(%)`,progress_pct:'시즌 진도(%)',
      hit_rate:'적중률(%) = 평균 이상 팔린 모델 비율',hit_stor_share:'적중 모델에 실은 입고 비중(%)',hit_sale_share:'적중 모델의 판매 비중(%)',avg_st:'평균 판매율(%)',n:'모델 수',hits:'적중 모델 수',
      hit:'적중 모델 TAG 중앙값',all:'전체 TAG 중앙값',models_base:`${B_} 중 그 지역 발주 모델 수`,share_in:'안에서 차지하는 판매 비중(%)',st:'판매율(%)',yoy:'전년 대비(%)',pct:'%'};
    let z;
-   if(z=r.match(/^internal\.scale\.category\.cells\.rows[./](\d+)[./](\w+)$/)){const c=(((P.scale||{}).category||{}).cells||{}).rows||[], q=c[+z[1]]||{}; const CK={ord_vs_demand:'발주 ÷ 수요(배)',demand:'수요(장)',n_cy:`${S_} 모델 수`,n_base:`${B_} 모델 수`,ord_base:`${B_} 발주(장)`,ord_kc:`${B_} 발주 한국+중국(장)`,st_cy:`${S_} 판매율(%)`,est_close_st:`${S_} 예상 마감 판매율(%)`,stor_cy:`${S_} 입고(장)`,sale_cy:`${S_} 판매(장)`};
+   if(z=r.match(/^internal\.scale\.category\.cells\.rows[./](\d+)[./](\w+)$/)){const c=(((P.scale||{}).category||{}).cells||{}).rows||[], q=c[+z[1]]||{}; const CK={ord_vs_demand:'발주 ÷ 수요(배)',demand:'수요(장)',demand_kc:'수요 한국+중국(장)',n_cy:`${S_} 모델 수`,n_base:`${B_} 모델 수`,ord_base:`${B_} 발주(장)`,ord_kc:`${B_} 발주 한국+중국(장)`,st_cy:`${S_} 판매율(%)`,est_close_st:`${S_} 예상 마감 판매율(%)`,stor_cy:`${S_} 입고(장)`,sale_cy:`${S_} 판매(장)`};
      return ['칸 점검',`${esc(q.lifestyle||'')} × ${esc(q.fit||'')} · ${CK[z[2]]||esc(z[2])}`];}
    if(z=r.match(/^internal\.scale\.category\.cells\.rows[./](\d+)[./]reg[./](KOR|CHN|SEA|TTL)[./](\w+)$/)){const c=(((P.scale||{}).category||{}).cells||{}).rows||[], q=c[+z[1]]||{}; const RK={st:`${S_} 판매율(%)`,stor:`${S_} 입고(장)`,sale:`${S_} 판매(장)`,n:`${S_} 모델 수`,ord:`${B_} 발주(장)`,n_base:`${B_} 모델 수`,est_close_st:`${S_} 예상 마감 판매율(%)`};
      return ['조합 점검',`${esc(q.lifestyle||'')} × ${esc(q.fit||'')} · ${REG[z[2]]||z[2]} · ${RK[z[3]]||esc(z[3])}`];}
+   if(z=r.match(/^internal\.scale\.category\.acc\.cells[./](\d+)[./]reg[./](KOR|CHN|ETC|SEA)[./](\w+)$/)){const q=((((P.scale||{}).category||{}).acc||{}).cells||[])[+z[1]]||{}; const AK={init:'이니셜(pcs)',ini:'이니셜(pcs)',re:'리오더(pcs)',sale:`${S_} 판매(pcs)`,w8:'첫 8주 판매(pcs)',n:'모델 수'};
+     return ['ACC 조합',`${esc(q.lifestyle||'')} × ${esc(q.fit||'')} · ${REG[z[2]]||(z[2]==='ETC'?'동남아 등':z[2])} · ${AK[z[3]]||'자료'}`];}
+   if(z=r.match(/^internal\.scale\.category\.acc\.(regions[./](KOR|CHN|ETC|SEA)|plan_init)[./]?(.*)$/)){const k=z[3]||'', AK={init:'이니셜(pcs)',re:'리오더(pcs)',sale:`${S_} 판매(pcs)`,re_share:'리오더 비중(%)',cover:'이니셜 커버율(이니셜 ÷ 판매)',w8_st:'첫 8주 소진율(이니셜 대비 %)'}; let lab;
+     if(z[1]==='plan_init') lab=`${REG[k]||k} · 이니셜 권고(pcs)`; else {const m2=k.match(/^sell[./](\w+)$/); lab=`${REG[z[2]]||'동남아 등'} · ${m2?(m2[1]==='last'?'시즌 끝 소진율(이니셜 대비 %)':(/^w\d+$/.test(m2[1])?`첫 ${m2[1].slice(1)}주 소진율(이니셜 대비 %)`:(/^wk_\d+$/.test(m2[1])?`이니셜 ${m2[1].slice(3)}% 소진까지 주 수`:(m2[1]==='weeks'?'판매 주 수':'자료')))):(AK[k]||'자료')}`;}
+     return ['ACC 규모',lab];}
+   if(z=r.match(/^internal\.scale\.category\.depth[./](KOR|CHN|ETC|SEA|TTL)[./](\w+)[./](\w+)$/)){const DK={median:'모델당 입고 가운데값(pcs)',mean:'모델당 평균 입고(pcs)',avg:'모델당 평균 입고(pcs)',n:'모델 수'}; return ['깊이(모델당 입고)',`${REG[z[1]]||z[1]} · ${z[2]==='all'?'전체':esc(z[2])} · ${DK[z[3]]||esc(z[3])}`];}
    if(z=r.match(/^internal\.scale\.(.+)$/)){const ps=z[1].split(/[./]/), out=[]; let i=0;
      for(;i<ps.length;i++){const q=ps[i]; if(q==='category'||q==='regions'||q==='tag') continue; if(q==='lifestyles'){out.push('라이프스타일 '+esc(ps[++i]));continue}
        if(q==='hits'){const se=ps[i+1]; if(se==='cy'||se==='ly'){out.push(se==='cy'?`${S_} 적중`:`${Y_} 마감 적중`);i++;continue} if(se==='lifestyle'){out.push('라이프스타일 '+esc(ps[i+2]));i+=2;continue}}
        if(q==='cy'){out.push(S_);continue} if(q==='ly'){out.push(Y_+' 마감');continue}
        if(/^\d+$/.test(q)) continue; if(q==='kw'){out.push('네이버 검색어');continue} if(q==='ETC'){out.push('동남아 등');continue}
        if(REG[q]){out.push(REG[q]);continue} if(q==='etc'){out.push('동남아 등');continue} if(q==='plan'){out.push('권장 물량');continue} if(q==='growth'){out.push('시장 성장 가정');continue}
-       out.push(KZ[q]||esc(q));}
-     return ['규모 계산',out.join(' · ')];}
-   if(z=r.match(/^internal\.label_cuts\.(\w+)\.([^.]+)\.inner\.(\w+)\.([^.]+)\.(\w+)$/)) return ['라벨 안 비교',`${esc(AXN[z[1]]||z[1])} ${esc(z[2])} 안에서 ${esc(AXN[z[3]]||z[3])} ${esc(z[4])} · ${KZ[z[5]]||esc(z[5])}`];
+       out.push(KZ[q]||KX[q]||(/^[a-z][a-z0-9_]*$/.test(q)?'':esc(q)));}
+     return ['규모 계산',out.filter(Boolean).join(' · ')||'자료'];}
+   if(z=r.match(/^internal\.label_cuts\.(\w+)\.([^.]+)\.inner\.(\w+)\.([^.]+)\.(\w+)$/)) return ['라벨 안 비교',`${esc(AXN[z[1]]||z[1])} ${esc(z[2])} 안에서 ${esc(AXN[z[3]]||z[3])} ${esc(z[4])} · ${KZ[z[5]]||KX[z[5]]||esc(z[5])}`];
    if(z=r.match(/^china_weekly_trend\.(W\d+)\.(\w+)\.(\w+)$/)){const MZ={market_cat_month:'티몰 카테고리 최근 4주 매출',market_cat_week:'티몰 카테고리 주간 매출',mlb_cat_month:'MLB 이 카테고리 최근 4주 매출',mlb_cat_week:'MLB 이 카테고리 주간 매출'};
-     return ['중국 지사 리포트',`${z[1]} · ${MZ[z[2]]||esc(z[2])} · ${KZ[z[3]]||esc(z[3])}`];}}
+     return ['중국 지사 리포트',`${z[1]} · ${MZ[z[2]]||esc(z[2])} · ${KZ[z[3]]||KX[z[3]]||esc(z[3])}`];}}
   if(/^internal\.summary\.\w+\.ly_close/.test(r)||/ly_close[./](sale|stor|st)$/.test(r)){const m2=r.match(/(TTL|KOR|CHN|SEA)/), k2=r.match(/(sale|stor|st)$/)[1]; return ['MLB 판매',`${REG[(m2||[])[1]]||'전체'} · ${(((P.meta||{}).seasons||{}).ly)||'25F'} 마감 ${({sale:'판매(장)',stor:'입고(장)',st:'판매율(%)'})[k2]}`];}
   {let z2; if(z2=r.match(/^internal\.region_compare[./](?:axes[./])?(?:([A-Za-z_0-9]+)[./])?rows[./](.+?)[./](kor_st|chn_st|kor_sale|chn_sale|kor_share|chn_share|kor_n|chn_n|gap_pp|ttl_st)$/)){const RK={kor_st:'한국 판매율(%)',chn_st:'중국 판매율(%)',kor_sale:'한국 판매(장)',chn_sale:'중국 판매(장)',kor_share:'한국 판매 비중(%)',chn_share:'중국 판매 비중(%)',kor_n:'한국 모델 수',chn_n:'중국 모델 수',gap_pp:'한국 − 중국 판매율(%p)',ttl_st:'전체 판매율(%)'};
     return ['한국·중국 비교',`${z2[1]?esc(AXN[z2[1]]||z2[1])+' ':''}<b>${esc(z2[2])}</b> · ${RK[z2[3]]}`];}}
@@ -704,7 +832,7 @@ function evInfo0(e){ if(String(e.ref||'').startsWith('brand_dna')){const k=(Stri
   if(z=r.match(/^china_weekly[./]voc[./]overview[./](pos|neg)[./](\d+)[./]ev[./](\d+)[./](\d+)$/)){const lb=((P.cwvoc||{})[z[1]]||[])[+z[2]]||''; return ['중국 지사 리포트',`매장 VOC ${z[1]==='pos'?'좋은 점':'아쉬운 점'} ${+z[2]+1}위 ${esc(vocLb(lb))} · 구체 의견 ${z[4]==='1'?'언급 수':'내용'}`];}
   if(z=r.match(/^china_weekly[./]voc[./]overview[./](pos|neg)[./](\d+)[./](\w+)$/)){const lb=((P.cwvoc||{})[z[1]]||[])[+z[2]]||''; return ['중국 지사 리포트',`매장 VOC ${z[1]==='pos'?'좋은 점':'아쉬운 점'} ${+z[2]+1}위 ${esc(vocLb(lb))} · ${({n:'언급 수',ls:'해당 라이프스타일',ev:'구체 의견',label:'항목'})[z[3]]||esc(KX[z[3]]||'자료')}`];}
   if(z=r.match(/^china_weekly[./]voc[./](n_resp|n_shops|n_styles)$/)) return ['중국 지사 리포트',`매장 VOC ${({n_resp:'응답 수',n_shops:'응답 매장 수',n_styles:'대상 스타일 수'})[z[1]]}`];
-  if(z=r.match(/^china_weekly[./](market_cat_month|market_cat_week|mlb_cat_month|mlb_cat_week)[./](\w+)$/)){const wk=P.cwwk||'최신 주'; const MZ={market_cat_month:'티몰 카테고리 최근 4주 매출',market_cat_week:'티몰 카테고리 주간 매출',mlb_cat_month:'MLB 이 카테고리 최근 4주 매출',mlb_cat_week:'MLB 이 카테고리 주간 매출'}; return ['중국 지사 리포트',`${wk} 한 주 리포트 · ${MZ[z[1]]} · ${z[2]==='yoy'?'전년 대비(%)':esc(z[2])}`];}
+  if(z=r.match(/^china_weekly[./](market_cat_month|market_cat_week|mlb_cat_month|mlb_cat_week)[./](\w+)$/)){const wk=P.cwwk||'최신 주'; const MZ={market_cat_month:'티몰 카테고리 최근 4주 매출',market_cat_week:'티몰 카테고리 주간 매출',mlb_cat_month:'MLB 이 카테고리 최근 4주 매출',mlb_cat_week:'MLB 이 카테고리 주간 매출'}; return ['중국 지사 리포트',`${wk} 한 주 리포트 · ${MZ[z[1]]} · ${({yoy:'전년 대비(%)',share:'티몰 카테고리 안 점유율(%)',share_pct:'티몰 카테고리 안 점유율(%)',amt:'매출',rank:'순위'})[z[2]]||esc(KX[z[2]]||'자료')}`];}
   if(z=r.match(/^china_weekly[./]insights[./]\d+[./](\w+)$/)) return ['중국 지사 리포트',`${esc(P.cwwk||'최신 주')} 주간 리포트 요점${z[1]==='title'?' (제목)':''}`];
   if(/^china_weekly/.test(r)) return ['중국 지사 리포트',esc(hp(r.replace(/^china_weekly[./]/,'')))];
   if(/^strategy\./.test(r)) return ['전략서','27FW 카테고리 전략서'];
@@ -718,7 +846,7 @@ function evInfo0(e){ if(String(e.ref||'').startsWith('brand_dna')){const k=(Stri
    if(y=r.match(/^market\.musinsa\.vlm_dist[./](\w+)[./]dist[./](.+)$/)) return ['무신사',`무신사 상위 상품 VLM 라벨 · ${dn(y[1])} <b>${esc(VALK[y[2]]||String(y[2]).replace(/_/g,' '))}</b> 비중(%)`];
    if(y=r.match(/^market\.musinsa\.brands[./](.+?)[./](share_pct|median_price|goods|n)$/)) return ['무신사',`브랜드 <b>${esc(y[1])}</b> · ${({share_pct:'판매 점수 점유율(%)',median_price:'가운데 판매가(원)',goods:'상위 상품 수',n:'상위 상품 수'})[y[2]]}`];
    if(y=r.match(/^market\.musinsa\.vlm_dist[./](\w+)[./]coverage_pct$/)) return ['무신사',`무신사 상위 상품 중 ${dn(y[1])} 라벨이 달린 비율(%)`];
-   if(y=r.match(/^market\.musinsa\.top_goods[./](\d+)[./](\w+)$/)){const it=(P.market||{})['mu:'+y[1]]; return ['무신사',`상위 상품 ${it&&it.n?esc((it.b?it.b+' ':'')+it.n):y[1]} · ${({price:'가격(원)',best_rank:'최고 순위',rank:'순위',weeks:'랭킹에 오른 주 수',name:'이름'})[y[2]]||esc(KX[y[2]]||'자료')}`];}
+   if(y=r.match(/^market\.musinsa\.top_goods[./](\d+)[./](\w+)$/)){const it=(P.market||{})['mu:'+y[1]], tg=(((P.musinsa||{}).top)||[]).find(g=>String(g.goods)===y[1]); return ['무신사',`상위 상품 ${it&&it.n?esc((it.b?it.b+' ':'')+it.n):(tg?esc((tg.brand?tg.brand+' ':'')+String(tg.name||'').split(' - ')[0]):y[1])} · ${({price:'가격(원)',best_rank:'최고 순위',rank:'순위',weeks:'랭킹에 오른 주 수',name:'이름'})[y[2]]||esc(KX[y[2]]||'자료')}`];}
    if(y=r.match(/^market\.musinsa\.month_category_share[./]([^./]+)[./](.+)$/)) return ['무신사',`${esc(y[1])} 월 무신사 카테고리 <b>${esc(y[2])}</b> 판매 점유(%)`];
    if(r==='market.musinsa.reviews.reviews') return ['무신사 후기','후기 수'];
    if(y=r.match(/^sns\.(accounts|season_posts|posts)$/)) return ['인스타그램',({accounts:'분석한 계정 수',season_posts:`인스타 ${IGM} 게시물 수`,posts:'분석한 게시물 수'})[y[1]]];
@@ -747,16 +875,17 @@ function evInfo0(e){ if(String(e.ref||'').startsWith('brand_dna')){const k=(Stri
 function ev(list,o){ o=o||{}; list=(list||[]).filter(e=>!/eta2_cy$/.test(String(e.ref||''))); if(!list.length) return ''; const rows=list.map(e=>{const [g,w]=e.label&&e.src!=='web'?[esc(e.source||'자료'),esc(e.label)]:evInfo(e);return `<tr><td>${g}</td><td>${w}</td><td>${esc(/^TBA$/i.test(String(e.value))?'미입력':e.value)}</td></tr>`}).join('');
   return `<details class="evt" ${o.open?'open':''}><summary>${o.label||'근거 숫자'} ${list.length}개 보기</summary><div class="tw"><table class="evx"><colgroup><col style="width:16%"><col style="width:56%"><col style="width:28%"></colgroup><tr><th style="text-align:left">출처</th><th style="text-align:left">무엇</th><th>값</th></tr>${rows}</table></div></details>`;}
 // 근거에 나온 라벨의 판매 숫자 표(자료 묶음에서 그대로)
+const RIX=(st,rg,raw)=>{const RCx=P.region_compare||{}, av=rg==='KOR'?RCx.kor_avg:RCx.chn_avg; return st!=null&&av?Math.round(Math.min(+st,100)/av*100)/100:raw};   // 조합 계산표(scale idx)와 같은 반올림
 const AXR={}; P.axes.forEach(a=>a.rows.forEach(r=>AXR[a.key+'/'+r.value]=r));
 function axisTable(list){ const seen=[]; (list||[]).forEach(e=>{const m=e.src==='pack'&&e.ref.match(/^internal\.axes\.([^/]+)\/(.+)\/[a-z0-9_]+$/); if(m&&m[2]!=='TBA'&&AXR[m[1]+'/'+m[2]]&&!seen.includes(m[1]+'/'+m[2]))seen.push(m[1]+'/'+m[2])});
   if(!seen.length) return ''; const c=v=>v==null?'':(v>=1.15?'p':(v<=0.85?'n':'')), x=v=>v==null?'–':fmt(v);
   const cell=(st,idx)=>st==null&&idx==null?'–':`<b class="${c(idx)}">${st==null?'–':fmt(st)+'%'}</b>${idx==null?'':`<div class="note">평균의 ${(+idx).toFixed(2)}배</div>`}`;
   const A0=P.avg||{};
   return `<div class="tw"><table class="axt"><tr><th style="text-align:left">라벨</th><th>26F 모델</th><th>26F 판매율<div class="note">전체 평균 ${fmt(A0.cy_st_avg)}%</div></th><th>25F 같은 주<div class="note">평균 ${fmt(A0.ly_sw_st_avg)}%</div></th><th>한국 26F<div class="note">한국 평균 ${fmt(A0.kor_st_avg)}%</div></th><th>중국 26F<div class="note">중국 평균 ${fmt(A0.chn_st_avg)}%</div></th><th>27F RAW 모델</th></tr>
-  ${seen.map(k=>{const r=AXR[k],ax=k.split('/')[0];return `<tr><td style="text-align:left;white-space:nowrap"><span class="lbl">${esc(AXN[ax]||ax)}</span><br><b>${esc(r.value)}</b></td><td>${x(r.cy_n)}</td><td>${cell(r.cy_st,r.cy_idx)}</td><td>${cell(r.ly_sw_st,r.ly_sw_idx)}</td><td>${cell(r.kor_st,r.kor_idx)}${r.kor_n!=null?`<div class="note">${r.kor_n}개 스타일</div>`:''}</td><td>${cell(r.chn_st,r.chn_idx)}${r.chn_n!=null?`<div class="note">${r.chn_n}개 스타일</div>`:''}</td><td>${x(r.ny_n)}</td></tr>`}).join('')}</table></div>
+  ${seen.map(k=>{const r=AXR[k],ax=k.split('/')[0];return `<tr><td style="text-align:left;white-space:nowrap"><span class="lbl">${esc(AXN[ax]||ax)}</span><br><b>${esc(r.value)}</b></td><td>${x(r.cy_n)}</td><td>${cell(r.cy_st,r.cy_idx)}</td><td>${cell(r.ly_sw_st,r.ly_sw_idx)}</td><td>${cell(r.kor_st,RIX(r.kor_st,'KOR',r.kor_idx))}${r.kor_n!=null?`<div class="note">${r.kor_n}개 스타일</div>`:''}</td><td>${cell(r.chn_st,RIX(r.chn_st,'CHN',r.chn_idx))}${r.chn_n!=null?`<div class="note">${r.chn_n}개 스타일</div>`:''}</td><td>${x(r.ny_n)}</td></tr>`}).join('')}</table></div>
   <div class="note" style="margin-top:4px">'평균의 n배' = 그 라벨의 판매율 ÷ 같은 칸의 평균. 색은 초록 1.15배 이상, 빨강 0.85배 이하(눈에 띄는 차이만 칠함). 지역 표의 '강함·약함' 글자는 1.10배·0.90배 기준. 한국·중국은 각자 지역 평균과 비교.</div>`;}
 // 자사 상품 카드 · 설명 카드
-const ZH=[['女士','여성'],['女装','여성'],['女款','여성'],['女','여성'],['男士','남성'],['男款','남성'],['男','남성'],['情侣','커플'],['儿童','키즈'],['连帽','후드'],['卫衣','스웨트셔츠'],['夹克','재킷'],['外套','아우터'],['棒球服','야구 점퍼'],['棒球','야구'],['羽绒服','다운'],['羽绒','다운'],['马甲','베스트'],['毛衣','스웨터'],['针织衫','니트'],['针织','니트'],['开衫','카디건'],['冲锋衣','바람막이'],['防风','방풍'],['风衣','트렌치'],['皮衣','가죽 재킷'],['麂皮','스웨이드'],['仿毛绒','인조 퍼'],['摇粒绒','플리스'],['双面','양면'],['运动裤','트레이닝 팬츠'],['卫裤','스웨트 팬츠'],['阔腿','와이드'],['直筒','스트레이트'],['短裤','쇼츠'],['长裤','긴바지'],['裤','팬츠'],['半身裙','스커트'],['裙','스커트'],['T恤','티셔츠'],['短袖','반팔'],['长袖','긴팔'],['POLO衫','폴로 셔츠'],['衬衫','셔츠'],['宽松','루즈핏'],['修身','슬림핏'],['休闲','캐주얼'],['运动','스포츠'],['保暖','보온'],['加绒','기모'],['新品','신상'],['秋冬','가을·겨울'],['春夏','봄·여름'],['夏季','여름'],['冬季','겨울']];
+const ZH=[['连衣裙','원피스'],['半身裙','스커트'],['牛仔裙','데님 스커트'],['背心','나시'],['衬衫','셔츠'],['羽绒马甲','다운 베스트'],['马甲','베스트'],['女士','여성'],['女装','여성'],['女款','여성'],['女','여성'],['男士','남성'],['男款','남성'],['男','남성'],['情侣','커플'],['儿童','키즈'],['连帽','후드'],['卫衣','스웨트셔츠'],['夹克','재킷'],['外套','아우터'],['棒球服','야구 점퍼'],['棒球','야구'],['羽绒服','다운'],['羽绒','다운'],['马甲','베스트'],['毛衣','스웨터'],['针织衫','니트'],['针织','니트'],['开衫','카디건'],['冲锋衣','바람막이'],['防风','방풍'],['风衣','트렌치'],['皮衣','가죽 재킷'],['麂皮','스웨이드'],['仿毛绒','인조 퍼'],['摇粒绒','플리스'],['双面','양면'],['运动裤','트레이닝 팬츠'],['卫裤','스웨트 팬츠'],['阔腿','와이드'],['直筒','스트레이트'],['短裤','쇼츠'],['长裤','긴바지'],['裤','팬츠'],['半身裙','스커트'],['裙','스커트'],['T恤','티셔츠'],['短袖','반팔'],['长袖','긴팔'],['POLO衫','폴로 셔츠'],['衬衫','셔츠'],['宽松','루즈핏'],['修身','슬림핏'],['休闲','캐주얼'],['运动','스포츠'],['保暖','보온'],['加绒','기모'],['新品','신상'],['秋冬','가을·겨울'],['春夏','봄·여름'],['夏季','여름'],['冬季','겨울']];
 function koName(s){s=String(s||''); if(!/[\u4e00-\u9fff]/.test(s)) return null; const hit=[]; ZH.forEach(([z,k])=>{const i=s.indexOf(z); if(i<0||hit.some(h=>h.z.includes(z))) return; hit.push({z,k,i})}); const ks=[]; hit.sort((a,b)=>a.i-b.i).forEach(h=>{if(!ks.includes(h.k)) ks.push(h.k)}); return ks.length?ks.join(' '):'중국 티몰 상품';}
 const brName=b=>String(b||'').replace(/\s*[\/｜|]\s*[^\/｜|]*[\u4e00-\u9fff][^\/｜|]*$/,'');
 const mName=m=>{const k=koName(m.n); return k?`${k} (원문 ${String(m.n).slice(0,12)}…)`:String(m.n||'')};
@@ -766,7 +895,7 @@ function traceHtml(tr){return (tr||[]).length?`<div class="mch">이 결정의 �
 let LAZY=true;
 function pcard(c){const s=P.styles[c]; if(!s) return ''; const A0=P.avg||{}, k=(v,a)=>v==null||!a?'':(v>=a*1.1?'p':(v<=a*0.9?'n':''));
   return `<button type="button" class="pc" data-pc="${esc(c)}"><img loading="${LAZY?'lazy':'eager'}" referrerpolicy="no-referrer" src="${esc(s.img||'')}" alt="" onerror="this.style.visibility='hidden'"><div class="n">${esc(s.nm||c)}</div><div class="c">${esc(c)}${s.tp?` · ${fmt(s.tp)}원`:''}</div>
-  ${s.ny?`<div class="q">27F 기획 품번${s.sim?` · 닮은 품번 ${esc(s.sim)}`:''}</div>`:`<div class="r3"><div>전체<b class="${k(s.st,A0.cy_st_avg)}">${fmt(s.st)}%</b></div><div>한국<b class="${k(s.kst,A0.kor_st_avg)}">${s.kst==null?'–':fmt(s.kst)+'%'}</b></div><div>중국<b class="${k(s.cst,A0.chn_st_avg)}">${s.cst==null?'–':fmt(s.cst)+'%'}</b></div></div><div class="q">판매 ${fmt(s.sale)}pcs · 입고 ${fmt(s.stor)}pcs</div>`}</button>`;}
+  ${s.ny?`<div class="q">27F 기획 품번${s.sim&&!s.simx?` · 닮은 품번 ${esc(s.sim)}`:''}</div>`:`<div class="r3"><div>전체<b class="${k(s.st,A0.cy_st_avg)}">${fmt(s.st)}%</b></div><div>한국<b class="${k(s.kst,A0.kor_st_avg)}">${s.kst==null?'–':fmt(s.kst)+'%'}</b></div><div>중국<b class="${k(s.cst,A0.chn_st_avg)}">${s.cst==null?'–':fmt(s.cst)+'%'}</b></div></div><div class="q">판매 ${fmt(s.sale)}pcs · 입고 ${fmt(s.stor)}pcs</div>`}</button>`;}
 function pcards(codes,head){codes=(codes||[]).filter(c=>P.styles[c]); if(!codes.length) return ''; return `${head?`<div class="pcs-h">${head}</div>`:''}<div class="pcs">${codes.map(pcard).join('')}</div>`;}
 function modelAssignments(plan){
  const rows=plan&&plan.rows;
@@ -799,10 +928,10 @@ function nearest(c){const a=P.ny_labels[c]||{}; const keys=Object.keys(a).filter
 function openPC(c){const s=P.styles[c]; if(!s) return; const A0=P.avg||{}, lb=P.cy_labels[c]||P.ny_labels[c]||{}, card=P.cards[c];
   const LBN={RA:'터치감(Ra) — Lv1~2 매끈 · Lv4+ 요철',WEAVE:'조직',DENIER_YARN:'원사 굵기',SLOT1_NM:'시즌',SLOT2_NM:'원단',GRAPHIC:'그래픽',LIFESTYLE2_NM:'라이프스타일 2',FUNCTION:'기능',GU:'구김',sub_sesn:'세부 시즌',gender:'성별',lifestyle:'라이프스타일'};
   const rows=Object.entries(lb).filter(([k,v])=>v&&v!=='TBA'&&v!=='X'&&(AXN[k]||LBN[k])).map(([k,v])=>`<tr><td style="text-align:left;color:var(--ink2)">${esc(AXN[k]||LBN[k])}</td><td style="text-align:left"><b>${esc(v)}</b></td></tr>`).join('');
-  const used=whereUsed(c); const sim=s.ny&&s.sim&&P.styles[s.sim]?s.sim:null, simi=s.simi;
+  const used=whereUsed(c); const sim=s.ny&&s.sim&&!s.simx&&P.styles[s.sim]?s.sim:null, simi=s.simx?null:s.simi;
   const aw=AIWHY[c]; const awh=aw?`<div style="background:${aw.k==='빼기'?'#ffe9e6':'#fff4e0'};border-radius:14px;padding:12px 14px;margin-bottom:14px"><b style="color:${aw.k==='빼기'?'#b42318':'#8a4b00'}">AI 판단 · ${aw.k==='빼기'?(NEWPLAN?(((P.meta||{}).seasons||{}).plan||'')+'에 잇지 않는 이유':'27F에서 빼는 이유'):'사양을 이렇게 바꾼다'}</b><div style="margin-top:6px;font-size:15px;line-height:1.55">${esc(aw.t)}</div><div class="note" style="margin-top:4px">변화표 단계: ${esc(aw.step)}</div></div>`:'';
   $('#mdlIn').innerHTML=awh+`<div class="top"><img referrerpolicy="no-referrer" src="${esc(s.img||(card&&card.img)||'')}" alt="" onerror="this.style.visibility='hidden'"><div><div class="note">${s.ny?'27F 기획 품번(RAW)':'26F 판매 품번'} · ${esc(c)}</div><h3 style="margin:4px 0 10px;font-size:20px">${esc(s.nm||c)}</h3>
-   ${s.ny?`<p>정가 ${s.tp?fmt(s.tp)+'원':'미입력'} · 발주 한국 ${fmt(s.ok)} · 중국 ${fmt(s.oc)}<br>${sim?`닮은 26F 품번 <a href="#" data-pc="${esc(sim)}">${esc(sim)} ${esc(P.styles[sim].nm||'')} — 판매율 ${fmt(P.styles[sim].st)}% · 누르면 스타일 카드</a>`:(simi?`RAW 유사 스타일 ${esc(simi.part_cd)} ${esc(simi.prdt_nm||'')} (${esc(simi.sesn||'')}) — 판매율 ${fmt(simi.st)}% · 판매 ${fmt(simi.sale)}pcs`:'RAW의 유사 스타일 칸이 비어 있어, 라벨이 가장 많이 겹치는 26F 품번을 아래에 보여 줍니다.')}</p>`
+   ${s.ny?`<p>정가 ${s.tp?fmt(s.tp)+'원':'미입력'} · 발주 한국 ${fmt(s.ok)} · 중국 ${fmt(s.oc)}<br>${sim?`닮은 26F 품번 <a href="#" data-pc="${esc(sim)}">${esc(sim)} ${esc(P.styles[sim].nm||'')} — 판매율 ${fmt(P.styles[sim].st)}% · 누르면 스타일 카드</a>`:(simi?`RAW 유사 스타일 ${esc(simi.part_cd)} ${esc(simi.prdt_nm||'')} (${esc(simi.sesn||'')}) — 판매율 ${fmt(simi.st)}% · 판매 ${fmt(simi.sale)}pcs`:(s.simx?`RAW 유사 스타일 칸의 ${esc(s.sim)}${P.styles[s.sim]?' '+esc(P.styles[s.sim].nm||''):''}은 라이프스타일·핏이 달라 참고(라벨 다름)로만 둡니다. 라벨이 가장 많이 겹치는 26F 품번을 아래에 보여 줍니다.`:'RAW의 유사 스타일 칸이 비어 있어, 라벨이 가장 많이 겹치는 26F 품번을 아래에 보여 줍니다.'))}</p>`
    :`<div class="nums"><div><div class="l">전체 판매율</div><div class="v">${fmt(s.st)}%</div><div class="c">${esc(((P.meta||{}).item_name||'').split(' (')[0]||'아이템')} 전체 평균 ${fmt(A0.cy_st_avg)}%</div></div><div><div class="l">한국 판매율</div><div class="v">${s.kst==null?'–':fmt(s.kst)+'%'}</div><div class="c">한국 평균 ${fmt(A0.kor_st_avg)}%</div></div><div><div class="l">중국 판매율</div><div class="v">${s.cst==null?'–':fmt(s.cst)+'%'}</div><div class="c">중국 평균 ${fmt(A0.chn_st_avg)}%</div></div></div>`}
    ${used.length?`<p class="note">이 상품이 나온 곳: ${used.join(' · ')}</p>`:''}</div></div>
    ${s.ny&&!sim&&!simi?(()=>{const nn=nearest(c);return nn.length?`<h4 style="margin:14px 0 6px">라벨이 가장 닮은 26F 품번 <span class="note" style="font-weight:400">(자동 비교 — 담당자 확인 필요)</span></h4><div class="tw"><table><tr><th style="text-align:left">26F 품번</th><th>겹치는 라벨</th><th>전체 판매율</th><th>한국</th><th>중국</th><th>판매</th></tr>${nn.map(x=>{const y=P.styles[x.c];return `<tr><td style="text-align:left"><a href="#" data-pc="${esc(x.c)}">${esc(y.nm||x.c)} ${esc(x.c)}</a></td><td>${x.n}/${x.of}<div class="note">${x.hit.map(k=>esc(AXN[k])).slice(0,5).join('·')}</div></td><td><b>${fmt(y.st)}%</b></td><td>${y.kst==null?'–':fmt(y.kst)+'%'}</td><td>${y.cst==null?'–':fmt(y.cst)+'%'}</td><td>${fmt(y.sale)}pcs</td></tr>`}).join('')}</table></div>`:''})():''}
@@ -844,7 +973,7 @@ function decRows(d){const r=((P.alloc||{}).life||{})._plan, n0=v=>v==null?'–':
   return `<div class="dopth"><span></span><span>선택지</span><span>${esc(((P.meta||{}).seasons||{}).plan||'')} 물량</span><span>이 안을 고르면 바뀌는 것</span></div><div class="doptl">${(d.options||[]).map(o=>{const od=OD.find(z=>z.label===o)||{}, dv=decVol(d,o), e=dv.e;
     return `<button class="dopt ${o===d.recommend?'rec':''} ${o===cur?'on':''}" data-d="${esc(d.id)}" data-o="${esc(o)}"><span class="rd"></span>
     <span class="ol">${esc(o)}${o===d.recommend?'<span class="chip">권고</span>':''}</span>
-    <span class="oq">${e?`<b>${n0(e.total)}pcs</b><span class="note">${dv.k==='plan'?'맨 위 계획이 이 안의 물량':dd(e.total,r&&r.total,o)}</span><span class="note">한국 ${n0(e.KOR)} · 중국 ${n0(e.CHN)}</span>`:'<span class="note">계산식 물량 없음 — 설명 참고</span>'}</span>
+    <span class="oq">${e?`<b>${n0(e.total)}pcs</b><span class="note">${dv.k==='plan'?'맨 위 계획이 이 안의 물량':dd(e.total,r&&r.total,o)}</span><span class="note">한국 ${n0(e.KOR)} · 중국 ${n0(e.CHN)}</span>${e.keep?`<span class="note">${e.keep==='all'?'기준 발주 전체 그대로':'그 조합만 기준 발주로 되돌린 물량'}</span>`:''}`:'<span class="note">계산식 물량 없음 — 설명 참고</span>'}</span>
     <span class="oe">${esc(od.effect||'')}</span></button>`}).join('')}</div>`;}
 function decAct(d){const cur=picks[d.id]||d.recommend, od=(d.options_detail||[]).find(z=>z.label===cur)||{}; if(!(od.actions||[]).length) return '';
   return `<div class="dact"><div class="lbl">${picks[d.id]?'고른 안':'권고안'}(${esc(cur)})을 고르면 할 일</div><table class="kct"><tr><th>언제</th><th>누가</th><th>무엇을</th></tr>${od.actions.map(a=>`<tr><td>${esc(a.when||'')}</td><td>${esc(a.who||'')}</td><td>${esc(a.what||'')}</td></tr>`).join('')}</table></div>`;}
@@ -958,14 +1087,15 @@ $('#salesX').innerHTML=!A.sales?'':`<p>${esc(A.sales&&A.sales.text)}</p>${(A.sal
  <div class="grid g2">${[['끌고 가는 것',A.sales.drivers],['막는 것',A.sales.drags]].map(([t,l])=>`<div><h3>${t}</h3>${(l||[]).map(x=>`<div style="margin-bottom:12px">${esc(x.text)}${thumbs(x.styles)}${ev(x.evidence)}</div>`).join('')}</div>`).join('')}</div>`;
 // LABELS (지수 차트: 26F 진행 vs 25F 같은 주 vs 25F 마감)
 const ax=Object.fromEntries(P.axes.map(a=>[a.key,a]));
-function idxChart(a){ const rows=a.rows.filter(r=>r.value!=='TBA'&&(r.cy_n>0||r.ny_n>0));
+function idxChart(a){ const rows=a.rows.filter(r=>r.value!=='TBA'&&(r.cy_n>0||r.ny_n>0)), nyT=a.rows.reduce((s,r)=>s+(r.ny_n||0),0), nyIn=a.rows.filter(r=>r.value!=='TBA').reduce((s,r)=>s+(r.ny_n||0),0), NOIN=nyT>0&&nyIn/nyT<0.5;
   const pos=v=>v==null?null:Math.max(0,Math.min(100,v/2*100));
   const bar=(v,c)=>v==null?'':`<div class="b" style="background:${c};left:${Math.min(50,pos(v))}%;width:${Math.abs(pos(v)-50)}%" title="${fmt(v)}"></div>`;
   return `<div class="legend"><span><i style="background:var(--s1)"></i>26F 평균 대비${(P.meta.seasons||{}).sales_closed?'(마감)':'(진행 중)'}</span><span><i style="background:var(--s2)"></i>25F 같은 주 평균 대비</span><span>가운데 선 = 평균(1.0)</span></div>
   <div class="idx"><div class="h">값 (26F n → 27F RAW n)</div><div class="h">판매율(평균의 몇 배)</div><div class="h">모델 비중 26F → 27F RAW</div><div class="h">판정</div>
-  ${rows.map(r=>`<div><b>${esc(r.value)}</b> <span class="note">${r.cy_n}→${r.ny_n}</span></div>
+  ${NOIN?`<div class="note" style="grid-column:1/-1;color:#b25000">27F RAW 미입력(${nyT}개 중 ${nyIn}개만 입력) — 27F RAW 모델 수·비중은 그리지 않습니다.</div>`:''}
+  ${rows.map(r=>`<div><b>${esc(r.value)}</b> <span class="note">${r.cy_n}→${NOIN?'미입력':r.ny_n}</span></div>
    <div><div class="it" title="26F ${fmt(r.cy_idx)} / 25F 같은 주 ${fmt(r.ly_sw_idx)} / 25F 마감 ${fmt(r.ly_cl_idx)}"><div class="mid"></div>${bar(r.cy_idx,'var(--s1)')}</div><div class="it" style="margin-top:3px"><div class="mid"></div>${bar(r.ly_sw_idx,'var(--s2)')}</div></div>
-   <div><div class="bw"><div class="bar" style="width:${(r.cy_style_pct||0)*0.9}%;background:#8e8e93"></div><span>${fmt(r.cy_style_pct)}%</span></div><div class="bw"><div class="bar" style="width:${(r.ny_style_pct||0)*0.9}%;background:var(--blue)"></div><span>${fmt(r.ny_style_pct)}%</span></div></div>
+   <div><div class="bw"><div class="bar" style="width:${(r.cy_style_pct||0)*0.9}%;background:#8e8e93"></div><span>${fmt(r.cy_style_pct)}%</span></div>${NOIN?'':`<div class="bw"><div class="bar" style="width:${(r.ny_style_pct||0)*0.9}%;background:var(--blue)"></div><span>${fmt(r.ny_style_pct)}%</span></div>`}</div>
    <div class="note" style="white-space:normal">${esc(String(r.signal||'').replace(/^정합:\s*/,'구성이 판매와 맞음 — ').replace(/^점검:\s*/,'다시 볼 것 — '))}</div>`).join('')}</div>`;}
 $('#labels').innerHTML=(A.labels||[]).map(l=>{const a=ax[l.axis];return `<div class="card"><div><span class="chip">${esc(({"확실":"근거 강함","조건부":"조건이 붙음","신호":"약한 신호"})[l.certainty]||l.certainty)}</span><b>${esc(l.axis_name||l.axis)}</b> <span class="note">${a?`${(()=>{const u=P.axes.filter(z=>z.usable!==false).sort((p,q)=>(q.eta2_cy||0)-(p.eta2_cy||0));const k=u.findIndex(z=>z.key===a.key);return k>=0?`라벨 기준 ${u.length}개 중 '값에 따라 판매율이 갈리는 정도'가 ${k+1}번째로 큼 · `:''})()}26F 평균 판매율 ${fmt(P.avg.cy_st_avg)}%`:''}</span></div>
   <p>${esc(l.finding)}</p>${a?idxChart(a):''}${ev(l.evidence)}</div>`}).join('');
@@ -978,22 +1108,24 @@ const SER=[['mlb_26f_sale',`MLB ${SEc.sales||'26F'} 판매 비중`,'var(--s1)'],
 $('#common').innerHTML=P.common.map(c=>{const txt=(A.common_axes||[]).find(x=>x.axis===c.axis);
   return `<div class="card"><h3 style="margin-top:0">${esc(c.axis)}</h3>${txt?`<p>${esc(txt.text)}</p>`:''}
   <div class="legend">${SER.map(s=>`<span><i style="background:${s[2]}"></i>${s[1]}</span>`).join('')}</div><p class="note" style="margin:2px 0 6px">막대 = 각 출처 안에서 그 묶음이 차지하는 비중(%) · 묶음 이름 아래 = 그 묶음 MLB 모델의 판매율</p>
-  <div class="gb">${c.buckets.map(b=>`<div class="lab">${esc(BKD(c.axis,b))}<div class="note">${c.mlb_26f_st[b]==null?`MLB ${esc(((P.meta||{}).seasons||{}).sales||'26F')} 판매 없음`:`MLB ${esc(((P.meta||{}).seasons||{}).sales||'26F')} 판매율 ${fmt(c.mlb_26f_st[b])}%`}</div></div><div class="bars">${SER.map(s=>{const v=(c[s[0]]||{})[b];
-   return `<div class="bw"><div class="bar" style="width:${v==null?0:Math.max(.5,v)*0.8}%;background:${s[2]}" title="${s[1]} ${fmt(v)}%"></div><span>${v==null?'–':fmt(v)+'%'}</span></div>`}).join('')}</div>`).join('')}</div>
+  ${(()=>{if(c.buckets.every(b=>c.mlb_26f_st[b]==null)) return `<p class="note" style="color:#b25000">MLB ${esc(((P.meta||{}).seasons||{}).sales||'26F')} 모델 중 이 묶음(${c.buckets.map(esc).join('·')})에 해당하는 ${esc(c.axis)} 라벨이 없어 비교 표를 숨깁니다. ${esc(c.note||'')}</p>`; return '';})()}
+  ${c.axis==='핏'?(()=>{const fa=P.axes.find(z=>z.key==='FIT_INFO1'); if(!fa) return ''; const OK=/^(SLIM|COMFORTABLE|REGULAR|SEMI OVER|OVER|MEGA OVER|LOOSE)$/i, rs=fa.rows.filter(r=>r.value!=='TBA'), T_=rs.reduce((s,r)=>s+(r.cy_n||0),0), M_=rs.filter(r=>OK.test(String(r.value).trim())).reduce((s,r)=>s+(r.cy_n||0),0); return T_&&M_/T_<0.8?`<p class="note" style="color:#b25000">묶음 아래 MLB 판매율은 ${esc(((P.meta||{}).seasons||{}).sales||'26F')} 모델 ${T_}개 중 슬림·레귤러(Comfortable)·세미오버 이상(Semi Over·Over·Mega Over·Loose) 핏 ${M_}개만으로 계산했습니다(${rs.filter(r=>!OK.test(String(r.value).trim())&&r.cy_n).map(r=>esc(r.value)).slice(0,4).join('·')} 등은 묶음 밖).</p>`:''})():''}
+  ${c.buckets.every(b=>c.mlb_26f_st[b]==null)?'<div style="display:none">':''}<div class="gb">${c.buckets.map(b=>`<div class="lab">${esc(BKD(c.axis,b))}<div class="note">${c.mlb_26f_st[b]==null?`MLB ${esc(((P.meta||{}).seasons||{}).sales||'26F')} 판매 없음`:`MLB ${esc(((P.meta||{}).seasons||{}).sales||'26F')} 판매율 ${fmt(c.mlb_26f_st[b])}%`}</div></div><div class="bars">${SER.map(s=>{const v=(c[s[0]]||{})[b];
+   return `<div class="bw"><div class="bar" style="width:${v==null?0:Math.max(.5,v)*0.8}%;background:${s[2]}" title="${s[1]} ${fmt(v)}%"></div><span>${v==null?'–':fmt(v)+'%'}</span></div>`}).join('')}</div>`).join('')}</div>${c.buckets.every(b=>c.mlb_26f_st[b]==null)?'</div>':''}
   <p class="note">${esc(c.note)}</p>${txt?ev(txt.evidence):''}</div>`}).join('');
 // MARKET
 const M=A.market||{};
 $('#mkt').innerHTML=`${A.market?`<div class="grid g2"><div class="card"><h3 style="margin-top:0">한국</h3><p>${esc(M.korea&&M.korea.text)}</p>${ev(M.korea&&M.korea.evidence)}</div><div class="card"><h3 style="margin-top:0">중국</h3><p>${esc(M.china&&M.china.text)}</p>${ev(M.china&&M.china.evidence)}</div></div>
  <div class="card" style="margin-top:14px"><h3 style="margin-top:0">경쟁사 움직임</h3><div class="tw"><table class="cpx"><colgroup><col style="width:16%"><col style="width:9%"><col style="width:27%"><col style="width:18%"><col style="width:30%"></colgroup><tr><th>브랜드</th><th>지역</th><th style="text-align:left">무엇을 했나</th><th>수치</th><th style="text-align:left">MLB에 주는 의미</th></tr>${(M.competitors||[]).map(c=>`<tr><td><b>${esc(c.brand)}</b></td><td>${esc(c.region)}</td><td style="text-align:left;white-space:normal;min-width:220px">${esc(c.move)}</td><td style="white-space:normal">${esc(c.number)}</td><td style="text-align:left;white-space:normal;min-width:220px">${esc(c.so_what)}${ev(c.evidence)}</td></tr>`).join('')}</table></div></div>`:''}
  <h3>무신사 랭킹 상위 (${esc(P.musinsa.period&&P.musinsa.period.join(' ~ '))}, ${P.musinsa.weeks}주) — ${P.musinsa.mlb_n?`MLB 상품 ${P.musinsa.mlb_n}개(점수 ${P.musinsa.mlb_pct}%)`:'MLB 상품 없음'}</h3>
- <div class="gal">${P.musinsa.top.map(g=>`<a href="${esc(g.url)}" target="_blank"><img loading="lazy" referrerpolicy="no-referrer" src="${esc(g.img)}" alt="" onerror="this.style.visibility='hidden'">${esc(g.brand)}<div class="m">${esc(g.name).slice(0,38)}</div><div class="m">${fmt(g.price)}원 · 최고 ${g.best_rank}위 · ${g.weeks}주</div></a>`).join('')}</div>
- <h3>경쟁 브랜드 카탈로그</h3><div class="gal">${P.comp.brands.flatMap(b=>(b.samples||[]).slice(0,2).map(s=>`<a href="${esc(s.url)}" target="_blank"><img loading="lazy" referrerpolicy="no-referrer" src="${esc(s.img)}" alt="" onerror="this.style.visibility='hidden'">${esc(b.brand)}<div class="m">${esc(b.lifestyle)} · ${esc(s.name||'').slice(0,30)}</div></a>`)).join('')}</div>`;
+ <div class="gal">${P.musinsa.top.map(g=>`<a href="${esc(g.url)}" target="_blank"><img loading="lazy" referrerpolicy="no-referrer" src="${esc(g.img)}" alt="" onerror="this.parentNode.style.display='none'">${esc(g.brand)}<div class="m">${esc(g.name).slice(0,38)}</div><div class="m">${fmt(g.price)}원 · 최고 ${g.best_rank}위 · ${g.weeks}주</div></a>`).join('')}</div>
+ <h3>경쟁 브랜드 카탈로그</h3><div class="gal">${P.comp.brands.flatMap(b=>(b.samples||[]).slice(0,2).map(s=>`<a href="${esc(s.url)}" target="_blank"><img loading="lazy" referrerpolicy="no-referrer" src="${esc(s.img)}" alt="" onerror="this.parentNode.style.display='none'">${esc(b.brand)}<div class="m">${esc(b.lifestyle)} · ${esc(s.name||'').slice(0,30)}</div></a>`)).join('')}</div>`;
 // SNS
 const SN=A.sns||{};
 $('#sns').innerHTML=`${A.sns?`<div class="card"><p>${esc(SN.text)}</p>${(SN.signals||[]).map(s=>`<p>· ${esc(s.text)}${ev(s.evidence)}</p>`).join('')}</div>`:''}
  ${(()=>{const D=P.sns.diverse||{}; if(!(D.posts||[]).length) return ''; const bc=D.band_counts||{}; return `<h3>게시물 — 계정당 1개, 팔로워 규모별로 고루 <span class="note" style="font-weight:400">계정 ${D.accounts||0}개 · ${Object.entries(bc).map(([k,v])=>`${k} ${v}`).join(' · ')} · 순서 = 팔로워 대비 반응률</span></h3>
  <p class="note" style="margin:-4px 0 8px">나노 1만 미만 · 마이크로 1만~10만 · 매크로 10만~30만 · 대형 30만~100만 · 메가 100만 이상</p>
- <div class="gal">${(D.posts||[]).map(t=>`<a href="${esc(t.url)}" target="_blank"><img loading="lazy" referrerpolicy="no-referrer" src="${esc(t.img)}" alt="" onerror="this.style.visibility='hidden'">@${esc(t.user)}<div class="m">${esc(t.band)} · 팔로워 ${fmt(t.followers)} · 반응률 ${t.rate??'–'}% · ${esc(t.date||'')}</div></a>`).join('')}</div>`})()}`;
+ <div class="gal">${(D.posts||[]).map(t=>`<a href="${esc(t.url)}" target="_blank"><img loading="lazy" referrerpolicy="no-referrer" src="${esc(t.img)}" alt="" onerror="this.parentNode.style.display='none'">@${esc(t.user)}<div class="m">${esc(t.band)} · 팔로워 ${fmt(t.followers)} · 반응률 ${t.rate??'–'}% · ${esc(t.date||'')}</div></a>`).join('')}</div>`})()}`;
 // VOC
 const V=A.voc||{};
 const vact=v=>v.action?`<div class="vact" style="margin:4px 0 10px;padding:8px 10px;border-radius:8px;background:${v.action==='개선'?'#fff4ed':'#eef4ff'};font-size:13.5px"><b style="color:${v.action==='개선'?'#c2410c':'#1d4ed8'}">27F ${esc(v.action)}</b> ${esc(v.do||'')}${(v.labels||[]).length?`<div class="note">대상 라벨: ${(v.labels||[]).map(esc).join(' · ')}</div>`:''}${(v.styles||[]).length?`<div class="note">대상 품번: ${(v.styles||[]).map(esc).join(' · ')}</div>`:''}</div>`:'';
@@ -1107,7 +1239,7 @@ if(SIT&&$('#sit')) $('#sit').innerHTML=`<div class="grid g2">${(SIT.points||[]).
 // 한국·중국 대조
 (function(){const RV=SIT&&SIT.region_view, RC=P.region_compare, BR=P.brand_region; if(!$('#regv')||(!RV&&!RC))return;
   const Q=[['둘 다 강함','both','q1','한국·중국 둘 다 잘 팔림'],['한국만 강함','korea','q2','한국에서만 잘 팔림'],['중국만 강함','china','q3','중국에서만 잘 팔림'],['둘 다 약함','weak','q4','둘 다 약함']];
-  const f2=v=>v==null?'–':(+v).toFixed(2); const lv=q=>{const sn=new Set(); return (RC&&RC.rows||[]).filter(x=>{const k=[x.quad,x.kor_st,x.chn_st,x.kor_n,x.chn_n].join('|'); if(x.quad!==q||sn.has(k))return false; sn.add(k); return true}).slice(0,6).map(x=>`<span><b>${esc(x.axis_name)} · ${esc(x.value)}</b><br><i>한국 ${fmt(x.kor_st)}% (한국 평균의 ${f2(x.kor_idx)}배) · 중국 ${fmt(x.chn_st)}% (중국 평균의 ${f2(x.chn_idx)}배)${x.small_sample?' · 스타일 1개 신호':''}</i></span>`).join('')};
+  const f2=v=>v==null?'–':(+v).toFixed(2), sm1=x=>{const a=(x.kor_n||0)<=1, b=(x.chn_n||0)<=1; return a&&b?'두 지역 모두 스타일 1개 신호':(a?'한국은 스타일 1개 신호':(b?'중국은 스타일 1개 신호':'스타일 1개 신호'))}; const lv=q=>{const sn=new Set(); return (RC&&RC.rows||[]).filter(x=>{const k=[x.quad,x.kor_st,x.chn_st,x.kor_n,x.chn_n].join('|'); if(x.quad!==q||sn.has(k))return false; sn.add(k); return true}).slice(0,6).map(x=>`<span><b>${esc(x.axis_name)} · ${esc(x.value)}</b><br><i>한국 ${fmt(x.kor_st)}% (한국 평균의 ${f2(RIX(x.kor_st,'KOR',x.kor_idx))}배) · 중국 ${fmt(x.chn_st)}% (중국 평균의 ${f2(RIX(x.chn_st,'CHN',x.chn_idx))}배)${x.small_sample?' · '+sm1(x):''}</i></span>`).join('')};
   const T=BR&&BR.this, B=BR&&BR.brand;
   $('#regv').innerHTML=`<div class="card" style="margin-top:14px"><h3 style="margin-top:0">한국 vs 중국 — 같은 것과 다른 것</h3>${RV&&RV.headline?`<p style="font-size:17px;font-weight:600;margin:0 0 12px">${esc(RV.headline)}</p>`:''}
   <div class="rq">${Q.map(([q,k,cl,h])=>`<div class="${cl}"><h4>${h}</h4>${RV&&RV[k]?`<div class="t">${esc(RV[k])}</div>`:''}<div class="lv">${lv(q)||'<span><i>해당 라벨 없음</i></span>'}</div></div>`).join('')}</div>
@@ -1151,7 +1283,7 @@ if(STG&&$('#stg')){ const RMS=new Set((B.steps||[]).flatMap(s=>s.remove||[])), R
  <div class="grid g2" style="margin-top:14px"><div class="card"><h3 style="margin-top:0">가격</h3><p>${esc(PR.text)}</p><div class="tw"><table class="prx"><colgroup><col style="width:18%"><col style="width:26%"><col style="width:30%"><col style="width:26%"></colgroup><tr><th>가격대</th><th style="text-align:left">우리 구성</th><th style="text-align:left">시장</th><th style="text-align:left">판단</th></tr>${(PR.bands||[]).map(b=>`<tr><td><b>${esc(b.band)}</b></td><td style="text-align:left;white-space:normal">${esc(b.mlb)}</td><td style="text-align:left;white-space:normal">${esc(b.market)}</td><td style="text-align:left;white-space:normal">${esc(b.note)}</td></tr>`).join('')}</table></div>${ev(PR.evidence)}</div>
   <div class="card"><h3 style="margin-top:0">출고·리오더 시점</h3><p>${esc((STG.timing||{}).text)}</p>${ev((STG.timing||{}).evidence)}
    <h3>컬러·소재</h3><p>${esc(CM.text)}</p><div class="kad">${(CM.keep||[]).map(x=>`<span class="k">지킴 · ${esc(x)}</span>`).join('')}${(CM.add||[]).map(x=>`<span class="a">넣기 · ${esc(x)}</span>`).join('')}${(CM.drop||[]).map(x=>`<span class="d">빼기 · ${esc(x)}</span>`).join('')}</div>${imgRow(CM.images,{max:5})}${ev(CM.evidence)}</div></div>
- <h3>세 가지 시나리오</h3><div class="grid g3">${['보수안','권고안','공격안'].map(n=>(STG.scenarios||[]).find(x=>x.name===n)).filter(Boolean).map(x=>`<div class="card scn ${x.name==='권고안'?'rec':''}"><div><b style="font-size:17px">${esc(x.name)}</b> <span class="chg">${esc(x.models)}개</span></div><p style="margin:8px 0">${esc(x.what)}</p><div class="note"><b>얻는 것</b> ${esc(x.upside)}</div><div class="note"><b>위험</b> ${esc(x.risk)}</div>${x.drops?`<div class="note" style="margin-top:6px"><b>빼는 것</b> ${esc(x.drops)}</div>`:''}${x.sales_at_risk?`<div class="note"><b>잃을 수 있는 판매</b> ${esc(x.sales_at_risk)}</div>`:''}${x.fallback?`<div class="note"><b>빈자리를 받는 품번</b> ${esc(x.fallback)}</div>`:''}</div>`).join('')}</div>`; }
+ <h3>세 가지 시나리오</h3><div class="grid g3">${['보수안','권고안','공격안'].map(n=>(STG.scenarios||[]).find(x=>x.name===n)).filter(Boolean).map(x=>`<div class="card scn ${x.name==='권고안'?'rec':''}"><div><b style="font-size:17px">${esc(x.name)}</b> <span class="chg">${esc(x.models)}개</span></div><p style="margin:8px 0">${esc(x.what)}</p><div class="note"><b>얻는 것</b> ${esc(x.upside)}</div><div class="note"><b>위험</b> ${esc(x.risk)}</div>${x.drops?`<div class="note" style="margin-top:6px"><b>빼는 것</b> ${esc(x.drops)}</div>`:''}${x.sales_at_risk?`<div class="note"><b>잃을 수 있는 판매</b> ${esc(x.sales_at_risk)}</div>`:''}${x.fallback?`<div class="note"><b>${(f=>{const nil=/^\s*(해당 없음|없음)/.test(f), rc=/(받는다|받고|받지만|받는|이어 간|이어진다|옮겨|보수안과 같|권고안과 같|권장안과 같)/.test(f), cd=/(낮으면|약하면|미만이면|않으면|늦으면|승인되면|보고|다시 계산|조정)/.test(f); return nil?(cd?'빼는 모델 없음 · 점검 조건':'빈자리'):(rc&&cd?'빈자리를 받는 품번 · 점검 조건':(cd?'점검 조건':'빈자리를 받는 품번'))})(String(x.fallback))}</b> ${esc(x.fallback)}</div>`:''}</div>`).join('')}</div>`; }
 // 탭: 결정 / 제안 상세 / 근거 자료
 // R11: 'MLB 상품' 줄과 '시장 상품' 줄이 위아래로 나뉘면 구역을 나눠 가로로(PART 02 한국|중국과 같은 틀) — 모든 파트 공통
 function duoCards(root){(root||document).querySelectorAll('.pcs').forEach(p=>{
@@ -1194,8 +1326,8 @@ addEventListener('load',()=>{duoCards(); new MutationObserver(()=>duoCards()).ob
   const vp0=PLN.vs_base_pct?PLN.vs_base_pct.total:null, IN0=((P.meta||{}).item_name||'').split(' (')[0]||((P.meta||{}).item||'');
   const jo=w=>{const k=(w||'').charCodeAt((w||'').length-1)-0xAC00; return k>=0&&k<11172?(k%28?'은':'는'):'은'};
   const volp=v=>{const x=(T.lifestyles||[]).find(z=>z.value===v)||{}, R_=x.regions||{}, sl=(((P.scale||{}).lifestyles||[]).find(z=>z.value===v)||{}).regions||{}; const a=((sl.KOR||{}).vol_base||0)+((sl.CHN||{}).vol_base||0), b_=((R_.KOR||{}).volume_to||0)+((R_.CHN||{}).volume_to||0); return {a,b:b_,p:a?pc(a,b_):(b_?999:0),x}};
-  const G3={'up':[],'dn':[],'eq':[],'out':[],'gone':[]}; (T.lifestyles||[]).slice().sort((a,b)=>(b.models_to||0)-(a.models_to||0)).forEach(x=>{const q=volp(x.value); if(!q.a&&!q.b) return; G3[(q.a&&!q.b)?((x.models_base===0)?'gone':'out'):(!q.a?((x.models_base!=null&&x.models_to!=null)?(x.models_to>x.models_base?'up':(x.models_to<x.models_base?'dn':'eq')):'up'):(q.p>=5?'up':(q.p<=-5?'dn':'eq')))].push(x.value)});
-  const tag=v=>{const q=volp(v), cl=G3.up.includes(v)?'up':(G3.dn.includes(v)?'dn':''); return `<b class="${cl}">${esc(v)}</b> <span style="font-weight:600;opacity:.85">(${(()=>{const x=q.x, to=x.models_to; if(to==null) return ''; if(/입고/.test(VB)){const a=x.models_from, b=x.models_base; if(a==null) return ''; return (b!=null&&b!==a)?`모델 ${esc(S)} ${a}개·${esc(B)} ${b}개 → ${to}개 · `:(a!==to?`모델 ${a}→${to}개 · `:'')} const b=x.models_base; return (b!=null&&b!==to)?`모델 ${b}→${to}개 · `:''})()}${q.a?(q.b?'물량 '+sg(q.p):'모두 뺌'):((q.x.models_base||0)>0?'기준 물량 없음':'새로 넣음')})</span>`};
+  const G3={'up':[],'dn':[],'eq':[],'out':[],'gone':[]}; (T.lifestyles||[]).slice().sort((a,b)=>(b.models_to||0)-(a.models_to||0)).forEach(x=>{const q=volp(x.value); if(!q.a&&!q.b) return; G3[(q.a&&!q.b)?((x.models_base===0)?'gone':'out'):(!q.a?'up':(q.p>=5?'up':(q.p<=-5?'dn':'eq')))].push(x.value)});
+  const tag=v=>{const q=volp(v), cl=G3.up.includes(v)?'up':(G3.dn.includes(v)?'dn':''); return `<b class="${cl}">${esc(v)}</b> <span style="font-weight:600;opacity:.85">(${(()=>{const x=q.x, to=x.models_to; if(to==null) return ''; if(/입고/.test(VB)){const a=x.models_from, b=x.models_base; if(a==null) return ''; return (b!=null&&b!==a)?`모델 ${esc(S)} ${a}개·${esc(B)} ${b}개 → ${to}개 · `:(a!==to?`모델 ${a}→${to}개 · `:'')} const b=x.models_base; return (b!=null&&b!==to)?`모델 ${b}→${to}개 · `:''})()}${q.a?(q.b?'물량 '+sg(q.p):'모두 뺌'):((q.x.models_base||0)>0?'기준 물량 없이 새로 실음':'새로 넣음')})</span>`};
   const eqk=v=>{const q=volp(v); if(!q.a) return 'eq0'; const p=Math.round(q.p*10)/10; return p===0?'eq0':(p<0?'eqd':'equ')}, G4={eq0:[],eqd:[],equ:[]}; G3.eq.forEach(v=>G4[eqk(v)].push(v));
   const LSs=[['up','늘리고',G3.up],['equ','소폭 늘리고',G4.equ],['eq0','그대로 두고',G4.eq0],['eqd','소폭 줄이고',G4.eqd],['dn','줄이고',G3.dn],['out','빼고',G3.out],['gone',`${esc(BRAW.replace(' 구성',''))}에 이미 없고`,G3.gone]].filter(x=>x[2].length).map(([m,v,L])=>`${L.map((m==='out'||m==='gone')?(z=>`<b class="dn">${esc(z)}</b>`):tag).join(', ')}는 ${v}`);
   const lsZero=(T.lifestyles||[]).filter(x=>{const q=volp(x.value); return !q.b&&q.a}).map(x=>x.value);
@@ -1214,6 +1346,7 @@ addEventListener('load',()=>{duoCards(); new MutationObserver(()=>duoCards()).ob
   const kcs=(r,k)=>{const g=r.reg||{}; return ((g.KOR||{})[k]||0)+((g.CHN||{})[k]||0)};
   const RD0=!!(CP.volume&&!/입고$/.test(CP.volume));
   const crow=(SC.cells||{}).rows||[];
+  const avgUsed=g=>{for(const L of Object.values(LF0||{})) for(const c of Object.values((L||{}).cells||{})){const k=((c||{}).calc||{})[g]; if(k&&k.avg!=null) return k.avg} return null};   // R30: 판매 칸 1개 지역은 전년 마감과 비교
   const cellRows=CT0.filter(c=>c.models_to||crow.some(r=>r.lifestyle===c.lifestyle&&r.fit===c.fit&&(r.n_base||r.n_cy))).map(c=>c);
   crow.forEach(r=>{if((r.n_base||r.n_cy)&&!cellRows.some(c=>c.lifestyle===r.lifestyle&&c.fit===r.fit)) cellRows.push({lifestyle:r.lifestyle,fit:r.fit,models_to:0})});
   const cr=c=>crow.find(r=>r.lifestyle===c.lifestyle&&r.fit===c.fit)||{reg:{}};
@@ -1222,12 +1355,12 @@ addEventListener('load',()=>{duoCards(); new MutationObserver(()=>duoCards()).ob
   const hitR=(cc)=>{const k=(cc||{}).calc||{}; const h=['KOR','CHN'].filter(r=>k[r]&&k[r].idx!=null&&k[r].st!=null&&k[r].avg!=null&&k[r].st>=k[r].avg); const st_=h.some(r=>k[r].idx>=1.1)?'잘 팔림':'평균 이상'; return h.length?` <span class="chip">${h.length===2?'두 지역':(h[0]==='KOR'?'한국':'중국')} ${st_}</span>`:''};
   const methodName=code=>({"①":"평균 이상 칸 — 출발 물량 × 판매율 배수","②":"평균 아래 칸 — 출발 물량 × 판매율 배수","③":"판매 이력 없음 — 기준 발주 유지","④":"새 칸 — 라이프스타일 모델당 물량 × 모델 수","⑤":"판매·발주 이력 없음 — 0","⑥":"입고 표본 작음 — 배수 없이 출발 물량","⑦":"판매 모델 1개 — 배수 없이 출발 물량"})[code]||String(code||'').replace(/[①-⑦]\s*/g,'');
   const methodShort=code=>({"①":"평균 이상 칸","②":"평균 아래 칸","③":"판매 이력 없음(기준 발주 유지)","④":"새 칸","⑤":"이력 없음(0)","⑥":"입고 표본 작음","⑦":"판매 모델 1개"})[code]||String(code||'').replace(/[①-⑦]\s*/g,'');
-  const xtra=q=>{const kb=String(q.base_kind||''), bn=/발주/.test(kb)?kb.replace(/\s*발주$/,'')+' 발주 모델':kb.replace(/\s*입고$/,'')+' 판매 모델'; return `${q.nref?`${bn} ${q.nref}개보다 `:''}늘린 모델 ${q.extra_models}개 × 모델당 ${n(q.per_model)}pcs(${q.depth?'가운데 모델 기준':'모델당 평균 기준'})`};
+  const xtra=q=>{const kb=String(q.base_kind||''), bn=/발주/.test(kb)?kb.replace(/\s*발주$/,'')+' 발주 모델':kb.replace(/\s*입고$/,'')+' 판매 모델'; return `${q.nref?`${bn} ${q.nref}개보다 `:''}늘린 모델 ${q.extra_models}개 × 모델당 ${n(q.per_model)}pcs(라이프스타일 모델당 평균${q.depth?` × 깊이 비율 ${Number(q.depth).toFixed(2)}`:''}${q.idx!=null&&q.idx<1?` × 칸 배수 ${Number(q.idx).toFixed(2)}`:''})`};
   const hw=(cc)=>{const k=(cc||{}).calc||{}; return ['KOR','CHN'].filter(r=>k[r]&&k[r].how).map(r=>{const q=k[r]; if(T.brief_headline) return `<span>${r==='KOR'?'한국':'중국'} ${esc(methodShort(q.how.slice(0,1)))}</span>`; return `<span title="${esc(String(q.how).replace(/[①-⑦]\s*/g,''))}">${r==='KOR'?'한국':'중국'} ${esc(methodShort(q.how.slice(0,1)))}${(q.how.slice(0,1)==='①'&&q.idx&&q.base_kind)?(q.idx<1.1?` · 판매율이 평균의 ${Number(q.idx).toFixed(2)}배(1.10배 미만)라 ${esc(q.base_kind)}에서 출발`:` · 판매율이 평균의 ${Number(q.idx).toFixed(2)}배라 발주·입고 중 큰 쪽(${esc(q.base_kind)})에서 출발`):''}${q.extra_models?` · ${esc(xtra(q))}`:''}${q.models_factor&&q.models_factor<1?` · 모델을 줄인 만큼 ${Math.round(q.models_factor*100)}%로`:''}</span>`}).join('<br>')};
   const cellsHtml=`<div class="tw"><table class="cellt"><tr><th>라이프스타일 × 핏</th><th>${S} ${SC.closed?'판매율':'예상 마감 판매율'} (지역 평균의 몇 배)</th>${RD0?'':`<th>${S} 모델</th>`}<th>모델 ${B} → ${PL}</th>${RD0?`<th>${CP.volume||VB}</th>`:''}<th>${S} 입고</th><th>${PL} 물량</th><th>${(CP.volume||VB)} 대비</th><th>계산</th></tr>
     ${cellRows.sort((a,b)=>{const va=cv(a),vb_=cv(b); return ((vb_?(vb_.KOR||0)+(vb_.CHN||0):0)-(va?(va.KOR||0)+(va.CHN||0):0))||((cr(b).ord_kc||0)-(cr(a).ord_kc||0))}).map(c=>{const r=cr(c), cc=cv(c), v=cc?(cc.KOR||0)+(cc.CHN||0):0, s=kcs(r,'stor'), o=RD0?(r.ord_kc||0):s;
-      return `<tr><td><b>${esc(c.lifestyle)}</b> × ${esc(c.fit)}${hitR(cc)}</td><td>${[ix(cc,'KOR'),ix(cc,'CHN')].filter(Boolean).join(' · ')||(r.n_cy?['KOR','CHN'].map(g=>{const q=(r.reg||{})[g]||{}, av=SC.closed?(g==='KOR'?SK:SCn).st_cy:((g==='KOR'?SK:SCn).est_close_st||(g==='KOR'?SK:SCn).st_cy); return q.st!=null&&q.stor?`${g==='KOR'?'한':'중'} ${q.st}% <b class="${q.st>=av?'p':'n'}">${R13?'평균의 '+(q.st/av).toFixed(2)+'배':'×'+(q.st/av).toFixed(2)}</b>`:''}).filter(Boolean).join(' · ')||'–':'판매 이력 없음')}</td>${RD0?'':`<td>${r.n_cy||0}</td>`}<td>${r.n_base||0} → <b>${c.models_to||0}</b></td>${RD0?`<td>${n(o)}</td>`:''}<td>${n(s)}</td><td><b>${n(v)}</b></td><td>${o?`<span class="${cls(pc(o,v))}">${sg(pc(o,v))}</span>`:(v?'새로 넣음':'–')}</td><td>${c.models_to?hw(cc):(r.n_base?`${PL}에서 뺌`:`${B}에 없음`)}</td></tr>`}).join('')}</table></div>
-    <p class="note" style="margin:6px 0 0">${C.calculation_note?esc(String(C.calculation_note).replace(/[①-⑦]\s*/g,'')):`물량은 한국+중국 합계(장). 배수 = 그 칸 ${S} ${SC.closed?'':'예상 마감 '}판매율 ÷ 그 지역 ${S} 평균(한국 ${(SC.closed?SK.st_cy:SK.est_close_st)??'–'}% · 중국 ${(SC.closed?SCn.st_cy:SCn.est_close_st)??'–'}%). 계산: 잘 팔린 칸 = ${RD0?`판매율이 평균의 1.10배 이상이면 ${CP.volume||VB}와 ${S} 입고 중 큰 쪽 × 배수, 1~1.10배면 ${CP.volume||VB} × 배수`:`${S} 입고 × 배수`} · 평균 아래 칸 = ${CP.volume||VB} × 배수 · ${S} 판매 이력 없는 칸 = ${CP.volume||VB} 유지 · 늘린 모델과 새 칸은 그 지역·라이프스타일 가운데 모델(중앙값)의 물량만큼 싣습니다(가운데 모델이 평균보다 크면 평균) · 모델을 줄이면(잘 팔린 칸 제외) 그 비율만큼 줄임 · 그 지역에 ${S} 판매도 ${CP.volume||VB}도 없는 칸과 뺀 칸 = 0. 그 지역 ${S} 입고 1,000장 미만인 칸은 표본이 작아 배수를 쓰지 않고 모델 수 비율만 반영합니다. 그 지역 ${S} 판매 모델이 1개뿐인 칸은 배수를 곱하지 않고 신호로만 보아 출발 물량(기준 발주가 있으면 발주, 없으면 입고)으로 둡니다. 시장 성장은 곱하지 않습니다.${SC.closed?'':' 예상 마감 판매율이 100%를 넘는 조합(지금 판매 속도가 전년보다 빨라 생기는 추정값)은 100%로 잘라 계산합니다.'}`}</p>`;
+      return `<tr><td><b>${esc(c.lifestyle)}</b> × ${esc(c.fit)}${hitR(cc)}</td><td>${[ix(cc,'KOR'),ix(cc,'CHN')].filter(Boolean).join(' · ')||(r.n_cy?['KOR','CHN'].map(g=>{const q=(r.reg||{})[g]||{}, av=avgUsed(g)??(SC.closed?(g==='KOR'?SK:SCn).st_cy:((g==='KOR'?SK:SCn).est_close_st||(g==='KOR'?SK:SCn).st_cy)); return q.st!=null&&q.stor?`${g==='KOR'?'한':'중'} ${q.st}% <b class="${q.st>=av?'p':'n'}">${R13?'평균의 '+(q.st/av).toFixed(2)+'배':'×'+(q.st/av).toFixed(2)}</b>`:''}).filter(Boolean).join(' · ')||'–':'판매 이력 없음')}</td>${RD0?'':`<td>${r.n_cy||0}</td>`}<td>${r.n_base||0} → <b>${c.models_to||0}</b></td>${RD0?`<td>${n(o)}</td>`:''}<td>${n(s)}</td><td><b>${n(v)}</b></td><td>${o?`<span class="${cls(pc(o,v))}">${sg(pc(o,v))}</span>`:(v?'새로 넣음':'–')}</td><td>${c.models_to?hw(cc):(r.n_base?`${PL}에서 뺌`:`${B}에 없음`)}</td></tr>`}).join('')}</table></div>
+    <p class="note" style="margin:6px 0 0">${C.calculation_note?esc(String(C.calculation_note).replace(/[①-⑦]\s*/g,'')):`물량은 한국+중국 합계(pcs). 배수 = 그 칸 ${S} ${SC.closed?'':'예상 마감 '}판매율 ÷ 그 지역 ${S} 평균(${['KOR','CHN'].map(g=>{const R_=g==='KOR'?SK:SCn, a0=SC.closed?R_.st_cy:R_.est_close_st, u=avgUsed(g); return (g==='KOR'?'한국 ':'중국 ')+(u!=null&&a0!=null&&Math.abs(u-a0)>0.05?`— 판매 칸이 하나뿐이라 전년 마감 ${u}%와 비교`:`${a0??'–'}%`)}).join(' · ')}). 계산: 평균 이상 칸 = ${RD0?`판매율이 평균의 1.10배 이상이면 ${CP.volume||VB}와 ${S} 입고 중 큰 쪽 × 배수, 1~1.10배면 ${CP.volume||VB} × 배수(그 칸 ${CP.volume||VB}가 0이면 ${S} 입고 × 배수)`:`${S} 입고 × 배수`} · 평균 아래 칸 = ${CP.volume||VB} × 배수 · ${S} 판매 이력 없는 칸 = ${CP.volume||VB} 유지 · 늘린 모델 = 그 지역·라이프스타일 모델당 평균 물량 × 깊이 비율(모델당 입고 가운데 값 ÷ 평균, 최대 1) × 그 칸 배수(최대 1) · 새 칸과 판매 이력 없는 칸에 더한 모델 = 모델당 평균 물량 × 깊이 비율 × 라이프스타일 배수(그 라이프스타일 판매율 ÷ 지역 평균, 최대 1 — 약한 라이프스타일은 덜 실음) · 모델을 줄이면(평균 이상 칸 제외) 그 비율만큼 줄임 · 그 지역에 ${S} 판매도 ${CP.volume||VB}도 없는 칸과 뺀 칸 = 0. 그 지역 ${S} 입고 1,000장 미만인 칸은 표본이 작아 배수를 쓰지 않고 모델 수 비율만 반영합니다. 그 지역 ${S} 판매 모델이 1개뿐인 칸은 배수를 곱하지 않고 신호로만 보아 출발 물량(기준 발주가 있으면 발주, 없으면 입고)으로 둡니다. 시장 성장은 곱하지 않습니다.${SC.closed?'':' 예상 마감 판매율이 100%를 넘는 조합(지금 판매 속도가 전년보다 빨라 생기는 추정값)은 100%로 잘라 계산합니다.'}`}</p>`;
   const R2=C.reasons2||{}, IT=T.insights_top||[], RK=T.risks||[], VBp=PLN.vs_base_pct||{};
   const k13=(l,v,c)=>`<div class="k13"><span>${l}</span><b class="${c||''}">${v}</b></div>`;
   const R13HEAD=()=>`${C.recommend_headline?`<div class="hq">${esc(C.recommend_headline)}</div>`:`<div class="hq">${PL} ${esc(IN)}${(c=>{const k=c.charCodeAt(0)-0xAC00; return k>=0&&k<11172?(k%28?'은':'는'):'은'})((IN||'').slice(-1))} ${esc(CP.volume||VB)} 대비 <b class="${cls(vp)}">${vp<0?Math.abs(vp).toFixed(1)+'%':sg(vp)}</b> ${verb}</div>`}
@@ -1254,7 +1387,7 @@ addEventListener('load',()=>{duoCards(); new MutationObserver(()=>duoCards()).ob
      <tr><td>물량(장)<div class="note">${VB} → ${PL}</div></td><td>${vol(vbK,K.volume_to)}</td><td>${vol(vbC,Cn.volume_to)}</td><td>${vol(vbE,vtE)}</td><td>${vol(vbT,vtT)}</td></tr>
      <tr><td>${S} 입고(장)<div class="note">참고</div></td><td>${n(SK.stor_cy)}</td><td>${n(SCn.stor_cy)}</td><td>${n(EX.stor_cy)}</td><td>${n(SC.stor_cy)}</td></tr>
      ${(()=>{const q=o=>(SC.closed?o.st_cy:(o.est_close_st??o.st_cy)); return `<tr><td>${S} ${SC.closed?'판매율':'예상 마감 판매율'}<div class="note">${Y} 마감</div></td><td>${q(SK)??'–'}%<div class="note">${SK.ly_close_st??'–'}%</div></td><td>${q(SCn)??'–'}%<div class="note">${SCn.ly_close_st??'–'}%</div></td><td>${q(EX)??'–'}%<div class="note">${EX.ly_close_st??'–'}%</div></td><td>${q(SC)??'–'}%<div class="note">${SC.ly_close_st??'–'}%</div></td></tr>`})()}
-     ${(!CORE||K.tag||Cn.tag)?`<tr><td>TAG 지금<div class="note">${S}에 지역 평균 이상 팔린 모델의 정가 가운데값</div></td><td>${won((K.tag||{}).now)}</td><td>${yuan((Cn.tag||{}).now)}</td><td>–</td><td>–</td></tr>
+     ${(!CORE||K.tag||Cn.tag)?`<tr><td>TAG 지금<div class="note">${S}에 지역 평균 이상 팔린 모델의 정가 가운데값(판매 수량 기준 — 많이 팔린 정가 쪽)</div></td><td>${won((K.tag||{}).now)}</td><td>${yuan((Cn.tag||{}).now)}</td><td>–</td><td>–</td></tr>
      <tr><td>TAG 권장</td><td><b>${esc((K.tag||{}).to||'–')}</b></td><td><b>${esc((Cn.tag||{}).to||'–')}</b></td><td>–</td><td>–</td></tr>`:''}</table></div>
     <p class="note" style="margin:4px 0 0">${esc(C.region_count_note||'한 모델이 여러 지역에 나가므로 지역별 모델 수의 합은 전체보다 큽니다.')} ${C.other_regions_note?`${esc(C.other_regions_note)} (기준 ${n(vbE)}pcs).`:(()=>{const ru=String((PLN&&PLN.etc_rule)||''); if(!ru) return ''; const m=ru.match(/×\s*1\((.+)\)\s*$/); if(m) return `동남아 등은 ${esc(CP.volume||VB)}와 같은 ${n(vbE)}pcs로 둡니다(${esc(m[1])}).`; return `동남아 등은 ${esc(CP.volume||VB)} ${n(vbE)}pcs에 한국+중국 물량과 같은 증감률을 적용해 ${n(PLN.ETC!=null?PLN.ETC:vtE)}pcs로 잡습니다.`})()}</p>
     <div class="h4" style="margin-top:14px">${R13?'잘 팔린 조합은 더 늘립니다 — 조합(라이프스타일 × 핏)별 계산':'잘 팔린 칸은 더 늘립니다 — 칸(라이프스타일 × 핏)별 계산'}</div>${cellsHtml}
@@ -1269,7 +1402,7 @@ addEventListener('load',()=>{duoCards(); new MutationObserver(()=>duoCards()).ob
  } else
  $('#pt1').innerHTML=`<div class="t1"><div class="big">${mc(C.move)}<b class="${cls(C.models_pct)}">${sg(C.models_pct)}</b><div class="u">모델 수 · ${B} 대비</div>
    <div class="sub">모델 ${B} ${C.models_base}개 → ${PL} <b>${C.models_to}개</b></div><div class="sub note">${dm(C.models_base,C.models_to)} · ${S} 판매 시즌 ${C.models_from}개</div>
-   ${C.sku_to?`<div class="sub">SKU(컬러) ${B} ${C.sku_base} → ${PL} <b>${C.sku_to}</b></div><div class="sub note">${S} 판매 시즌 ${C.sku_from}개</div>`:''}
+   ${C.sku_to?`<div class="sub">컬러 수 ${B} ${C.sku_base} → ${PL} <b>${C.sku_to}</b></div><div class="sub note">${S} 판매 시즌 ${C.sku_from}개</div>`:''}
    <div class="aux"><span>물량</span>${VB} ${n(vbT)}pcs → ${PL} <b>${n(vtT)}pcs</b> <b class="${cls(pc(vbT,vtT))}">${sg(pc(vbT,vtT))}</b>${showStor?`<div class="note">${S} 입고 ${n(SC.stor_cy)}pcs 대비 ${sg(pc(SC.stor_cy,vtT))}</div>`:''}${CP.note?`<div class="note">${esc(CP.note)}</div>`:''}</div></div>
    <div class="tx"><p class="hl">${esc(T.headline)}</p><p>${esc(C.why)}</p>
    <div class="tw"><table class="rgt"><tr><th></th><th>한국</th><th>중국</th><th>${esc(EX.name||'동남아 등')}</th><th>전체</th></tr>
@@ -1315,15 +1448,15 @@ addEventListener('load',()=>{duoCards(); new MutationObserver(()=>duoCards()).ob
  if(LS.length&&LS.every(x=>x.short)){
   const kcv=x=>{const R_=x.regions||{}; const a=(((SL[x.value]||{}).regions||{}).KOR||{}).vol_base||0, a2=(((SL[x.value]||{}).regions||{}).CHN||{}).vol_base||0; return [a+a2,(R_.KOR||{}).volume_to||0,(R_.CHN||{}).volume_to||0]};
   $('#pt2').innerHTML=`<div class="l10">${LS.map(x=>{const [vb,k,c]=kcv(x), v=k+c, p=pc(vb,v); return `<div class="lr10">
-   <div class="top"><b class="nm">${esc(x.value)}</b><span class="note">모델</span>${mc(x.move)}${vb||v?`<span class="note">물량</span><span class="mv ${p>=5||(!vb&&v)?'up':(p<=-5?'dn':'eq')}">${p>=5||(!vb&&v)?'▲ 늘림':(p<=-5?'▼ 줄임':'■ 유지')}</span>`:''}<span class="kv">모델 ${x.models_base} → <b>${x.models_to}</b></span><span class="kv">물량 ${n(vb)} → <b>${n(v)}pcs</b> <b class="${cls(p)}">${vb?sg(p):(v?'새로 넣음':'')}</b></span></div>
+   <div class="top"><b class="nm">${esc(x.value)}</b><span class="note">모델</span>${mc(x.move)}${vb||v?`<span class="note">물량</span><span class="mv ${p>=5||(!vb&&v)?'up':(p<=-5?'dn':'eq')}">${p>=5||(!vb&&v)?'▲ 늘림':(p<=-5?'▼ 줄임':(Math.round(p*10)/10>0?'■ 소폭 늘림':(Math.round(p*10)/10<0?'■ 소폭 줄임':'■ 그대로')))}</span>`:''}<span class="kv">모델 ${x.models_base} → <b>${x.models_to}</b></span><span class="kv">물량 ${n(vb)} → <b>${n(v)}pcs</b> <b class="${cls(p)}">${vb?sg(p):(v?'새로 넣음':'')}</b></span></div>
    <p class="sh">${esc(x.short)}</p>
    <details class="evt"><summary>자세히</summary>
     <div class="vp2" style="margin:8px 0">${lv(x,'KOR','한국')}${lv(x,'CHN','중국')}</div>
-    ${x.sku_to!=null?`<div class="note">SKU(컬러) ${x.sku_base??'–'} → ${x.sku_to} · ${S} 판매 시즌 모델 ${x.models_from}개 · 한국+중국 물량 비중 ${x.share_from??'–'}% → ${x.share_to??'–'}%</div>`:''}
+    ${x.sku_to!=null?`<div class="note">컬러 수 ${x.sku_base??'–'} → ${x.sku_to} · ${S} 판매 시즌 모델 ${x.models_from}개 · 한국+중국 물량 비중 ${x.share_from??'–'}% → ${x.share_to??'–'}%</div>`:''}
     <p class="wy" style="margin:8px 0 0">${esc(x.why)}</p></details></div>`}).join('')}</div>
    <p class="note" style="margin:8px 0 0">키운다·줄인다·유지 = ${B} 대비 모델 수 변화(+5% 이상 / −5% 이하 / 그 사이). 물량은 한국+중국 합계, ${VB} 대비.</p>`;
  } else
- $('#pt2').innerHTML=`<div class="t2"><div class="lh"><span>라이프스타일</span><span>모델 수 ${B} → ${PL}</span><span>SKU(컬러) ${B} → ${PL}</span><span>물량(장) ${VB} → ${PL}</span><span>물량 비중 <i class="k0"></i>${VB} <i class="k1"></i>${PL}</span><span>이유</span></div>${LS.map(x=>`<div class="lr">
+ $('#pt2').innerHTML=`<div class="t2"><div class="lh"><span>라이프스타일</span><span>모델 수 ${B} → ${PL}</span><span>컬러 수 ${B} → ${PL}</span><span>물량(pcs) ${VB} → ${PL}</span><span>물량 비중 <i class="k0"></i>${VB} <i class="k1"></i>${PL}</span><span>이유</span></div>${LS.map(x=>`<div class="lr">
    <div class="nm"><b>${esc(x.value)}</b>${mc(x.move)}</div>
    <div class="md"><b>${x.models_base} → ${x.models_to}개</b><div class="note">${dm(x.models_base,x.models_to)} · ${S} 판매 시즌 ${x.models_from}개</div></div>
    <div class="md">${x.sku_to!=null?`${x.sku_base??'–'} → <b>${x.sku_to}</b><div class="note">${S} ${x.sku_from??'–'}개</div>`:'–'}</div>
@@ -1649,6 +1782,7 @@ def main():
         a = json.loads((ROOT / f"analysis/{st}.json").read_text(encoding="utf-8"))
         p = json.loads((ROOT / f"packs/{st}.json").read_text(encoding="utf-8"))
         a = core_fill(p, a)
+        a = resolve_refs(p, a)   # 근거 ref 의 목록 번호 → 값 이름(화면용)
         a = fit_glossary(p, a)   # R18: 볼캡 핏 코드 → 공식몰 핏 가이드 뜻(plan/fit_guide.json)
         item = st.split("_")[0]
         se = (p.get("meta") or {}).get("seasons") or {}
