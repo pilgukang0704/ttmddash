@@ -91,8 +91,10 @@ def _tags(rows, reg, avg):
 
 def cell_axis(pack):
     """칸 = 라이프스타일 × 이 축. 의류·UBC 는 FIT_INFO1, ACC 그룹 페이지(12/6)는 팩 meta.acc_group.order_axis(가방=크기, 신발=굽 높이 등)."""
-    oa = ((pack.get("meta") or {}).get("acc_group") or {}).get("order_axis") or {}
-    return oa.get("key") or "FIT_INFO1"
+    ag = (pack.get("meta") or {}).get("acc_group")
+    if not ag:
+        return "FIT_INFO1"
+    return (ag.get("order_axis") or {}).get("key") or "_LIFESTYLE_ONLY_"   # 12/6: 그룹 축 없음 → 라이프스타일만(칸 값 TBA 하나)
 
 
 def scale(pack):
@@ -679,18 +681,33 @@ def acc_attach(pack, cat, lifes, cy, life):
     lab = {s["part_cd"]: (life(s), (s.get("labels") or {}).get(CAX) or "TBA") for g in ("cy_all", "ny_all") for s in st_.get(g) or []}
     cy_set = {s["part_cd"] for s in cy}
     lab = {k: v for k, v in lab.items() if k in cy_set}
+    # 12/6 ③ 이월: 입고가 그 시즌 발주(이니셜+리오더)보다 많으면 판매에 이월 재고 판매가 섞였다 → 판매 × (발주 ÷ 입고)만 그 시즌 몫으로 센다
+    STOR = {s["part_cd"]: s.get("reg") or {} for s in cy}
+    # 12/6 ① 다음 기획(27S) 칸별 실제 이니셜(모델당) — 새 칸·늘린 모델 상한
+    N27 = {}
+    for s in st_.get("ny_all") or []:
+        k = (life(s), (s.get("labels") or {}).get(CAX) or "TBA")
+        for r, f_ in (("KOR", "ord_kor"), ("CHN", "ord_chn")):
+            if (s.get(f_) or 0) > 0:
+                q = N27.setdefault(k, {}).setdefault(r, [0, 0]); q[0] += s[f_]; q[1] += 1
     cells, LS = {}, {}
     for x in A["parts"]:
         k = lab.get(x["part_cd"])
         if not k:
             continue
-        c = cells.setdefault(k, {r: dict(init=0, re=0, sale=0, w8=0, n=0) for r in ("KOR", "CHN", "ETC")})
+        c = cells.setdefault(k, {r: dict(init=0, re=0, sale=0, sale_raw=0, carry=0, w8=0, n=0, sales=[]) for r in ("KOR", "CHN", "ETC")})
         for r in ("KOR", "CHN", "ETC"):
             g = x["regions"][r]
             cv = g.get("curve") or []
-            c[r]["init"] += g["init"]; c[r]["re"] += g["re"]; c[r]["sale"] += g.get("sale") or 0
-            c[r]["w8"] += cv[7] if len(cv) > 7 else (cv[-1] if cv else 0)
-            c[r]["n"] += 1 if (g["init"] or g["re"] or (g.get("sale") or 0) > 0) else 0
+            od = (g["init"] or 0) + (g["re"] or 0)
+            sto = ((STOR.get(x["part_cd"]) or {}).get(r) or {}).get("stor") or 0
+            fr = min(1.0, od / sto) if (sto and od and sto > od) else 1.0
+            sl = g.get("sale") or 0
+            c[r]["init"] += g["init"]; c[r]["re"] += g["re"]; c[r]["sale"] += sl * fr; c[r]["sale_raw"] += sl; c[r]["carry"] += sl * (1 - fr)
+            c[r]["w8"] += (cv[7] if len(cv) > 7 else (cv[-1] if cv else 0)) * fr
+            c[r]["n"] += 1 if (g["init"] or g["re"] or sl > 0) else 0
+            if g["init"] or g["re"] or sl > 0:
+                c[r]["sales"].append(_r(sl * fr, 0))
         for r in ("KOR", "CHN", "ETC"):
             L_ = LS.setdefault(k[0], {q: 0 for q in ("KOR", "CHN", "ETC")})
             L_[r] += x["regions"][r]["init"]
@@ -700,16 +717,32 @@ def acc_attach(pack, cat, lifes, cy, life):
         t = T[r]
         cv = t.get("curve") or []
         w8 = cv[7] if len(cv) > 7 else (cv[-1] if cv else 0)
+        sa = sum(c[r]["sale"] for c in cells.values())                     # 이월 뺀 판매(칸 합)
+        sr = sum(c[r]["sale_raw"] for c in cells.values())
+        ca = sum(c[r]["carry"] for c in cells.values())
+        ci = sum(c[r]["init"] for c in cells.values())
+        w8a = sum(c[r]["w8"] for c in cells.values())
+        cov_all = (ci / sa) if sa else None
+        # 12/6 ② 커버율 상한: 판매율(이월 뺀 판매 ÷ 이니셜)이 지역 평균 이상인 칸들의 커버율 — 지역 평균보다 느린 칸은 이것까지만 곱한다
+        avg_st = (sa / ci) if ci else None
+        hit = [c[r] for c in cells.values() if c[r]["init"] and avg_st and c[r]["sale"] / c[r]["init"] >= avg_st]
+        hs, hi = sum(h["sale"] for h in hit), sum(h["init"] for h in hit)
         reg[r] = dict(init=t["init"], re=t["re"], sale=t.get("sale") or 0, re_share=t["re_share"],
-                      cover=_r(t["init"] / t["sale"], 3) if t.get("sale") else None, w8_st=_r(w8 / t["init"] * 100) if t["init"] else None, sell=t.get("sell"))
+                      cover=_r(cov_all, 3) if cov_all else (_r(t["init"] / t["sale"], 3) if t.get("sale") else None),
+                      cover_raw=_r(t["init"] / t["sale"], 3) if t.get("sale") else None,
+                      cover_hit=_r(hi / hs, 3) if hs else None, st_avg=_r(avg_st * 100) if avg_st else None,
+                      sale_adj=_r(sa, 0), carry_cut=_r(ca, 0), carry_pct=_r(ca / sr * 100) if sr else None,
+                      w8_st=_r(w8a / ci * 100) if ci else (_r(w8 / t["init"] * 100) if t["init"] else None), sell=t.get("sell"))
     reg["ETC"] = dict(init=T["ETC"]["init"], re=T["ETC"]["re"], re_share=T["ETC"]["re_share"])
     P = A.get("plan") or {}
     cat["acc"] = dict(season=A["season"], window=A["window"], rule=A["rule"], regions=reg,
                       cells=[dict(lifestyle=k[0], fit=k[1], reg=v) for k, v in cells.items()],
+                      next_init={f"{k[0]}|{k[1]}": {r: dict(total=_r(q[0], 0), n=q[1]) for r, q in v.items()} for k, v in N27.items()},
                       plan_init=dict(season=P.get("season"), asof=P.get("asof"), **(P.get("init") or {})) if P else None,
-                      formula=(f"ACC 이니셜 권고(칸·지역) = {A['season']} 칸 판매 × 지역 이니셜 커버율({A['season']} 지역 이니셜 ÷ 지역 판매) × 소진 속도 배수"
-                               f"(칸 8주 소진율 ÷ 지역 8주 소진율, {ACC_SPEED[0]}~{ACC_SPEED[1]}배, 판매 시즌 모델 1개 칸은 1배). "
-                               "모델을 줄이면(속도 배수 1 미만 칸) × 모델비, 늘린 모델은 같은 라이프스타일 모델당 이니셜 권고 × min(1, 속도 배수). 새 칸 = 라이프스타일 모델당 × 모델 수. "
+                      formula=(f"이니셜 권고(조합·지역) = {A['season']} 그 조합 판매(이월 재고에서 팔린 몫은 뺌) × 그 지역 {A['season']} '이니셜 ÷ 판매' 비율 × 소진 속도 배수. "
+                               "판매율이 지역 평균보다 낮은 조합은 '이니셜 ÷ 판매' 비율을 덜 팔린 만큼 낮춘다(평균 이상 조합들의 비율 밑으로는 내리지 않음). "
+                               f"소진 속도 배수 = 조합 첫 8주 소진율 ÷ 지역 첫 8주 소진율({ACC_SPEED[0]}~{ACC_SPEED[1]} 사이, {A['season']} 모델 1개 조합은 1로 고정). "
+                               "모델을 m개로 줄이면 그 조합 판매 상위 m개 모델의 판매 몫만 남긴다. 늘린 모델·새 조합은 모델 수 × (같은 라이프스타일 모델당 권고의 가운데값과 그 조합 다음 시즌 실제 이니셜 모델당 중 작은 값). "
                                f"동남아 등 = {A['season']} 동남아 이니셜 × (한국+중국 권고 ÷ 한국+중국 {A['season']} 이니셜). 리오더는 판매 속도를 보고 시즌 중 낸다(권고에 넣지 않음)"))
     # 칸 표의 '기준 발주' 열 = 판매 시즌 이니셜(ACC 비교 기준과 같게). 27S 진행분은 plan_init 에만
     for row in (cat.get("cells") or {}).get("rows") or []:
@@ -723,7 +756,7 @@ def acc_attach(pack, cat, lifes, cy, life):
     ib = {r: reg[r]["init"] for r in ("KOR", "CHN", "ETC")}
     cat["compare"] = dict(models=cat["compare"]["models"], volume=f"{A['season']} 이니셜 오더",
                           note=f"ACC는 수주회 이니셜 발주 뒤 리오더로 채운다 → 물량 비교 기준 = {A['season']} 이니셜 오더" +
-                          (f" · {P.get('season')} 이니셜은 {P.get('asof')} 기준 진행 중(한국 {P['init']['KOR']:,.0f} · 중국 {P['init']['CHN']:,.0f} · 동남아 등 {P['init']['ETC']:,.0f}장)" if P else ""))
+                          (f" · {P.get('season')} 이니셜은 {P.get('asof')} 기준 진행 중(한국 {P['init']['KOR']:,.0f} · 중국 {P['init']['CHN']:,.0f} · 동남아 등 {P['init']['ETC']:,.0f}pcs)" if P else ""))
     cat["vol_base"] = _r(sum(ib.values()), 0)
     for r in ("KOR", "CHN"):
         cat["regions"][r]["vol_base"] = _r(ib[r], 0)
@@ -748,16 +781,31 @@ def alloc_acc(sc, models_to, reg_models, cells_to):
     for reg in ("KOR", "CHN"):
         R = A["regions"][reg]
         cov, avg8 = R.get("cover") or 0, (R.get("w8_st") or 0) / 100
+        cov_hit, st_avg = R.get("cover_hit"), (R.get("st_avg") or 0) / 100
         off = lambda v: (((reg_models or {}).get(v) or {}).get(reg) == 0) or not models_to.get(v)
-        base_of = lambda g: (g["sale"] or 0) * cov
+        NI = A.get("next_init") or {}
 
-        def per_model(v):
-            ls = [g[reg] for (lv, _), g in CL.items() if lv == v and g[reg]["n"]]
-            a_, b_ = sum(base_of(g) for g in ls), sum(g["n"] for g in ls)
-            if b_:
-                return a_ / b_
-            al = [g[reg] for g in CL.values() if g[reg]["n"]]
-            return sum(base_of(g) for g in al) / max(1, sum(g["n"] for g in al))
+        def cov_of(g):                                   # ② 느린 칸은 커버율 상한
+            # 느린 칸 = 커버율 × (칸 판매율 ÷ 지역 평균), 다만 평균 이상 칸들의 커버율(cover_hit)보다 낮추지 않는다 — 평균 바로 아래 칸이 갑자기 깎이지 않게(12/6)
+            if not (g.get("init") and st_avg and cov_hit):
+                return cov
+            r_ = (g["sale"] or 0) / g["init"] / st_avg
+            return cov if r_ >= 1 else max(min(cov, cov_hit), cov * r_)
+        base_of = lambda g: (g["sale"] or 0) * cov_of(g)
+
+        def _med(xs):
+            xs = sorted(xs)
+            n = len(xs)
+            return (xs[n // 2] if n % 2 else (xs[n // 2 - 1] + xs[n // 2]) / 2) if n else 0
+
+        def per_model(v, fit=None):                      # ① 칸별 모델당 권고의 가운데값, 다음 시즌 그 칸 실제 이니셜 모델당이 더 작으면 그것
+            ls = [g[reg] for (lv, _), g in CL.items() if lv == v and g[reg]["n"] and (g[reg]["sale"] or 0) > 0]
+            if not ls:
+                ls = [g[reg] for g in CL.values() if g[reg]["n"] and (g[reg]["sale"] or 0) > 0]
+            md = _med([base_of(g) / g["n"] for g in ls])
+            q = (NI.get(f"{v}|{fit}") or {}).get(reg) if fit is not None else None
+            nx = (q["total"] / q["n"]) if (q and q.get("n")) else None
+            return (min(md, nx) if nx else md), md, nx
         for ct in cells_to:
             v, fit, m = ct.get("lifestyle"), ct.get("fit"), ct.get("models_to") or 0
             mr = (ct.get("regions") or {}).get(reg)
@@ -772,17 +820,22 @@ def alloc_acc(sc, models_to, reg_models, cells_to):
                 single = g["n"] <= 1
                 sp = 1.0 if single else min(ACC_SPEED[1], max(ACC_SPEED[0], raw))
                 base = base_of(g)
-                shrink = (m / g["n"]) if (m < g["n"] and sp < 1) else 1.0
+                # 모델을 m개로 줄이면 그 칸에서 잘 팔린 상위 m개 모델의 판매 몫만 남긴다(12/6)
+                ss = sorted(g.get("sales") or [], reverse=True)
+                shrink = ((sum(ss[:m]) / sum(ss)) if sum(ss) else m / g["n"]) if m < g["n"] else 1.0
                 extra = max(0, m - g["n"])
-                val = base * sp * shrink + extra * per_model(v) * min(1.0, sp)
+                pm, pmd, pnx = per_model(v, fit)
+                val = base * sp * shrink + extra * pm * min(1.0, sp)
                 how = ((f"⑦ 판매 시즌 모델 1개 칸 — {S_} 판매 × 이니셜 커버율(소진 속도 배수 {raw:.2f}는 신호로만)") if single else
                        (f"① 빠른 칸 — {S_} 판매 × 이니셜 커버율 × 소진 속도 배수" if sp >= 1 else f"② 느린 칸 — {S_} 판매 × 이니셜 커버율 × 소진 속도 배수")) + \
                       (" × 모델 줄임" if shrink < 1 else "") + (" + 늘린 모델 × 라이프스타일 모델당" if extra else "")
-                calc.update(speed=_r(sp, 2), speed_raw=_r(raw, 2), base=_r(base, 0), extra_models=extra or None, models_factor=_r(shrink, 2) if shrink < 1 else None)
+                calc.update(speed=_r(sp, 2), speed_raw=_r(raw, 2), base=_r(base, 0), extra_models=extra or None, models_factor=_r(shrink, 2) if shrink < 1 else None,
+                            cover_used=_r(cov_of(g), 3), sale_raw=_r(g.get("sale_raw"), 0), carry=_r(g.get("carry"), 0) or None,
+                            **(dict(per_model=_r(pm, 0), per_model_median=_r(pmd, 0), per_model_next=_r(pnx, 0) if pnx else None) if extra else {}))
             else:
-                pm = per_model(v)
-                val, how = pm * m, "④ 새 칸 — 같은 라이프스타일 모델당 이니셜 권고 × 모델 수"
-                calc.update(base=_r(pm, 0), models=m)
+                pm, pmd, pnx = per_model(v, fit)
+                val, how = pm * m, "④ 새 칸 — 모델 수 × min(같은 라이프스타일 모델당 권고 가운데값, 그 칸 다음 시즌 실제 이니셜 모델당)"
+                calc.update(base=_r(pm, 0), models=m, per_model_median=_r(pmd, 0), per_model_next=_r(pnx, 0) if pnx else None)
             calc.update(how=how, vol=_r(val, 0))
             o = out.setdefault(v, {})
             cc = o.setdefault("cells", {}).setdefault(fit, {})

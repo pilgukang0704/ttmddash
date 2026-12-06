@@ -747,7 +747,7 @@ def validate(item):
     PERSON = re.compile(r"(?:손님|고객|소비자)(?:들)?(?:은|는|이|가)\s")
     ANTHRO = re.compile(r"(?:이|가|은|는)\s?\S{0,12}?(?:냈다|냈고|냈으며|냈지만)|수요를 받|쥐었|쥔\s|골랐|이겼|이기는|이긴\s|밀렸|통했|먹혔|선택받|주인공|무기(?:다|로|가|이)|열쇠")
     names_ = sorted({x["prdt_nm"] for x in pack["internal"]["styles"]["cy_all"] + pack["internal"]["styles"]["ny_all"] if x.get("prdt_nm")}, key=len, reverse=True)
-    CODE_RE = re.compile(r"\b3[A-Z0-9]{2}[A-Z]{2}[A-Z0-9]\d{3}\b")
+    CODE_RE = re.compile(r"\b3[A-Z0-9]{2}[A-Z]{2}[A-Z0-9]\d{3}\b|\b3A[A-Z]{2}[A-Z0-9]{4,5}N\b")   # 12/6: ACC 품번(N 끝)
     SKIP_M = ("evidence", "ref", "src", "img", "url", "derived", "id", "key", "links", "plan_ids", "products", "styles", "styles_27f",
               "remove", "modify", "like", "remove_why", "modify_how", "modify_ref", "images", "refs", "ref_market", "cites", "glossary", "winners", "losers", "trace")
     def _m3(o, path=""):

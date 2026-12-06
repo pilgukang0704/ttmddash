@@ -930,15 +930,43 @@ def acc_group_meta(item, styles, ny, pack, cw_why):
             st = f"VLM 필요 — 판매 시즌({CY}) 0%"
         axes.append(dict(key=a["key"], name=a["name"], col=a["col"], fill_sales=fs, fill_ly=fl, fill_base=fb, n_values=len(vals),
                          top=[[v, n] for v, n in vals.most_common(6)], status=st, **({"note": a["note"]} if a.get("note") else {})))
+    # 칸 축(라이프스타일 × ?) 자동 선정(12/6 사용자: 핏 대신 판매와 가장 밀접한 라벨, 자료가 충분한 것).
+    #  자료 충분 = 판매 시즌 채움 80% 이상 · 기준 구성 채움 80% 이상(기준 구성이 있을 때) · 모델 2개 이상인 값이 2개 이상이고 그 값들이 채워진 모델의 70% 이상.
+    #  밀접 = 그 값들로 나눴을 때 판매율 차이를 얼마나 설명하는지(입고 가중 η², 모델 2개 이상인 값만) — 가장 큰 축. 같으면 채움률 높은 축.
+    by_key = {a["key"]: a for a in acc_axes_cfg(item) if a.get("col")}
+    cands = []
+    for a in axes:
+        if not a.get("col") or a["key"] in ("lifestyle", "gender", "PRICE_BAND"):
+            continue
+        fn = _acc_axis_fn(by_key[a["key"]])
+        cnt = collections.Counter(fn(s, item) for s in cy if fn(s, item) != L.TBA)
+        big = {v for v, n in cnt.items() if n >= 2}
+        cov = pct(sum(cnt[v] for v in big), sum(cnt.values()))
+        why = []
+        if (a.get("fill_sales") or 0) < 80:
+            why.append(f"판매 시즌 채움 {a.get('fill_sales')}%")
+        if ny and (a.get("fill_base") or 0) < 80:
+            why.append(f"기준 구성 채움 {a.get('fill_base')}%")
+        if len(big) < 2:
+            why.append("모델 2개 이상인 값이 2개 미만")
+        elif (cov or 0) < 70:
+            why.append(f"모델 2개 이상 값의 비중 {rnd(cov)}%")
+        e = eta2([(fn(s, item), s["st"], s["reg"]["TTL"]["stor"]) for s in cy if fn(s, item) in big]) if len(big) >= 2 else None
+        cands.append(dict(key=a["key"], name=a["name"], eta2=e, fill_sales=a.get("fill_sales"), fill_base=a.get("fill_base"),
+                          values=len(cnt), values_2plus=len(big), ok=not why, why=" · ".join(why) or "충분"))
+    good = sorted([c for c in cands if c["ok"] and c["eta2"] is not None], key=lambda c: (-c["eta2"], -(c["fill_base"] or 0), -(c["fill_sales"] or 0)))
     oa = G.get("order_axis") or "auto"
-    pick = None
-    if oa != "auto":
-        pick = next((a for a in axes if a["key"] == oa), None)
+    if oa != "auto":                                 # 12/6 사용자: 그룹 고정 축(모자=핏·가방=크기·신발=굽 높이), 자동 선정은 참고 후보로만
+        fx = next((a for a in axes if a["key"] == oa), None)
+        fc = next((c for c in cands if c["key"] == oa), {})
+        order = (dict(key=fx["key"], name=fx["name"], eta2=fc.get("eta2"), why="그룹 고정 축(acc_groups.json) — 아래 후보는 판매율 차이를 가르는 라벨 참고용")
+                 if fx else dict(key=None, name=None, why=f"그룹 고정 축 {oa} 없음 → 라이프스타일만"))
     else:
-        pick = next((a for a in axes if a.get("col") and a["key"] not in ("lifestyle", "gender", "PRICE_BAND")
-                     and (a.get("fill_sales") or 0) >= 50 and a["n_values"] >= 2), None)
-    order = (dict(key=pick["key"], name=pick["name"], why="그룹 고정 축" if oa != "auto" else "판매 시즌 채움률 50% 이상인 첫 그룹 축")
-             if pick else dict(key=None, name=None, why="채워진 그룹 축 없음 → 라이프스타일만"))
+        pick = good[0] if good else None
+        order = (dict(key=pick["key"], name=pick["name"], eta2=pick["eta2"],
+                      why=f"자동 선정 — 자료 충분한 축 {len(good)}개 중 판매율 차이 설명력(입고 가중 η²) 최대 {pick['eta2']}")
+                 if pick else dict(key=None, name=None, why="자료 충분한 그룹 축 없음 → 라이프스타일만"))
+    order["candidates"] = sorted(cands, key=lambda c: (not c["ok"], -(c["eta2"] or 0)))
     pg = AS.page_cfg(out_stem(item)) or {}
     return dict(group=g, group_name=G.get("name_ko"), sub=item, sub_name=AS.sub_cfg(item).get("name_ko"), page=pg.get("stem"),
                 title=pg.get("title_ko"), status=pg.get("status"), axes=axes, order_axis=order,
@@ -2097,6 +2125,9 @@ def build(item, conn, base_arg=None, out_dir=None):
         sns=ig,
         dna=dna(conn, item),
     )
+    if acc_grouped(item):                            # 12/6: 칸 축(order_axis)을 scale 보다 먼저 정한다
+        cw_acc = china_weekly_acc(item)
+        pack["meta"]["acc_group"] = acc_group_meta(item, styles, ny, pack, cw_acc[2])
     pack["common_axes"] = common_axes(item, styles, ny, mkt, ig, comp, axes)
     pack["internal"]["region_compare"] = region_compare(axes, avg)
     pack["internal"]["region_top"] = region_top(styles)
@@ -2117,8 +2148,7 @@ def build(item, conn, base_arg=None, out_dir=None):
     for x in (mkt.pop("all_goods", None) or []) + (comp.pop("all_products", None) or []) + (ig.pop("all_posts", None) or []):
         mi[x["id"]] = x
     if acc_grouped(item):                            # ④ ACC: 티몰 ACC 표(F/W 만) · ② 그룹 축 채움 · 묶음 절
-        cw, cn_items, cw_why = china_weekly_acc(item)
-        pack["meta"]["acc_group"] = acc_group_meta(item, styles, ny, pack, cw_why)
+        cw, cn_items, cw_why = cw_acc
         secs = acc_sections(conn, out_stem(item))
         if secs:
             pack["acc"] = dict(sections=secs, schema="plan/acc_groups.json section_schema")
