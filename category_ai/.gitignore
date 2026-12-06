@@ -1,0 +1,12 @@
+# 공개 저장소 — 사내 판매·발주 수치가 든 자료(analysis·packs·site·review·plan·rounds·cache·백업)는 올리지 않는다. 코드·지시서만.
+*
+!.gitignore
+!v3/
+!v3/AGENTS.md
+!v3/agent/
+!v3/agent/**
+!v3/scripts/
+!v3/scripts/**
+v3/scripts/__pycache__/
+*.pyc
+*.bak*
