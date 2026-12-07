@@ -672,7 +672,8 @@ def acc_attach(pack, cat, lifes, cy, life):
     se = pack["meta"]["seasons"]
     alias = pack["meta"]["acc"].get("alias")
     f = ROOT / f"cache/acc_orders_{alias}_{se.get('sales')}.json"
-    if not f.exists():
+    if not f.exists():   # 12/7: 캐시 없이 조용히 넘어가 비교 기준이 의류식(발주·입고)으로 남은 일이 있었다 → 크게 알린다
+        print(f"!! ACC 이니셜 캐시 없음: {f.name} — 먼저 python -X utf8 scripts/acc_orders.py {alias} {se.get('sales')} {se.get('base') or ''} 를 돌린다. 비교 기준이 이니셜 오더가 아님", file=sys.stderr)
         return
     A = json.loads(f.read_text(encoding="utf-8"))
     st_ = pack["internal"]["styles"]

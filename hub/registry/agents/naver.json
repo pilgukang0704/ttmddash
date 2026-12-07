@@ -1,0 +1,22 @@
+{
+  "id": "naver",
+  "name": "네이버 검색량",
+  "team": "본사 MD",
+  "group": "market",
+  "order": 40,
+  "desc": "키워드별 주간 검색량",
+  "cadence": "manual",
+  "host": "로컬",
+  "freshness": {
+    "glob": "naver_crawling/검색량크롤링/naver_Search_result_day.xlsx"
+  },
+  "stale_days": 14,
+  "img": "none",
+  "output": {
+    "path": "naver_crawling/검색량크롤링/naver_Search_result_day.xlsx"
+  },
+  "keys": [
+    "ISO_WEEK"
+  ],
+  "hub": "IN: 검색 관심도(키워드 → 아이템 매핑 필요)"
+}

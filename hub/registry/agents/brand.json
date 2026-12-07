@@ -1,0 +1,29 @@
+{
+  "id": "brand",
+  "name": "브랜드 크롤링",
+  "team": "본사 MD",
+  "group": "market",
+  "order": 30,
+  "desc": "경쟁 38개 브랜드 · 51,463 상품 · 온톨로지 라벨",
+  "cadence": "manual",
+  "host": "S3",
+  "url": {
+    "type": "fixed",
+    "value": "https://static-dashff.fnf.co.kr/mlb_ax/brand_crawling/site/index.html"
+  },
+  "freshness": {
+    "glob": "Brand_crawling/output/brand_catalog_site_*/release_report.json"
+  },
+  "stale_days": 14,
+  "img": "auto",
+  "capture_wait": 9000,
+  "output": {
+    "path": "Brand_crawling/output/brand_catalog_site_*/data/catalog-*.json"
+  },
+  "keys": [
+    "ITEM_CODE",
+    "DESIGN_TYPE",
+    "ATTR_TERM"
+  ],
+  "hub": "IN: 경쟁사 공급(신상 수·디자인)"
+}

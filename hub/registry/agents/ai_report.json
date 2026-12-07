@@ -1,0 +1,28 @@
+{
+  "id": "ai_report",
+  "name": "주간 AI 리포트",
+  "team": "본사 MD",
+  "group": "internal",
+  "order": 30,
+  "desc": "채널 · TOP10 · 의류 · ACC 분석 문장",
+  "cadence": "weekly",
+  "schedule": "월 06:50",
+  "task": "mlb_ai_Weekly_Report",
+  "host": "S3",
+  "url": {
+    "type": "hub_page",
+    "value": "reports/weekly-ai-report.html"
+  },
+  "freshness": {
+    "glob": "Report/Master_Analysis_parallel/5_Master_Final_Report_*.md"
+  },
+  "stale_days": 8,
+  "img": "ai_report.jpg",
+  "output": {
+    "path": "Report/Master_Analysis_parallel/5_Master_Final_Report_*.json"
+  },
+  "keys": [
+    "ITEM_CODE"
+  ],
+  "hub": "IN: 주간 이슈 문장"
+}

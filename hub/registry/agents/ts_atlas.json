@@ -1,0 +1,21 @@
+{
+  "id": "ts_atlas",
+  "name": "TS Growth Atlas",
+  "team": "본사 MD",
+  "group": "plan",
+  "order": 30,
+  "desc": "티셔츠 지역별 성장 · VOC",
+  "cadence": "fixed",
+  "host": "GitHub",
+  "url": {
+    "type": "fixed",
+    "value": "https://pilgukang0704.github.io/ttmddash/dashboards/ts-atlas.html"
+  },
+  "freshness": {
+    "glob": "Report/SEA_TS_Agent/MLB_TS_Growth_Atlas.html"
+  },
+  "img": "atlas.jpg",
+  "keys": [
+    "ITEM_CODE"
+  ]
+}

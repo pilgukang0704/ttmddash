@@ -105,9 +105,40 @@ def share_row(p, sk, sub):
     return next((r for r in p["share"][sk]["rows"] if r["sub"] == sub), {})
 
 
+def _fw_week():
+    """F/W 진행 중 판매 누적 주(MM/DD) — ACC F/W 페이지 팩의 sales_week 중 가장 최근 (12/7: 11/29 고정 문구 대신)"""
+    ws = []
+    for f in (bs.ROOT / "packs").glob("*.json"):
+        if f.stem.startswith("GRP_") or f.stem.endswith("_28S"):
+            continue
+        try:
+            se = json.loads(f.read_text(encoding="utf-8")).get("meta", {}).get("seasons") or {}
+        except Exception:
+            continue
+        if se.get("sales_closed") is False and se.get("sales_week"):
+            ws.append(se["sales_week"])
+    w = max(ws) if ws else ""
+    return f"{int(w[5:7])}/{int(w[8:10])}" if w else ""
+
+
+FW_WK = _fw_week()
+GROUP_TXT = {  # 그룹별 화면 문구(12/7: 모자 고정 문구가 다른 그룹에 나오던 것)
+    "HEADWEAR": dict(name="모자", always="상시 모델 — 클래식 볼캡 CP66 · CP77", always_ex=" (상시 모델 CP66 · CP77 제외)"),
+    "BAG": dict(name="가방", always="상시 모델", always_ex=""),
+    "SHOES": dict(name="신발", always="상시 모델", always_ex=""),
+    "ETC_ACC": dict(name="기타 ACC", always="상시 모델", always_ex=""),
+}
+
+
+def gtxt(p, k):
+    g = (p.get("meta") or {}).get("group")
+    d = GROUP_TXT.get(g) or dict(name=(p.get("meta") or {}).get("name_ko") or g, always="상시 모델", always_ex="")
+    return d[k]
+
+
 def share_table(p):
     head = ('<tr><th rowspan="2">하위 카테고리</th>'
-            + "".join(f'<th class="sep" colspan="6">{lab}</th>' for lab in ("26S 판매 (마감) → 27S RAW", "26F 판매 (진행 중 · 11/29 누적) → 27F RAW")) + "</tr><tr>"
+            + "".join(f'<th class="sep" colspan="6">{lab}</th>' for lab in ("26S 판매 (마감) → 27S RAW", f"26F 판매 (진행 중 · {FW_WK} 누적) → 27F RAW")) + "</tr><tr>"
             + "".join('<th class="sep">입고<small>pcs · 비중</small></th><th>판매<small>pcs · 비중</small></th><th>판매율</th><th>모델</th><th>RAW 모델<small>비중</small></th><th>리오더<small>비중</small></th>' for _ in range(2)) + "</tr>")
     rows = []
     for b in sub_order(p):
@@ -122,7 +153,7 @@ def share_table(p):
                 continue
             cells += (f'<td class="sep">{fnum(t["stor"])}<small> · {fpct(r.get("stor_pct"))}</small></td><td>{fnum(t["sale"])}<small> · {fpct(r.get("sale_pct"))}</small></td>'
                       f'<td>{fpct(t.get("st"))}</td><td>{m}</td><td>{b["raw_models"].get(rk, 0)}<small> · {fpct(r.get("raw_models_pct"))}</small></td><td>{fpct(r.get("re_share"))}</td>')
-        rows.append(f'<tr><td class="nm">{E(b["name_ko"])}<small>{E(b["sub"])}</small></td>{cells}</tr>')
+        rows.append(f'<tr><td class="nm">{E(b["name_ko"])}<small>{E(bs.sub_type1(b["sub"]))}</small></td>{cells}</tr>')
     tot = ""
     for sk in ("26S", "26F"):
         s = p["share"][sk]
@@ -144,10 +175,10 @@ def shift_table(p, an, key):
         sp, rp = sr.get("sale_pct") or 0, sr.get("raw_models_pct") or 0
         mx = max([x.get("sale_pct") or 0 for x in p["share"][sk]["rows"]] + [x.get("raw_models_pct") or 0 for x in p["share"][sk]["rows"]] + [1])
         bar = f'<span class="gx-bar"><i class="s" style="width:{sp / mx * 100:.1f}%"></i><i class="r" style="width:{rp / mx * 100:.1f}%"></i></span>'
-        rows.append(f'<tr><td class="nm">{E(name)}<small>{E(r["sub"])}</small></td><td>{fpct(sr.get("stor_pct"))}</td><td>{fpct(sr.get("sale_pct"))}</td><td>{fpct(sr.get("models_pct"))}</td>'
+        rows.append(f'<tr><td class="nm">{E(name)}<small>{E(bs.sub_type1(r["sub"]))}</small></td><td>{fpct(sr.get("stor_pct"))}</td><td>{fpct(sr.get("sale_pct"))}</td><td>{fpct(sr.get("models_pct"))}</td>'
                     f'<td>{fpct(sr.get("raw_models_pct"))}</td><td>{bar}</td><td><span class="gx-v {VCLS.get(r.get("verdict"), "v3")}">{E(r.get("verdict", ""))}</span></td><td class="wr">{E(r.get("text", ""))}</td></tr>')
     head = (f'<tr><th>하위 카테고리</th><th>{sk} 입고 비중</th><th>{sk} 판매 비중</th><th>{sk} 모델 비중</th><th>{rk} RAW 모델 비중</th><th>판매 vs RAW</th><th>판정</th><th style="text-align:left">읽기</th></tr>')
-    lg = f'<p class="gx-lg">막대: <i style="background:#1d2a5b"></i>{sk} 판매 비중 <i style="background:#7c9cff"></i>{rk} RAW 모델 비중 · 판정은 판매 비중 대비 RAW 모델 비중{" · 26F 는 진행 중(11/29 누적)" if sk == "26F" else ""}</p>'
+    lg = f'<p class="gx-lg">막대: <i style="background:#1d2a5b"></i>{sk} 판매 비중 <i style="background:#7c9cff"></i>{rk} RAW 모델 비중 · 판정은 판매 비중 대비 RAW 모델 비중{(" · 26F 는 진행 중(" + FW_WK + " 누적)") if sk == "26F" else ""}</p>'
     evs = [e for r in blk.get("rows") or [] for e in r.get("evidence") or []]
     return (f'<h3 class="gx-h3">{lab} — {sk} 판매 → {rk} RAW 구성 → {nxt}</h3><div class="gx-tw"><table class="gx-t"><thead>{head}</thead><tbody>{"".join(rows)}</tbody></table></div>{lg}'
             + endbox(blk.get("conclusion"), f"{lab} 결론") + ev_list(evs))
@@ -172,7 +203,7 @@ def market_table(p, key):
             t = s.get("tmall") or {}
             extra = (f'<td class="sep">{fchg((mt.get("musinsa") or {}).get("chg_pct"))}</td><td>{fchg((mt.get("instagram") or {}).get("chg_pct"))}</td>'
                      f'<td class="sep">{E(t.get("cat") or "")}</td><td>{fchg((t.get("market_month") or {}).get("yoy"))}</td><td>{fchg((t.get("mlb_month") or {}).get("yoy"))}</td>')
-        rows.append(f'<tr><td class="nm">{E(b["name_ko"])}<small>{E(b["sub"])}</small></td><td>{fpct(sr.get("sale_pct"))}</td>'
+        rows.append(f'<tr><td class="nm">{E(b["name_ko"])}<small>{E(bs.sub_type1(b["sub"]))}</small></td><td>{fpct(sr.get("sale_pct"))}</td>'
                     f'<td class="sep">{fnum(mu)}</td><td>{fpct(mu / tm * 100 if tm and mu is not None else None)}</td><td>{fnum(ig)}</td><td>{fpct(ig / ti * 100 if ti and ig is not None else None)}</td>{extra}</tr>')
     head = (f'<tr><th>하위 카테고리</th><th>{sk} MLB 판매 비중</th><th class="sep">무신사 랭킹 상품</th><th>비중</th><th>인스타 게시물</th><th>비중</th>'
             + ('<th class="sep">무신사 최근 4주<small>그 전 4주 대비</small></th><th>인스타 최근 8주<small>그 전 8주 대비</small></th><th class="sep">티몰 칸</th><th>티몰 시장<small>월 · 작년 대비</small></th><th>티몰 MLB<small>월 · 작년 대비</small></th>' if key == "FW" else "")
@@ -182,7 +213,7 @@ def market_table(p, key):
             else "F/W 창: 무신사 8/1~ · 인스타 9/1~ · 최근 증감은 11월 기준 · 티몰은 중국 지사 26FW 주간 리포트(W48) 월 매출. 비중은 표 안 하위 카테고리 합 대비.")
     if key == "FW":
         g = p.get("tmall_group") or {}
-        note += f" 티몰 모자 전체: 시장 {((g.get('market_month') or {}).get('yoy') or 0):+.1f}% · MLB {((g.get('mlb_month') or {}).get('yoy') or 0):+.1f}%(월 · 작년 대비)."
+        note += f" 티몰 {gtxt(p, 'name')} 전체: 시장 {((g.get('market_month') or {}).get('yoy') or 0):+.1f}% · MLB {((g.get('mlb_month') or {}).get('yoy') or 0):+.1f}%(월 · 작년 대비)."
     if off:
         note += " 이 시즌 MLB 판매가 없는 칸은 표·합계에서 뺐다: " + " · ".join(f'{b["name_ko"]}(무신사 {((b["seasons"][sk]["market"].get("musinsa") or [0, 0])[1])}개 · 인스타 {((b["seasons"][sk]["market"].get("ig") or [0, 0])[1])}개)' for b in off) + "."
     return f'<div class="gx-tw"><table class="gx-t"><thead>{head}</thead><tbody>{"".join(rows)}{tot}</tbody></table></div><p class="gx-lg">{E(note)}</p>'
@@ -197,7 +228,7 @@ def always_table(p):
                 o = (s.get("orders") or {}).get(rg) or {}
                 ly = (s.get("ly") or {}).get(rg) or {}
                 lyst = ly.get("cl_st") if sk.endswith("S") else ly.get("sw_st")
-                rows.append(f'<tr{" class=tot" if rg == "TTL" else ""}><td class="nm">{E(sk)} {lab}<small>{"마감" if sk.endswith("S") else "진행 중 · 11/29 누적"}</small></td><td>{fnum(st.get("stor"))}</td><td>{fnum(st.get("sale"))}</td><td>{fpct(st.get("st"))}</td>'
+                rows.append(f'<tr{" class=tot" if rg == "TTL" else ""}><td class="nm">{E(sk)} {lab}<small>{"마감" if sk.endswith("S") else f"진행 중 · {FW_WK} 누적"}</small></td><td>{fnum(st.get("stor"))}</td><td>{fnum(st.get("sale"))}</td><td>{fpct(st.get("st"))}</td>'
                             f'<td>{fpct(lyst)}</td><td class="sep">{fnum(o.get("init"))}</td><td>{fnum(o.get("re"))}</td><td>{fpct(o.get("re_share"))}</td></tr>')
         raw = ao.get("raw_models") or {}
         rows.append(f'<tr><td class="nm" colspan="8" style="font-weight:500">RAW 모델 — 27S {raw.get("27S", 0)}개 · 27F {raw.get("27F", 0)}개 ({E(ao.get("name_ko", code))})</td></tr>')
@@ -218,7 +249,7 @@ def cards_html(p, an):
             else:
                 lk += f'<span>{E(x.get("label", ""))}<b>{E(x.get("status", ""))}</b></span>'
         q = f'<q>하위 페이지 결론: “{E(c["page_quote"])}”</q>' if c.get("page_quote") else ""
-        out.append(f'<div class="gx-card" id="card_{E(c["sub"])}"><h3>{E(names.get(c["sub"], c["sub"]))}<small>{E(c["sub"])}</small><span class="gx-act a-{E(c.get("action", ""))}">{E(c.get("action", ""))}</span></h3>'
+        out.append(f'<div class="gx-card" id="card_{E(c["sub"])}"><h3>{E(names.get(c["sub"], c["sub"]))}<small>{E(bs.sub_type1(c["sub"]))}</small><span class="gx-act a-{E(c.get("action", ""))}">{E(c.get("action", ""))}</span></h3>'
                    f'<p>{E(c.get("line", ""))}</p>{q}<div class="gx-lk">{lk}</div></div>')
     return f'<div class="gx-cards">{"".join(out)}</div>' + ev_list([e for c in an.get("cards") or [] for e in c.get("evidence") or []])
 
@@ -229,9 +260,9 @@ def side(p, an, stem):
         for x in c.get("links") or []:
             if x.get("stem") and all(x["stem"] != i[0] for i in items):
                 items.append((x["stem"], x.get("label", ""), x.get("status", "")))
-    li = "".join((f'<a class="sidei" href="{E(s)}.html">{E(s)}<small>{E(l)}</small></a>' if st == "완료"
-                  else f'<a class="sidei" style="opacity:.55;pointer-events:none">{E(s)}<small>{E(l)} · {E(st)}</small></a>') for s, l, st in items)
-    return (f'<aside class="side"><div class="brand">MLB CATEGORY<b>AI 분석 보고서</b></div>'
+    li = "".join((f'<a class="sidei" href="{E(s)}.html">{E(bs.stem_code(s))}<small>{E(l)}</small></a>' if st == "완료"
+                  else f'<a class="sidei" style="opacity:.55;pointer-events:none">{E(bs.stem_code(s))}<small>{E(l)} · {E(st)}</small></a>') for s, l, st in items)
+    return (f'<aside class="side"><a class="brand" href="index.html" title="전체 카테고리" style="display:block;text-decoration:none">MLB CATEGORY<b>AI 분석 보고서</b></a>'
             f'<div class="grp">GROUP OVERVIEW</div><a class="sidei on" href="{E(stem)}.html">{E(stem)}<small>{E(p["meta"]["name_ko"])} 그룹 개요</small></a>'
             f'<div class="grp">하위 페이지</div>{li}'
             f'<div class="grp">바로가기</div><div class="tb"><a href="index.html">전체 카테고리</a><a href="rounds/index.html">라운드별 기록</a></div></aside>')
@@ -263,14 +294,14 @@ def page(stem, an, p):
         n += 1
         return n
     body = "".join([
-        part(nx(), "c1", "하위 카테고리 비중 표", "26 판매 · 27 RAW 구성에서 하위 카테고리가 모자 안 몇 %인가 (상시 모델 CP66 · CP77 제외)",
+        part(nx(), "c1", "하위 카테고리 비중 표", f"26 판매 · 27 RAW 구성에서 하위 카테고리가 {gtxt(p, 'name')} 안 몇 %인가{gtxt(p, 'always_ex')}",
              share_table(p) + txt_list(sh.get("reading")) + endbox(sh.get("conclusion")) + ev_list([e for t in sh.get("reading") or [] for e in t.get("evidence") or []])),
         part(nx(), "c2", "비중 이동 — 판매 비중 vs RAW 구성 비중", "판매보다 구성이 큰 칸과 작은 칸은",
              shift_table(p, an, "SS") + shift_table(p, an, "FW")),
         part(nx(), "c3", "시장 비교 — 무신사 · 인스타 · 티몰", "시장에서 보이는 비중은 MLB 판매 비중과 같은가",
              "".join(f'<h3 class="gx-h3">{SEASON_KEY[k][2]} — {SEASON_KEY[k][0]} 시즌 창</h3>' + market_table(p, k) + txt_list((mk.get(k) or {}).get("text"))
                      + endbox((mk.get(k) or {}).get("conclusion"), f"{SEASON_KEY[k][2]} 결론") + ev_list([e for t in (mk.get(k) or {}).get("text") or [] for e in t.get("evidence") or []]) for k in ("SS", "FW"))),
-        part(nx(), "c4", "상시 모델 — 클래식 볼캡 CP66 · CP77", "구성 분석 없이 물량 · 판매율 · 이니셜/리오더만",
+        part(nx(), "c4", gtxt(p, "always"), "구성 분석 없이 물량 · 판매율 · 이니셜/리오더만",
              always_table(p) + txt_list(ao.get("text")) + endbox(ao.get("conclusion")) + ev_list([e for t in ao.get("text") or [] for e in t.get("evidence") or []])
              + (f'<h3 class="gx-h3" style="margin-top:34px">개요 절</h3>{extra}' if extra else "")),
         part(nx(), "c5", "하위 카테고리별 결론과 페이지", "한 줄 결론 · 세부 구성과 물량은 하위 페이지에서", cards_html(p, an)),

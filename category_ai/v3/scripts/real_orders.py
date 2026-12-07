@@ -219,7 +219,9 @@ def apply_to_pack(pack, conn, today=None):
         m["limits"].append(f"네이버 검색량 = 네이버 주간 검색량 자료({nv['window']['cy'][0]}~{nv['window']['cy'][1]}) — {nv['rule']}. 키워드를 합치지 않는다")
     if acc_info:
         o = se["order_src"]
-        m["limits"].append(f"ACC 발주 = {o['rule']}(앞 같은 계절 창 마감 {o['cut_week']}). 이월 스타일 {len(o['carry_parts'])}개의 누적 발주 합은 {sum(o['carry_cumulative'].values()):,.0f}장으로 전체 누적 발주의 {o['carry_share_pct']}%였음")
+        m["limits"].append(f"ACC 발주 = {o['rule']}(앞 같은 계절 창 마감 {o['cut_week']}). " +
+                           (f"이월 스타일 {len(o['carry_parts'])}개의 누적 발주 합은 {sum(o['carry_cumulative'].values()):,.0f}pcs로 전체 누적 발주의 {o['carry_share_pct']}%였음"
+                            if o['carry_parts'] and o.get('carry_share_pct') is not None else "이월 스타일 없음"))
     return se["order_src"]
 
 

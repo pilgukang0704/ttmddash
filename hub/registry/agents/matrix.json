@@ -1,0 +1,23 @@
+{
+  "id": "matrix",
+  "name": "27FW 매트릭스",
+  "team": "본사 MD",
+  "group": "plan",
+  "order": 20,
+  "desc": "라이프스타일 × 아이템 구성표",
+  "cadence": "fixed",
+  "host": "GitHub",
+  "url": {
+    "type": "fixed",
+    "value": "https://pilgukang0704.github.io/ttmddash/dashboards/matrix.html"
+  },
+  "freshness": {
+    "glob": "Report/Kick_off/MLB_27FW_Matrix_freshskin/mlb_27fw_matrix.html"
+  },
+  "img": "matrix.jpg",
+  "keys": [
+    "ITEM_CODE",
+    "LIFESTYLE5"
+  ],
+  "hub": "OUT: 구성표 갱신"
+}

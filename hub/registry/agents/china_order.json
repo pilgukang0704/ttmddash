@@ -1,0 +1,18 @@
+{
+  "id": "china_order",
+  "name": "중국 대리점 오더 가이드",
+  "team": "중국 지사",
+  "group": "team",
+  "order": 60,
+  "desc": "라벨링 + AI 판매 추론",
+  "cadence": "received",
+  "host": "GitHub",
+  "url": {
+    "type": "fixed",
+    "value": "https://pilgukang0704.github.io/ttmddash/teams/china-order-guide.html"
+  },
+  "freshness": {
+    "glob": "Total_Merchandising_Dashboard/_build/other_teams/chn_order_guide.html"
+  },
+  "img": "ot_chn_order.jpg"
+}

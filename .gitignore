@@ -26,3 +26,8 @@ desktop.ini
 /TMD_Presentation_EN_v2.html
 /TMD_Presentation_KO_v3.html
 /TMD_Presentation_KO_v4.html
+
+# 허브 실행 로그 · 로컬 비밀값
+hub/log/
+hub/.env
+hub/portal/img/_*.png

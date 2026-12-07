@@ -418,7 +418,8 @@ def source():
             raise SystemExit(f"카테고리 분석 캐시에 {CY} 줄이 없음 — fetch_season.py --sales {CY} 로 받아 주세요")
         ny_rows = r[21]
         ny_sesn = FS.norm_season(ny_rows[0]["sesn"]) if ny_rows else DEFAULT["plan"]
-        _SRC = dict(kind="카테고리 분석 주간 캐시", path=str(path), wk=wk, kor=r[17], chn=r[19], sea=r[31],
+        sea_rows = sea_close_guard(r[31], path)
+        _SRC = dict(kind="카테고리 분석 주간 캐시", path=str(path), wk=wk, kor=r[17], chn=r[19], sea=sea_rows,
                     raw={ny_sesn: ny_rows}, color=r[6], voc=r[23], closed=False, voc_status="ok", ly_wk=None)
     else:
         path = FS.latest_cache(CY)
@@ -2064,8 +2065,8 @@ def build_limits(item, info, ny, st, mkt, ig, comp):
         a = source()["acc"]
         lim.append(f"ACC({a['category']}) — 어느 시즌 스타일인지는 기획 원장(RAW)의 시즌·카테고리로만 정함(상품 마스터 시즌은 대부분 26N, 연중). 판매 창 {a['window_cy'][0]}~{a['window_cy'][1]}"
                    f"(비교 {a['window_ly'][0]}~{a['window_ly'][1]}): 시즌 판매 = 창 끝 주 누적 − 창 직전 주({a['cy_pre_wk']}) 누적, 입고는 창 끝 주까지 누적(이월 스타일은 이전 해 입고 포함)")
-        lim.append("ACC 판매율 = 시즌 창(3~8월) 판매 ÷ (창 시작 시점 남은 수량 + 창 안 입고) — 분모 = 창 끝 주 누적 입고 − 창 직전 주 누적 판매(시즌 판매 이상으로 보정, 근사값)")
-        lim.append("ACC는 의류 전체 아이템과 비교하는 표가 없고(이 카테고리만 있음), 중국 지사 주간 리포트·스타일 카드는 의류 전용이라 ACC 자료가 없음")
+        lim.append(("ACC 판매율 = 시즌 창(9~2월) 판매 ÷" if str(CY).endswith("F") else "ACC 판매율 = 시즌 창(3~8월) 판매 ÷") + " (창 시작 시점 남은 수량 + 창 안 입고) — 분모 = 창 끝 주 누적 입고 − 창 직전 주 누적 판매(시즌 판매 이상으로 보정, 근사값)")
+        lim.append("ACC는 의류 전체 아이템과 비교하는 표가 없고(이 카테고리만 있음), 중국 지사 스타일 카드는 의류 전용 — 지사 주간 리포트의 티몰 ACC 표는 F/W(26FW)만 있음")
         if not mkt["goods"]:
             lim.append(f"무신사 랭킹에 {'·'.join(item_in(item)[1])} 자료 없음(이 기간) → 무신사 항목 비어 있음")
         if not comp["products"]:
@@ -2084,6 +2085,36 @@ def out_stem(item):
     if PLAN == DEFAULT["plan"]:                      # 기획 시즌은 기본인데 판매 시즌이 다름 → 기본 파일을 덮지 않게 구분
         return f"{item}_{PLAN}_{CY}"
     return f"{item}_{PLAN}"
+
+
+def sea_close_guard(rows, path):
+    """12/7: 주간 캐시의 동남아 전년 마감(ly_cl_*) 값이 2배로 들어온 주가 있다(카테고리 분석 SEA SQL 이 동남아 1주 미룸(+7일)을 하면서
+    전년 기준주+12주 날짜가 전년 마감주와 겹치면 마감주 줄이 두 번 더해짐). 전년 마감 값은 지난 일이라 바뀌지 않으므로,
+    바로 앞 주 캐시에 같은 품번 값이 있으면 그 값을 쓴다(다르면 경고)."""
+    prev = [f for f in sorted(CAT.glob("cache/rows_*.pkl")) if f.name < Path(path).name and re.fullmatch(r"rows_\d{4}-\d\d-\d\d\.pkl", f.name)]
+    if not prev:
+        return rows
+    keys = ("ly_cl_ac_sale_qty", "ly_cl_ac_sale_amt", "ly_cl_stor_qty")
+    hist = collections.defaultdict(list)          # 앞 4주 캐시 + 이번 주 → 품번마다 가장 많이 나온 값(한 주만 튄 값은 버림)
+    for f in prev[-4:]:
+        try:
+            for x in pickle.load(open(f, "rb"))[31]:
+                hist[(x["sesn"], x["part_cd"])].append(tuple(round(float(x.get(k) or 0)) for k in keys))
+        except Exception:
+            continue
+    out, n = [], 0
+    for x in rows:
+        cur = tuple(round(float(x.get(k) or 0)) for k in keys)
+        h = hist.get((x["sesn"], x["part_cd"]))
+        if h:
+            mode = collections.Counter(h + [cur]).most_common(1)[0][0]
+            if mode != cur and h.count(mode) >= 2:
+                x = dict(x, **dict(zip(keys, mode)))
+                n += 1
+        out.append(x)
+    if n:
+        print(f"  ⚠ 동남아 전년 마감 값 {n}줄이 앞 주들 캐시와 달라 앞 주 값으로 맞춤 — 카테고리 분석 SEA SQL 확인 필요")
+    return out
 
 
 def build(item, conn, base_arg=None, out_dir=None):

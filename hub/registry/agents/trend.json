@@ -1,0 +1,33 @@
+{
+  "id": "trend",
+  "name": "트렌드 대시보드",
+  "team": "본사 MD",
+  "group": "market",
+  "order": 10,
+  "desc": "인플루언서 50명 인스타 · VLM 디자인 라벨",
+  "cadence": "manual",
+  "host": "S3",
+  "url": {
+    "type": "fixed",
+    "value": "https://static-dashff.fnf.co.kr/mlb_ax/trend_dashboard/site/index.html"
+  },
+  "freshness": {
+    "glob": "Trend_dashboard/pages_release/release_report.json"
+  },
+  "stale_days": 7,
+  "img": "auto",
+  "capture_wait": 9000,
+  "output": {
+    "snowflake": [
+      "FNF.ORG_MLB_AX.IG_TREND_POST",
+      "FNF.ORG_MLB_AX.IG_TREND_ITEM"
+    ]
+  },
+  "keys": [
+    "ITEM_CODE",
+    "ISO_WEEK",
+    "DESIGN_TYPE",
+    "ATTR_TERM"
+  ],
+  "hub": "IN: 트렌드 신호(디자인 타입·속성별 반응)"
+}

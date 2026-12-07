@@ -31,6 +31,8 @@ CREATE OR REPLACE VIEW FNF.ORG_MLB_AX.V_TREND_ITEM (
     DESIGN_CONFIDENCE         COMMENT '디자인 confidence(0~1)',
     IS_DESIGN_TREND_ELIGIBLE  COMMENT '트렌드 집계 대상 디자인(confidence ≥ 0.7, 제외 용어 아님)',
     IS_NOT_VISIBLE            COMMENT '가려져서 디자인을 비워 둔 아이템(NOT_VISIBLE: 노트)',
+    DESIGN_GROUP_KEY          COMMENT '비교용 묶음 키(예: dj.padded_jacket, outer.padded_jacket — 접두어는 묶음표 버전, 같은 DESIGN_GROUP 이름끼리 비교). 허브 비교용 묶음(LABEL_MAP v1). 소스 간 비교·집계는 이 묶음 수준으로 한다(세부 Design Type 은 재판정 일치율이 낮아 참고용). 묶음표가 아직 없는 아이템은 NULL(v1 은 DJ 만)',
+    DESIGN_GROUP              COMMENT '비교용 묶음 한글명(패딩 재킷·롱패딩·파카·야상·코트형·재킷형·기타). 허브 비교용 묶음(LABEL_MAP v1). 소스 간 비교·집계는 이 묶음 수준으로 한다(세부 Design Type 은 재판정 일치율이 낮아 참고용). 묶음표가 아직 없는 아이템은 NULL(v1 은 DJ 만)',
     COLOR                     COMMENT '색상(color_family). 여러 개면 confidence 최고값, 전체는 ATTRIBUTES',
     MATERIAL                  COMMENT '보이는 소재(visible_material)',
     FIT                       COMMENT '핏',
@@ -91,6 +93,8 @@ SELECT
     i.DESIGN_CONFIDENCE,
     i.IS_DESIGN_TREND_ELIGIBLE,
     i.IS_NOT_VISIBLE,
+    lm.GROUP_KEY        AS DESIGN_GROUP_KEY,
+    lm.GROUP_LABEL_KO   AS DESIGN_GROUP,
     i.COLOR,
     i.MATERIAL,
     i.FIT,
@@ -114,6 +118,9 @@ SELECT
 FROM FNF.ORG_MLB_AX.IG_TREND_ITEM AS i
 JOIN FNF.ORG_MLB_AX.IG_TREND_POST AS p
   ON p.POST_ID = i.POST_ID
+LEFT JOIN FNF.ORG_MLB_AX.LABEL_MAP AS lm
+  ON lm.ITEM_CODE = i.ITEM_CODE
+ AND lm.TERM_KEY = i.DESIGN_TYPE_KEY
 WHERE i.IS_LABEL_FINAL
   AND i.IS_RELEASED
   AND p.IS_RELEASED;

@@ -1,0 +1,32 @@
+{
+  "id": "category",
+  "name": "카테고리 분석",
+  "team": "본사 MD",
+  "group": "internal",
+  "order": 20,
+  "desc": "아이템 × 라이프스타일 · 27FW 방향 카드",
+  "cadence": "weekly",
+  "schedule": "월 07:03",
+  "task": "mlb_category_Weekly_report",
+  "host": "Cloudflare",
+  "url": {
+    "type": "log_hash",
+    "log": "pilgu/Category_analysis_detail/log/*.log",
+    "project": "mlbcategoryanalysis",
+    "suffix": "/#DJ"
+  },
+  "freshness": {
+    "glob": "pilgu/Category_analysis_detail/html/category_dashboard_*.html"
+  },
+  "stale_days": 8,
+  "img": "auto",
+  "capture_wait": 14000,
+  "output": {
+    "path": "pilgu/Category_analysis_detail/category_dashboard_current.html"
+  },
+  "keys": [
+    "ITEM_CODE",
+    "ISO_WEEK"
+  ],
+  "hub": "IN: RAW 라벨별 실적 / OUT: 27FW 방향 카드에 근거 추가"
+}

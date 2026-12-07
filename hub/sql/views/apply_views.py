@@ -14,7 +14,7 @@ HERE = Path(__file__).resolve().parent
 HUB = HERE.parents[1]
 F = HUB.parents[1]  # FNF_DATA
 ORDER = ["V_BRAND_PRODUCT", "V_TREND_POST", "V_TREND_ITEM", "V_MUSINSA_RANKING", "V_MUSINSA_PRODUCT", "PREP_GTM_CURRENT",
-         "V_MLB_DNA", "V_KEY_MEETING_NOTE"]
+         "V_MLB_DNA", "V_KEY_MEETING_NOTE", "V_LABEL_ALIGNMENT_GAP"]
 EXPECT = {  # 뷰 이름: 원본에서 같은 조건으로 센 행 수
     "V_BRAND_PRODUCT": "SELECT COUNT(*) FROM BRAND_CATALOG_PRODUCT WHERE IS_PHOTO_REVIEWED AND IS_RELEASED",
     "V_TREND_POST": "SELECT COUNT(*) FROM IG_TREND_POST WHERE IS_LABEL_FINAL AND IS_RELEASED",
@@ -26,6 +26,15 @@ EXPECT = {  # 뷰 이름: 원본에서 같은 조건으로 센 행 수
                         "ORDER BY UPLOADED_AT DESC, UPLOAD_ID DESC) = 1)",
     "V_MLB_DNA": "SELECT COUNT(*) FROM MLB_DNA",
     "V_KEY_MEETING_NOTE": "SELECT COUNT(*) FROM KEY_MEETING_NOTE",
+    # 손으로 쓴 감시 뷰(12/7): 같은 조건을 소스 뷰에서 다시 센다
+    "V_LABEL_ALIGNMENT_GAP": "SELECT (SELECT COUNT(*) FROM (SELECT DISTINCT s.SRC, s.ITEM_CODE, s.K FROM ("
+                             "SELECT 'B' SRC, ITEM_CODE, DESIGN_TYPE_KEY K FROM V_BRAND_PRODUCT UNION ALL "
+                             "SELECT 'T', ITEM_CODE, DESIGN_TYPE_KEY FROM V_TREND_ITEM UNION ALL "
+                             "SELECT 'M', ITEM_CODE, VLM_DESIGN_TYPE_KEY FROM V_MUSINSA_PRODUCT) s "
+                             "LEFT JOIN LABEL_MAP m ON m.ITEM_CODE = s.ITEM_CODE AND m.TERM_KEY = s.K "
+                             "WHERE s.K IS NOT NULL AND m.TERM_KEY IS NULL)) "
+                             "+ (SELECT COUNT(DISTINCT LIFESTYLE, BRAND) FROM V_BRAND_PRODUCT b "   # 12/7 라이프스타일 대응 없음 행
+                             "WHERE NOT EXISTS (SELECT 1 FROM BRAND_LIFESTYLE5 l WHERE l.BRAND = b.BRAND AND l.LIFESTYLE5 IS NOT NULL))",
 }
 
 

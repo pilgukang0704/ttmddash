@@ -1,0 +1,14 @@
+{
+  "id": "label_alignment",
+  "name": "라벨 정렬 감시",
+  "team": "TMD 허브",
+  "group": "market",
+  "order": 90,
+  "desc": "Brand·Trend·무신사 라벨 중 공통 묶음표(LABEL_MAP)에 연결 안 된 조합 — Snowflake V_LABEL_ALIGNMENT_GAP",
+  "cadence": "realtime",
+  "check": "label_gap",
+  "host": "Snowflake",
+  "img": "none",
+  "keys": ["ITEM_CODE", "DESIGN_TYPE_KEY"],
+  "hub": "IN: 라벨 정렬 상태"
+}

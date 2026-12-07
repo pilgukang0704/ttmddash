@@ -1,0 +1,25 @@
+{
+  "id": "category_strategy",
+  "name": "27FW 카테고리 전략",
+  "team": "본사 MD",
+  "group": "guide",
+  "order": 20,
+  "desc": "키울 것 · 줄일 것 · 라이프스타일 비중",
+  "cadence": "fixed",
+  "host": "GitHub",
+  "url": {
+    "type": "fixed",
+    "value": "https://pilgukang0704.github.io/ttmddash/dna/27fw-category-direction.html"
+  },
+  "freshness": {
+    "glob": "pilgu/Category_analysis_detail/strategy/ny_direction_27F.json"
+  },
+  "img": "dna2.jpg",
+  "output": {
+    "path": "pilgu/Category_analysis_detail/strategy/ny_direction_27F.json"
+  },
+  "keys": [
+    "ITEM_CODE",
+    "LIFESTYLE5"
+  ]
+}

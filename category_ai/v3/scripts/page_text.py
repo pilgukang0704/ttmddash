@@ -19,18 +19,19 @@ JS = """(()=>{document.querySelectorAll('details').forEach(d=>d.open=true);
  return out.length?out.join('\\n\\n'):document.querySelector('main').innerText;})()"""
 
 
-def dump(stems):
-    out = ROOT / "review"
-    out.mkdir(exist_ok=True)
+def dump(stems, site_dir=None, out_dir=None):
+    out = Path(out_dir) if out_dir else ROOT / "review"
+    site = Path(site_dir).resolve() if site_dir else ROOT / "site"
+    out.mkdir(parents=True, exist_ok=True)
     with sync_playwright() as p:
         b = p.chromium.launch(executable_path=CHROME)
         for st in stems:
             pg = b.new_page(viewport={"width": 1400, "height": 900})
-            pg.goto((ROOT / "site" / f"{st}.html").as_uri(), wait_until="networkidle")
+            pg.goto((site / f"{st}.html").as_uri(), wait_until="networkidle")
             pg.wait_for_timeout(1200)
             txt = pg.evaluate(JS)
             (out / f"{st}_page.txt").write_text(txt, encoding="utf-8")
-            print(f"[{st}] review/{st}_page.txt {len(txt):,}자")
+            print(f"[{st}] {out.name}/{st}_page.txt {len(txt):,}자")
         b.close()
 
 

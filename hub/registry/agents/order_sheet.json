@@ -1,0 +1,28 @@
+{
+  "id": "order_sheet",
+  "name": "27FW 오더시트",
+  "team": "본사 MD",
+  "group": "plan",
+  "order": 10,
+  "desc": "스타일 · 컬러 · 사이즈 입력 → ERP 업로드",
+  "cadence": "manual",
+  "host": "S3",
+  "url": {
+    "type": "fixed",
+    "value": "https://op-milkyway-pub-s3.s3.ap-northeast-2.amazonaws.com/mlb_ax/Order_sheet/index.html"
+  },
+  "freshness": {
+    "log": "Order_Sheet/log/weekly_run.log"
+  },
+  "stale_days": 14,
+  "img": "auto",
+  "capture_wait": 9000,
+  "output": {
+    "path": "Order_Sheet/dist/data/master.json"
+  },
+  "keys": [
+    "ITEM_CODE",
+    "LIFESTYLE5"
+  ],
+  "hub": "OUT: 차기 시즌 제안 → 바로 입력"
+}

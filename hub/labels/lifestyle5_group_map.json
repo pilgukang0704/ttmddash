@@ -1,0 +1,11 @@
+{
+  "_about": "Brand 대시보드 브랜드 그룹(V_BRAND_PRODUCT.LIFESTYLE, 화면 표기) → 허브 5분류 LIFESTYLE5. 사용자 결정 2026-12-07(brand_alignment_20261207/LIFESTYLE5_DECISION.md 1절). 그룹은 Brand 가 정본, 이 대응표는 허브가 정본. 대응표에 없는 그룹은 LIFESTYLE5 가 비고 V_LABEL_ALIGNMENT_GAP 에 LIFESTYLE_GROUP_NOT_MAPPED 로 뜬다.",
+  "decided_at": "2026-12-07",
+  "map": {
+    "Premium & Premium sports (Oldmoney)": "Oldmoney",
+    "Wellness": "Wellness",
+    "Outdoor": "Outdoor",
+    "Sportive street": "Sportive",
+    "Feminine": "Street"
+  }
+}

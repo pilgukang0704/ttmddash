@@ -3,6 +3,7 @@ CREATE OR REPLACE VIEW FNF.ORG_MLB_AX.V_BRAND_PRODUCT (
     PRODUCT_ID         COMMENT '정규화된 공식 URL의 SHA-256 앞 16자리',
     BRAND              COMMENT '공식 브랜드명',
     LIFESTYLE          COMMENT '대시보드 라이프스타일 그룹',
+    LIFESTYLE5         COMMENT '허브 5분류(Wellness·Oldmoney·Street·Outdoor·Sportive). BRAND_LIFESTYLE5(Brand 그룹 → 5분류 대응표, 사용자 결정 2026-12-07)에서 브랜드로 붙임. TMD_HUB_SIGNAL.LIFESTYLE5·27F 기획 라이프스타일과 조인할 때 이 열을 쓴다. 대응 없는 그룹이면 NULL(V_LABEL_ALIGNMENT_GAP 에 표시). LIFESTYLE 은 Brand 화면 표기 그대로',
     GENDER_SCOPE       COMMENT '공식 카탈로그 성별 범위',
     CATALOG_SEASON     COMMENT '공식 목록 관측과 기존 기준본으로 확인한 시즌',
     CATALOG_PRESENCE   COMMENT '공식 목록과의 대조 상태. 값: current_new(이번 공식 목록 신규) / current_carryover(이번 공식 목록 이월) / existing_unconfirmed(기존 기준본에 있으나 이번 공식 목록에서 아직 미확인)',
@@ -21,6 +22,8 @@ CREATE OR REPLACE VIEW FNF.ORG_MLB_AX.V_BRAND_PRODUCT (
     DESIGN_TYPE_LABEL  COMMENT 'Design Type 표시명',
     DESIGN_TYPE_KEY    COMMENT '온톨로지의 축과 패밀리를 포함한 전체 키',
     DESIGN_CONFIDENCE  COMMENT 'Design Type 판정 신뢰도',
+    DESIGN_GROUP_KEY   COMMENT '비교용 묶음 키(예: dj.padded_jacket, outer.padded_jacket — 접두어는 묶음표 버전, 같은 DESIGN_GROUP 이름끼리 비교). 허브 비교용 묶음(LABEL_MAP v1). 소스 간 비교·집계는 이 묶음 수준으로 한다(세부 Design Type 은 재판정 일치율이 낮아 참고용). 묶음표가 아직 없는 아이템은 NULL(v1 은 DJ 만)',
+    DESIGN_GROUP       COMMENT '비교용 묶음 한글명(패딩 재킷·롱패딩·파카·야상·코트형·재킷형·기타). 허브 비교용 묶음(LABEL_MAP v1). 소스 간 비교·집계는 이 묶음 수준으로 한다(세부 Design Type 은 재판정 일치율이 낮아 참고용). 묶음표가 아직 없는 아이템은 NULL(v1 은 DJ 만)',
     COLOR              COMMENT 'color_family 대표값. 신뢰도 0.65 이상, Brand 확장 용어 포함',
     MATERIAL           COMMENT 'visible_material 대표값. 신뢰도 0.65 이상, Brand 확장 용어 포함',
     FIT                COMMENT 'fit 대표값. 신뢰도 0.65 이상, Brand 확장 용어 포함',
@@ -54,6 +57,7 @@ SELECT
     b.PRODUCT_ID,
     b.BRAND,
     b.LIFESTYLE,
+    bl.LIFESTYLE5,
     b.GENDER_SCOPE,
     b.CATALOG_SEASON,
     b.CATALOG_PRESENCE,
@@ -72,6 +76,8 @@ SELECT
     b.DESIGN_TYPE_LABEL,
     b.DESIGN_TYPE_KEY,
     b.DESIGN_CONFIDENCE,
+    lm.GROUP_KEY       AS DESIGN_GROUP_KEY,
+    lm.GROUP_LABEL_KO  AS DESIGN_GROUP,
     b.COLOR,
     b.MATERIAL,
     b.FIT,
@@ -94,6 +100,11 @@ SELECT
     b.LAST_SEEN_AT,
     b.LOADED_AT
 FROM FNF.ORG_MLB_AX.BRAND_CATALOG_PRODUCT AS b
+LEFT JOIN FNF.ORG_MLB_AX.LABEL_MAP AS lm
+  ON lm.ITEM_CODE = b.ITEM_CODE
+ AND lm.TERM_KEY = b.DESIGN_TYPE_KEY
+LEFT JOIN FNF.ORG_MLB_AX.BRAND_LIFESTYLE5 AS bl
+  ON bl.BRAND = b.BRAND
 WHERE b.IS_PHOTO_REVIEWED
   AND b.IS_RELEASED;
 

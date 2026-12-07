@@ -1,0 +1,18 @@
+{
+  "id": "brand_dna",
+  "name": "브랜드 DNA",
+  "team": "본사 MD",
+  "group": "guide",
+  "order": 10,
+  "desc": "회장님 회의 W24–W40 큰 방향성",
+  "cadence": "fixed",
+  "host": "GitHub",
+  "url": {
+    "type": "fixed",
+    "value": "https://pilgukang0704.github.io/ttmddash/dna/mlb-dna.html"
+  },
+  "freshness": {
+    "glob": "Total_Merchandising_Dashboard/DNA/01_*.html"
+  },
+  "img": "dna1.jpg"
+}

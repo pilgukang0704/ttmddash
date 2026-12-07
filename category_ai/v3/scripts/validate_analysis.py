@@ -712,7 +712,8 @@ def validate(item):
         if pl.get("timing") and not re.search(r"\d+\s*월|\d{1,2}/\d{1,2}|\d{4}-\d{2}", str(pl["timing"])):
             errs.append(f"{tag}.plan.timing 에 날짜(몇 월·몇 일)가 없음 — 언제 → 언제(3-G ②)")
         pr_ = x.get("products") or []
-        if sum(1 for c in pr_ if c in cy_codes) < 2:
+        _ok_codes = cy_codes | {x["part_cd"] for x in pack["internal"]["styles"].get("ny_all") or []}   # 메시지대로 기준 구성 품번도 인정
+        if sum(1 for c in pr_ if c in cy_codes) < (2 if len(cy_codes) >= 2 else 0) or sum(1 for c in pr_ if c in _ok_codes) < 2:   # 12/7 판매 시즌 품번이 1개뿐인 ACC(BGX)
             errs.append(f"{tag}.products 판매 시즌 품번 2개 이상 필요(본문에 나온 기준 구성 품번도 함께 넣을 수 있음)")
         allc2_ = cy_codes | {y["part_cd"] for y in pack["internal"]["styles"]["ny_all"]}
         for c in pr_:
@@ -814,7 +815,7 @@ def validate(item):
           errs.append("directions.answer_refs 없음 — 27F 답을 보여 주는 상품 카드(3-N ②)")
     else:
         _refs(ar_, "directions.answer_refs", 4)
-        if len(ar_.get("products") or []) < 2 or len(ar_.get("cites") or []) < min(2, len(mi_) if len(mi_) < MKT_SCARCE else 2):
+        if len(ar_.get("products") or []) < min(2, max(1, len(cy_codes))) or len(ar_.get("cites") or []) < min(2, len(mi_) if len(mi_) < MKT_SCARCE else 2):
             errs.append("directions.answer_refs: MLB 품번 2개 이상 + 시장 상품 2개 이상(3-N ②)")
         if not ar_.get("why"):
             errs.append("directions.answer_refs.why 없음")

@@ -1,0 +1,31 @@
+{
+  "id": "weekly_sales",
+  "name": "주간 판매",
+  "team": "본사 MD",
+  "group": "internal",
+  "order": 10,
+  "desc": "KOR · CHN · SEA 주간 리뷰 · 스타일 카드",
+  "cadence": "weekly",
+  "schedule": "월 06:57",
+  "task": "mlb_html_Weekly_report",
+  "host": "Cloudflare",
+  "url": {
+    "type": "log_hash",
+    "log": "Report/HTML_Dashboard/log/stdout.log",
+    "project": "mlbweeklydashboard"
+  },
+  "freshness": {
+    "glob": "Report/HTML_Dashboard/html/mlb_weekly_*.html"
+  },
+  "stale_days": 8,
+  "img": "auto",
+  "capture_wait": 9000,
+  "output": {
+    "path": "Report/HTML_Dashboard/json/style_description_*.json"
+  },
+  "keys": [
+    "ITEM_CODE",
+    "ISO_WEEK"
+  ],
+  "hub": "IN: 우리 실적(판매·판매율)"
+}

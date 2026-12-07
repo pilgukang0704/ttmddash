@@ -1,0 +1,19 @@
+{
+  "id": "china_weekly",
+  "name": "중국 주간 리포트",
+  "team": "중국 지사",
+  "group": "team",
+  "order": 50,
+  "desc": "Tmall 자사 · 시장 · 재고 커버",
+  "cadence": "received",
+  "host": "GitHub",
+  "url": {
+    "type": "fixed",
+    "value": "https://pilgukang0704.github.io/ttmddash/teams/china-weekly-report-w47.html"
+  },
+  "freshness": {
+    "glob": "Total_Merchandising_Dashboard/Other_Teams/chn_01_*weekly report.html"
+  },
+  "img": "ot_chn_weekly.jpg",
+  "hub": "IN: 중국 판매·시장 / OUT: 현지 오더 가이드"
+}

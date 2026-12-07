@@ -1,0 +1,34 @@
+{
+  "id": "musinsa",
+  "name": "무신사 랭킹",
+  "team": "본사 MD",
+  "group": "market",
+  "order": 20,
+  "desc": "카테고리 × 성별 TOP20 · 상세 · 소재",
+  "cadence": "weekly",
+  "schedule": "월 06:50",
+  "task": "Musinsa_rank_weekly",
+  "host": "Cloudflare",
+  "url": {
+    "type": "log_hash",
+    "log": "Musinsa_rank/log/weekly_run.log",
+    "project": "mlbmusinsarank"
+  },
+  "freshness": {
+    "log": "Musinsa_rank/log/weekly_run.log"
+  },
+  "stale_days": 8,
+  "img": "auto",
+  "capture_wait": 9000,
+  "output": {
+    "snowflake": [
+      "FNF.ORG_MLB_AX.MUSINSA_RANKING",
+      "FNF.ORG_MLB_AX.MUSINSA_PRODUCT"
+    ]
+  },
+  "keys": [
+    "ITEM_CODE",
+    "ISO_WEEK"
+  ],
+  "hub": "IN: 시장 신호(TOP20 진입) · P1에서 VLM 라벨 추가"
+}

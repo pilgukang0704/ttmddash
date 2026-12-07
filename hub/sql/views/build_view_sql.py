@@ -79,16 +79,38 @@ def same(table, names, **extras):
 ATTR_AXES = ["COLOR", "MATERIAL", "FIT", "SILHOUETTE", "GARMENT_LENGTH", "NECKLINE", "COLLAR_TYPE",
              "SLEEVE_LENGTH", "PATTERN", "TOE_SHAPE", "HEEL_TYPE", "BAG_CARRY_STYLE"]
 
+# 공통 라벨 묶음(LABEL_MAP, hub/labels/load_label_tables.py 로 적재). (ITEM_CODE, TERM_KEY) 가 키라 조인해도 행이 늘지 않는다.
+LM = "LABEL_MAP"
+GROUP_NOTE = ("허브 비교용 묶음(LABEL_MAP v1). 소스 간 비교·집계는 이 묶음 수준으로 한다(세부 Design Type 은 재판정 일치율이 낮아 참고용). "
+              "묶음표가 아직 없는 아이템은 NULL(v1 은 DJ 만)")
+
+
+def group_cols(alias="lm", gate=None):
+    wrap = (lambda e: f"IFF({gate}, {e}, NULL)") if gate else (lambda e: e)
+    return [col("DESIGN_GROUP_KEY", wrap(f"{alias}.GROUP_KEY"), comment=f"비교용 묶음 키(예: dj.padded_jacket, outer.padded_jacket — 접두어는 묶음표 버전, 같은 DESIGN_GROUP 이름끼리 비교). {GROUP_NOTE}"),
+            col("DESIGN_GROUP", wrap(f"{alias}.GROUP_LABEL_KO"), comment=f"비교용 묶음 한글명(패딩 재킷·롱패딩·파카·야상·코트형·재킷형·기타). {GROUP_NOTE}")]
+
+
+def group_join(alias, key_col, item_expr=None):
+    # 무신사는 VLM이 다른 아이템으로 재배정한 상품(예: PD 안 패딩 조끼 -> DV)을 그 아이템 묶음표로 붙인다.
+    item_expr = item_expr or f"{alias}.ITEM_CODE"
+    return f"\nLEFT JOIN {SCHEMA}.{LM} AS lm\n  ON lm.ITEM_CODE = {item_expr}\n AND lm.TERM_KEY = {alias}.{key_col}"
+
 # ── 1. 브랜드 크롤링 ─────────────────────────────────────
 T = "BRAND_CATALOG_PRODUCT"
 build(
     "V_BRAND_PRODUCT", T, "b",
-    same(T, ["PRODUCT_ID", "BRAND", "LIFESTYLE", "GENDER_SCOPE", "CATALOG_SEASON"])
+    same(T, ["PRODUCT_ID", "BRAND", "LIFESTYLE"])
+    + [col("LIFESTYLE5", "bl.LIFESTYLE5",
+           comment="허브 5분류(Wellness·Oldmoney·Street·Outdoor·Sportive). BRAND_LIFESTYLE5(Brand 그룹 → 5분류 대응표, 사용자 결정 2026-12-07)에서 브랜드로 붙임. "
+                   "TMD_HUB_SIGNAL.LIFESTYLE5·27F 기획 라이프스타일과 조인할 때 이 열을 쓴다. 대응 없는 그룹이면 NULL(V_LABEL_ALIGNMENT_GAP 에 표시). LIFESTYLE 은 Brand 화면 표기 그대로")]
+    + same(T, ["GENDER_SCOPE", "CATALOG_SEASON"])
     + [col("CATALOG_PRESENCE", src=(T, "CATALOG_PRESENCE"),
            extra="값: current_new(이번 공식 목록 신규) / current_carryover(이번 공식 목록 이월) / existing_unconfirmed(기존 기준본에 있으나 이번 공식 목록에서 아직 미확인)")]
     + same(T, ["PRODUCT_NAME", "PRODUCT_NAME_KO", "PRICE_TEXT", "PRODUCT_URL", "IMAGE_URL", "MEDIA_URL",
                "PARENT_KIND", "ITEM_GROUP", "ITEM_CODE", "ITEM_LABEL",
                "DESIGN_FAMILY", "DESIGN_TYPE", "DESIGN_TYPE_LABEL", "DESIGN_TYPE_KEY", "DESIGN_CONFIDENCE"])
+    + group_cols()
     + same(T, ATTR_AXES + ["BAG_STRUCTURE", "ATTRIBUTES", "VISIBLE_EVIDENCE", "UNCERTAINTY_NOTES"])
     + [col("ROUND_OBSERVATION", src=(T, "ROUND_OBSERVATION"),
            extra="값: observed_live(이번 라운드 공식 목록·상세에서 확인) / not_observed(목록 범위가 불완전해 확인 못 함, 이전 값 유지) / blocked(사이트 접근 차단) / dead(상품 페이지 없음)")]
@@ -99,7 +121,7 @@ build(
              "[조인 키] ITEM_CODE·ITEM_GROUP·DESIGN_TYPE_KEY 는 V_TREND_ITEM·V_MUSINSA_* 와 같은 체계. "
              "[주의] 속성 컬럼(COLOR 등)은 신뢰도 0.65 이상 대표값 1개, 전체 후보는 ATTRIBUTES(JSON). 가격은 표시 원문(PRICE_TEXT)이라 숫자 집계 불가. "
              "[갱신] 브랜드 크롤링 에이전트 동기화 때마다(MERGE). [원본] FNF.ORG_MLB_AX.BRAND_CATALOG_PRODUCT"),
-    frm=f"FROM {SCHEMA}.{T} AS b",
+    frm=f"FROM {SCHEMA}.{T} AS b" + group_join("b", "DESIGN_TYPE_KEY") + f"\nLEFT JOIN {SCHEMA}.BRAND_LIFESTYLE5 AS bl\n  ON bl.BRAND = b.BRAND",
     where="WHERE b.IS_PHOTO_REVIEWED\n  AND b.IS_RELEASED",
     header=["브랜드 크롤링 에이전트(Brand_crawling) 결과 중 분석에 써도 되는 상품만.",
             "뺀 컬럼: 이미지 해시·S3 키·릴리스 폴더·온톨로지 해시·SYNC_ID·LABEL_METHOD(내부 추적용)."],
@@ -140,6 +162,7 @@ build(
                "PARENT_KIND", "ITEM_GROUP", "ITEM_CODE", "ITEM_LABEL", "IS_CORE", "BASE_ITEM_CODE", "BASE_ITEM_CONFIDENCE",
                "DESIGN_FAMILY", "DESIGN_TYPE", "DESIGN_TYPE_LABEL", "DESIGN_TYPE_KEY", "DESIGN_CONFIDENCE",
                "IS_DESIGN_TREND_ELIGIBLE", "IS_NOT_VISIBLE"])
+    + group_cols()
     + same(T, ATTR_AXES + ["ATTRIBUTES", "VISIBLE_EVIDENCE", "UNCERTAINTY_NOTES"])
     + [col("POST_LIKE_COUNT", "p.LIKE_COUNT", src=(P, "LIKE_COUNT"), extra=POST_NOTE),
        col("POST_COMMENTS_COUNT", "p.COMMENTS_COUNT", src=(P, "COMMENTS_COUNT"), extra=POST_NOTE),
@@ -152,7 +175,7 @@ build(
              "[집계 규칙] 트렌드 수 = COUNT(DISTINCT POST_ID) (캐러셀·신발 중복 제거). 디자인 트렌드는 IS_DESIGN_TREND_ELIGIBLE = TRUE 만. POST_* 반응 컬럼은 행마다 반복되므로 그대로 SUM 금지. "
              "[조인 키] POST_ID → V_TREND_POST / ITEM_CODE·ITEM_GROUP·DESIGN_TYPE_KEY → V_BRAND_PRODUCT·V_MUSINSA_* / ISO_YEAR·ISO_WEEK → V_MUSINSA_RANKING. "
              "[갱신] 트렌드 에이전트 동기화 때마다. [원본] FNF.ORG_MLB_AX.IG_TREND_ITEM + IG_TREND_POST"),
-    frm=f"FROM {SCHEMA}.{T} AS i\nJOIN {SCHEMA}.{P} AS p\n  ON p.POST_ID = i.POST_ID",
+    frm=f"FROM {SCHEMA}.{T} AS i\nJOIN {SCHEMA}.{P} AS p\n  ON p.POST_ID = i.POST_ID" + group_join("i", "DESIGN_TYPE_KEY"),
     where="WHERE i.IS_LABEL_FINAL\n  AND i.IS_RELEASED\n  AND p.IS_RELEASED",
     header=["트렌드 대시보드 아이템 라벨에 게시물 계정·반응을 미리 붙임(사업부가 조인 없이 바로 사용).",
             "뺀 컬럼: SEPARATION_EVIDENCE·ONTOLOGY_ID·ROUTE_SET_ID·SYNC_ID·IS_LABEL_FINAL·IS_RELEASED(내부 추적·조건 고정)."],
@@ -202,16 +225,50 @@ build(
        col("FINAL_DISCOUNT_RATE", "p.PRICE:finalDiscount::NUMBER", comment="최종 할인율(%). 상세 수집 시점 값, PRICE JSON 의 finalDiscount. 기간별 가격은 V_MUSINSA_RANKING")]
     + same(T, ["REVIEW_TOTAL", "REVIEW_SCORE", "SNAP_TOTAL", "PHOTO_TOTAL", "THUMBNAIL_URL", "IMAGES", "LABELS", "MATERIAL",
                "FIRST_RANKED_DATE", "LAST_RANKED_DATE", "BEST_RANK", "RANKED_PERIODS", "RANKING_RECORD",
-               "FETCHED_AT", "LOADED_AT"]),
-    comment=("[용도] 무신사 랭킹에 한 번이라도 오른 상품의 최신 상세(브랜드·시즌·카테고리·소재·가격·리뷰)와 MLB 아이템 분류. "
+               "FETCHED_AT", "LOADED_AT"])
+    + [col("VLM_IS_RELEASED", "COALESCE(p.VLM_IS_RELEASED, FALSE)",
+           comment="사진 판정 라벨 공개 여부. TRUE 인 행만 VLM_* 라벨 값이 보이고, FALSE(미판정·판정 보류·독립 재판정 관문 전)는 VLM_* 가 NULL. "
+                   "라벨 집계는 WHERE VLM_IS_RELEASED 로 거른다")]
+    + group_cols(gate="p.VLM_IS_RELEASED")
+    + [col(f"VLM_{n}", f"IFF(p.VLM_IS_RELEASED, p.VLM_{n}, NULL)", comment=f"{d}. 공개 행만 값, 나머지 NULL")
+       for n, d in [
+           ("DESIGN_FAMILY", "사진 판정 Design Type 구조 계열(jacket·coat 등). V_BRAND_PRODUCT.DESIGN_FAMILY 와 같은 체계"),
+           ("DESIGN_TYPE", "사진 판정 Design Type 이름(키의 마지막 토큰). V_BRAND_PRODUCT.DESIGN_TYPE 과 같은 체계, 세부 용어라 비교·집계는 DESIGN_GROUP 권장"),
+           ("DESIGN_TYPE_LABEL", "사진 판정 Design Type 영문 표시명"),
+           ("DESIGN_TYPE_KEY", "사진 판정 Design Type 전체 키. V_TREND_ITEM·V_BRAND_PRODUCT.DESIGN_TYPE_KEY, ONTOLOGY_TERM.TERM_KEY 와 조인"),
+           ("DESIGN_CONFIDENCE", "Design Type 판정 확신도(0.60~1.00)"),
+           ("COLOR", "대표 사진 색 계열 대표값(신뢰도 0.65 이상). 다색 상품은 대표 사진 한 장의 색만"),
+           ("MATERIAL", "사진에 보이는 겉감 외관 대표값(혼용률·충전재 아님). 원본 MATERIAL(무신사 핏 체크박스)과 다른 컬럼"),
+           ("FIT", "착용 사진 기준 핏 대표값. 보통 핏 용어가 기준표에 없어 relaxed 또는 NULL 뿐이라 핏 비교에는 부적합"),
+           ("SILHOUETTE", "실루엣 대표값"),
+           ("GARMENT_LENGTH", "신체 기준 기장 대표값(착용·마네킹 사진에서만, 상품컷은 NULL)"),
+           ("NECKLINE", "네크라인 대표값"),
+           ("COLLAR_TYPE", "칼라 형태 대표값"),
+           ("SLEEVE_LENGTH", "소매 기장 대표값"),
+           ("PATTERN", "패턴 대표값"),
+           ("TOE_SHAPE", "신발 앞코 형태 대표값"),
+           ("HEEL_TYPE", "굽 형태 대표값"),
+           ("BAG_CARRY_STYLE", "가방 착용 방식 대표값"),
+           ("BAG_STRUCTURE", "가방 형태 유지 정도 대표값"),
+           ("ATTRIBUTES", "관측한 모든 속성 축의 용어 키와 신뢰도(JSON). V_BRAND_PRODUCT.ATTRIBUTES 와 같은 구조"),
+           ("VISIBLE_EVIDENCE", "판정 근거(사진에서 보인 구조, 상품명 충전재 문구는 'name:' 으로 표시)"),
+           ("IMAGE_URL", "판정에 쓴 대표 사진 주소"),
+           ("RELEASE_BASIS", "공개 관문 종류. design_group_v1 = 허브 묶음표 v1 기준 무작위 독립 재판정 95% 이상"),
+           ("LABELED_AT", "판정 시각(UTC)"),
+       ]],
+    comment=("[용도] 무신사 랭킹에 한 번이라도 오른 상품의 최신 상세(브랜드·시즌·카테고리·소재·가격·리뷰)와 MLB 아이템 분류, 상품 사진 판정 라벨(VLM_*, Fashion Ontology Engine 기준). "
              "[1행 =] 무신사 상품 1개(GOODS_NO). "
-             "[포함 조건] 원본 전체. "
+             "[포함 조건] 원본 전체. 사진 라벨은 공개(VLM_IS_RELEASED) 행만 값이 있음. "
+             "[집계 규칙] 디자인 비교는 WHERE VLM_IS_RELEASED 후 DESIGN_GROUP 으로 묶는다. 아이템은 ITEM_CODE(충전재 기준 MLB 분류) 사용. "
              "[주의] 가격·리뷰 수는 상세 수집 시점(FETCHED_AT) 1회 값. 기간별 순위·가격은 V_MUSINSA_RANKING. 상세 원문·스냅·사진 후기 원문(DETAIL·SNAPS·REVIEWS)은 용량이 커서 원본 MUSINSA_PRODUCT 에만 있음. "
-             "[조인 키] GOODS_NO → V_MUSINSA_RANKING / MLB_PRDT_CD → 사내 PRDT_CD / ITEM_CODE → V_TREND_ITEM·V_BRAND_PRODUCT. "
-             "[갱신] 무신사 랭킹 에이전트 주간 실행(MERGE). [원본] FNF.ORG_MLB_AX.MUSINSA_PRODUCT"),
-    frm=f"FROM {SCHEMA}.{T} AS p",
+             "MATERIAL(무신사 핏 체크박스)과 VLM_MATERIAL(사진 겉감)은 다른 값. "
+             "[조인 키] GOODS_NO → V_MUSINSA_RANKING / MLB_PRDT_CD → 사내 PRDT_CD / ITEM_CODE·VLM_DESIGN_TYPE_KEY·DESIGN_GROUP_KEY → V_TREND_ITEM·V_BRAND_PRODUCT. "
+             "[갱신] 무신사 랭킹 에이전트 주간 실행(MERGE). 사진 라벨은 별도 판정 후 동기화. [원본] FNF.ORG_MLB_AX.MUSINSA_PRODUCT + LABEL_MAP"),
+    frm=f"FROM {SCHEMA}.{T} AS p" + group_join("p", "VLM_DESIGN_TYPE_KEY", "COALESCE(p.VLM_ITEM_CODE, p.ITEM_CODE)"),
     header=["무신사 랭킹 에이전트 상품 상세. PRICE JSON 을 숫자 컬럼으로 풀어 둠.",
-            "뺀 컬럼: PRICE(풀어 씀)·DETAIL·SNAPS·REVIEWS(대용량 원문)·REVIEWS_FETCHED_AT·ESSENTIAL_FETCHED_AT."],
+            "사진 판정 라벨(VLM_*)은 공개 행만 보이게 IFF 로 가림. 묶음은 LABEL_MAP 조인((ITEM_CODE, TERM_KEY) 키라 행 수 불변).",
+            "뺀 컬럼: PRICE(풀어 씀)·DETAIL·SNAPS·REVIEWS(대용량 원문)·REVIEWS_FETCHED_AT·ESSENTIAL_FETCHED_AT,",
+            "  VLM_ITEM_CODE(규칙 보정 중)·VLM_UNCERTAINTY_NOTES·VLM_LABEL_METHOD·VLM_IS_PHOTO_REVIEWED·VLM_SOURCE_IMAGE_SHA256·VLM_ONTOLOGY_SHA256(내부 추적)."],
 )
 
 # ── 6. GTM 최신본 (기존 뷰 정리, 이름·동작 그대로) ─────

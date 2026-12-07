@@ -1,0 +1,21 @@
+{
+  "id": "color",
+  "name": "컬러 방향성",
+  "team": "디자인",
+  "group": "team",
+  "order": 20,
+  "desc": "시즌 컬러 · 트렌드 컬러",
+  "cadence": "fixed",
+  "host": "GitHub",
+  "url": {
+    "type": "fixed",
+    "value": "https://pilgukang0704.github.io/ttmddash/dashboards/color.html"
+  },
+  "freshness": {
+    "glob": "Report/Kick_off/Color_dashboard/color_dashboard_FW.html"
+  },
+  "img": "color.jpg",
+  "keys": [
+    "ATTR_TERM"
+  ]
+}

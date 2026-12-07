@@ -1,0 +1,18 @@
+{
+  "id": "china_bd",
+  "name": "중국 BD 에이전트",
+  "team": "중국 지사",
+  "group": "team",
+  "order": 70,
+  "desc": "쇼핑몰 분석 · 출점 추적",
+  "cadence": "received",
+  "host": "GitHub",
+  "url": {
+    "type": "fixed",
+    "value": "https://pilgukang0704.github.io/ttmddash/teams/china-bd-agent.html"
+  },
+  "freshness": {
+    "glob": "Total_Merchandising_Dashboard/_build/other_teams/chn_bd_agent.html"
+  },
+  "img": "ot_chn_bd.jpg"
+}

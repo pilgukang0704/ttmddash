@@ -1,0 +1,19 @@
+{
+  "id": "sourcing_quality",
+  "name": "통합 품질관리",
+  "team": "소싱",
+  "group": "team",
+  "order": 40,
+  "desc": "생산국 진행 · 협력사 IRI · 불량 알람",
+  "cadence": "received",
+  "host": "GitHub",
+  "url": {
+    "type": "fixed",
+    "value": "https://pilgukang0704.github.io/ttmddash/teams/sourcing-quality-brief.html"
+  },
+  "freshness": {
+    "glob": "Total_Merchandising_Dashboard/Other_Teams/Sourcing_AI_Quality_Brief.html"
+  },
+  "img": "ot_sourcing_ai.jpg",
+  "hub": "IN: 소재·공장 리스크 / OUT: 제안 소재 사전 점검"
+}

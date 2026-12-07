@@ -1,0 +1,16 @@
+{
+  "id": "sales_ax",
+  "name": "리테일 AI 사이클",
+  "team": "영업",
+  "group": "team",
+  "order": 30,
+  "desc": "발주 → 배분 → 리오더 · 매장 액션",
+  "cadence": "realtime",
+  "host": "사내 로그인",
+  "url": {
+    "type": "fixed",
+    "value": "https://dcsai.fnf.co.kr/server/quick-dashboard/mlb-sales-ax"
+  },
+  "img": "ot_sales_ax.jpg",
+  "hub": "IN: 리오더·매장 반응 / OUT: 제안 아이템·물량"
+}

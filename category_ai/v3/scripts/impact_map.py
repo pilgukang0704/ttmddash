@@ -472,7 +472,14 @@ def main():
     for p, o in out.items():
         t = texts[p]
         for rp in o.get("auto") or []:
-            for m in re.finditer(rf"(?<![\d.,]){re.escape(rp['old'])}(?![\d])", t):
+            # 12/7: 숫자만 보고 바꾸다 시즌 코드(26F→28F)·날짜(11/29→14/29)·가격(49,000원)을 망가뜨림 → 그런 자리는 건너뜀,
+            #       같은 숫자가 문장에 두 번 이상이면 어느 쪽인지 모르므로 자동 교체하지 않는다(A? 로 사람이 봄)
+            ms = [m for m in re.finditer(rf"(?<![\d.,/:]){re.escape(rp['old'])}(?![\d/A-Za-z])(?!,\d)", t)]
+            pricey = re.search(r"price|tag|amt|krw|cny|원", str(rp.get("dep", "")), re.I)
+            ms = [m for m in ms if pricey or not re.match(r"\s?(원|위안|만원)", t[m.end():m.end() + 3])]
+            if len(ms) != 1:
+                continue
+            for m in ms:
                 for w in (0, 4, 8, 14):
                     a_, b_ = max(0, m.start() - w), min(len(t), m.end() + w)
                     if t.count(t[a_:b_]) == 1:

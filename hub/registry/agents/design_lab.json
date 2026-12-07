@@ -1,0 +1,19 @@
+{
+  "id": "design_lab",
+  "name": "DESIGN LAB",
+  "team": "디자인",
+  "group": "team",
+  "order": 10,
+  "desc": "발주 · 시장을 같은 라벨로 · 디자인 시뮬레이션",
+  "cadence": "received",
+  "host": "GitHub",
+  "url": {
+    "type": "fixed",
+    "value": "https://pilgukang0704.github.io/ttmddash/teams/design-lab.html"
+  },
+  "freshness": {
+    "glob": "Total_Merchandising_Dashboard/Other_Teams/Design_DESIGN_LAB_2.html"
+  },
+  "img": "ot_design_lab.jpg",
+  "hub": "IN: 디자인 방향 / OUT: 기회 디자인 → 시뮬레이션"
+}
