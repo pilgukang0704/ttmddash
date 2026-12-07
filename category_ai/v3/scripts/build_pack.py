@@ -889,7 +889,7 @@ def china_weekly_acc(item):
     p = ROOT / "cache/china_weekly.json"
     d = json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
     if not cat:
-        return None, {}, f"자료 없음 — 티몰 ACC 표에 이 카테고리 칸이 없음(acc_source.TMALL_CAT 에 {item} 없음)"
+        return None, {}, f"자료 없음 — 티몰 ACC 표에 이 카테고리 칸이 없음(티몰 ACC 표에 {disp(item)} 없음)"
     if not d.get("ACC_ALL_CAT_M"):
         return None, {}, "자료 없음 — cache/china_weekly.json 에 ACC 표가 없음(scripts/china_weekly.py 를 다시 돌린다)"
     strip = lambda h: re.sub(r"<[^>]+>", "", str(h or "")).replace("&nbsp;", " ").replace("&yen;", "¥").strip()
@@ -1704,7 +1704,7 @@ def common_axes(item, styles, ny, mkt, ig, comp, axis_tbl=None):
     sale_w = lambda s: s["reg"]["TTL"].get("sale", 0)
     la = next((a for a in (axis_tbl or []) if a["key"] == "LENGTH_NM"), None)
     len_note = LEN_NOTE_FIXED.get((item, CY, NY)) or (
-        f"{item} RAW 기장 미입력(0/TBA): {CY} {la['tba_cy_pct']}% · {NY_LBL} {la['tba_ny_pct']}%"
+        f"{disp(item)} RAW 기장 미입력(0/TBA): {CY} {la['tba_cy_pct']}% · {NY_LBL} {la['tba_ny_pct']}%"
         + (" → 참고만" if max(la["tba_cy_pct"], la["tba_ny_pct"]) >= 30 else "") if la else "RAW 기장 기준")
     axes = []
 
@@ -1987,6 +1987,18 @@ def write_md(p):
 
 
 # ═══ main ═══════════════════════════════════════════════════════
+def disp(item):
+    """12/7 화면 글자용 이름: ACC = DB_PRDT TYPE1(세 글자 코드 금지), 의류 = 한국어 이름"""
+    try:
+        import build_site as _bs
+        t = _bs.ACC_TYPE1.get(out_stem(item)) or _bs.ACC_TYPE1.get(item)
+        if t:
+            return t
+        return _bs.ITEMS.get(item) or ITEM_NAME.get(item) or item
+    except Exception:
+        return ITEM_NAME.get(item) or item
+
+
 def item_name(conn, item):
     """아이템 이름. 표(ITEM_NAME)에 없으면 상품 마스터의 이름을 쓴다."""
     if acc_grouped(item):                            # ACC 페이지 이름 = acc_groups.json pages[].title_ko(묶음 페이지는 절 이름까지)
@@ -2010,7 +2022,7 @@ def build_limits(item, info, ny, st, mkt, ig, comp):
     """데이터 한계 문구. 기본 시즌에서 모든 자료가 정상일 때는 예전과 같은 10줄이 나온다."""
     today = dt.date.today().isoformat()
     no_price = bool(ny) and not any(d.get("tag_price") for d in ny)
-    price_note = f" ({item} {NY} 정가 미입력)" if no_price else ""
+    price_note = f" ({disp(item)} {NY} 정가 미입력)" if no_price else ""
     lim = []
     if info["closed"]:
         lim.append(f"{CY}는 마감 시즌 — 판매율은 마감 주({source()['wk']}) 누적 기준. {LY}도 마감 주({info['ly_wk']}) 기준이라 "
@@ -2020,10 +2032,10 @@ def build_limits(item, info, ny, st, mkt, ig, comp):
     if info["plan_has_raw"]:
         lim.append(f"{NY}는 RAW 입력 진행 중 — 스타일 수(모델 수) 기준, 발주량은 미확정" + price_note)
     elif info["base_kind"] == "RAW":
-        lim.append(f"기획 시즌 {PLAN}: 기획 원장(RAW)에 {item} 스타일이 아직 없음 → 가장 최근 구성인 {NY} RAW {len(ny)}스타일을 "
+        lim.append(f"기획 시즌 {PLAN}: 기획 원장(RAW)에 {disp(item)} 스타일이 아직 없음 → 가장 최근 구성인 {NY} RAW {len(ny)}스타일을 "
                    f"기준 구성으로 사용. {PLAN} 기획 자체의 숫자는 없음" + price_note)
     else:
-        lim.append(f"기획 시즌 {PLAN}: RAW에 {item} 스타일이 없고 앞 시즌 RAW도 쓰지 않음(없거나 --base 로 판매 시즌 지정) → {CY}에 실제 입고된 {len(ny)}스타일을 기준 구성으로 사용"
+        lim.append(f"기획 시즌 {PLAN}: RAW에 {disp(item)} 스타일이 없고 앞 시즌 RAW도 쓰지 않음(없거나 --base 로 판매 시즌 지정) → {CY}에 실제 입고된 {len(ny)}스타일을 기준 구성으로 사용"
                    f"(기준 구성 = {CY} 실적, 판매 시즌과 구성이 같아 변화 값은 0)")
     if mkt.get("mlb_in_ranking"):
         lim.append(f"MLB 상품 {mkt['mlb_in_ranking']}개가 무신사 랭킹에 들어 있음(점수 점유 {mkt.get('mlb_share_pct')}%) → 무신사는 우리 상품을 포함한 '한국 온라인 시장 수요' 참고 지표")
@@ -2074,7 +2086,7 @@ def build_limits(item, info, ny, st, mkt, ig, comp):
         if ig["season_posts"] == 0 and not ig.get("before_posts"):
             lim.append("인스타 트렌드 게시물에 이 카테고리 없음")
     if item not in AXES:
-        lim.append(f"{item}는 전용 분석 축이 아직 없어 공통 축으로 계산(슬롯1·2는 아이템마다 뜻이 다름, 가격대는 넓은 구간)")
+        lim.append(f"{disp(item)}은(는) 전용 분석 축이 아직 없어 공통 축으로 계산(슬롯1·2는 아이템마다 뜻이 다름, 가격대는 넓은 구간)")
     return lim
 
 

@@ -493,6 +493,10 @@ def validate(item):
             bs = w.get("basis") or []
             if not 2 <= len(bs) <= 3:
                 errs.append(f"situation.why[{i}].basis 2~3줄 필요(현재 {len(bs)})")
+            for j, b in enumerate(bs):   # 12/7: 출처 이름만('자사 판매'·'경쟁사') 적어 화면 WHY 가 비던 것
+                b = str(b).strip()
+                if len(b) < 20 or (not re.search(r"\d", b) and len(b) < 40):   # 숫자 없는 근거는 40자 이상 문장(전략·회의 인용)만
+                    errs.append(f"situation.why[{i}].basis[{j}] 는 숫자와 비교 기준이 든 근거 문장이어야 함(출처 이름만 금지): '{b[:30]}'")
             evs = w.get("evidence") or []
             if len(evs) < 3:
                 errs.append(f"situation.why[{i}] 근거 3개 이상 필요(현재 {len(evs)})")

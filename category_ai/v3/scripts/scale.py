@@ -617,7 +617,10 @@ def augment(stem):
     jf, mf = ROOT / f"packs/{stem}.json", ROOT / f"packs/{stem}.md"
     pack = json.loads(jf.read_text(encoding="utf-8"))
     lf = apply_label_fix(stem, pack)
+    keep_v2 = (((pack["internal"].get("scale") or {}).get("category") or {}).get("acc_v2"))   # 12/7 ACC v2(acc_v2_attach.py) 결과는 다시 계산해도 남긴다
     pack["internal"]["scale"] = scale(pack)
+    if keep_v2:
+        pack["internal"]["scale"]["category"]["acc_v2"] = keep_v2
     jf.write_text(json.dumps(pack, ensure_ascii=False, default=str, indent=1), encoding="utf-8")
     md = mf.read_text(encoding="utf-8")
     head = "## 0. 큰 그림"
@@ -872,6 +875,20 @@ if __name__ == "__main__":
     if a and a[0] == "--alloc":
         for s in a[1:]:
             alloc_cli(s)
+    elif a and a[0] == "--alloc-v2":   # 12/7 ACC v2: 기간 판매 + 목표 기말 재고(scripts/acc_v2_attach.py). 기존 --alloc 출력은 그대로
+        import acc_v2_attach as V2
+        for s in [x for x in a[1:] if not x.startswith("--")]:
+            jf = ROOT / f"packs/{s}.json"
+            pk = json.loads(jf.read_text(encoding="utf-8"))
+            if "acc_v2" not in pk["internal"]["scale"]["category"]:
+                raise SystemExit(f"{s}: acc_v2 없음 — 먼저 python -X utf8 scripts/acc_v2_attach.py {s}")
+            A = V2.alloc_v2(pk, s)
+            V2.print_alloc(s, A)
+            if "--save" in a:   # acc_v2.alloc 만 다시 쓴다(쓰기 직전에 다시 읽음)
+                pk2 = json.loads(jf.read_text(encoding="utf-8"))
+                pk2["internal"]["scale"]["category"]["acc_v2"]["alloc"] = A
+                jf.write_text(json.dumps(pk2, ensure_ascii=False, default=str, indent=1), encoding="utf-8")
+                print(f"  → packs/{s}.json internal.scale.category.acc_v2.alloc")
     else:
         for s in a or ["DJ"]:
             augment(s)

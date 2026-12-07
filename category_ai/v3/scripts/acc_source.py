@@ -463,3 +463,175 @@ def fetch_acc(conn, alias, sales, ly, base, plan=None):
                        fetched_at=dt.datetime.now().strftime("%Y-%m-%d %H:%M"),
                        sql_source="acc_source.py (지역 컬럼은 pilgu/Category_analysis_detail/update_category_dashboard.py 의 의류 SQL 과 동일, 읽기 전용)")
     return out
+
+
+# ═══ v2(12/7): 기간 입고 대비 기간 판매 · 재고 주수 — 주간 원자료 ══════════════════════════════
+# 기존 fetch_acc()·이니셜 오더(acc_orders.py) 경로는 건드리지 않는다. 계산은 scripts/acc_v2_attach.py.
+# 지역 열(INFORMATION_SCHEMA 12/7 확인):
+#   한국   입고 ac_stor_qty_kor − ac_stor_qty_kor_mkt · 판매 ac_sale_(nml+ret)_qty_cns · 재고 STOCK_QTY(= WH_STOCK_QTY + SH_STOCK_QTY, 실제)
+#   중국   입고 ac_stor_qty_chn_local(기존 팩 숫자와 같은 열) · 판매 ac_sale_(nml+ret)_qty_chn · 재고 = 누적 입고 − 누적 판매(추정: DB_SCS_W 에 중국 재고 열 없음)
+#   동남아 등 입고 = 출고(ac_delv gvl + gvl_bb) · 판매 = HMD(gvl) + GB_SCS_W.AC_SALE_QTY · 재고 = GB_SCS_W.STOCK_QTY(유통사 실제 재고, HK·TW 포함)
+#   STOCK_QTY_KOR_ESTIMATED 는 12/7 확인 때 0 만 있어 쓰지 않는다. 동남아(GB)는 진행 중 시즌에 1주 늦게 들어온다 → 한 주 앞 날짜를 '지금'으로 본다.
+V2_REGS = ("KOR", "CHN", "SEA")
+
+
+def v2_dates(sales, ly, asof=None):
+    """주간 원자료를 읽을 날짜 구간. 창 직전 주보다 4주 앞부터(손실 보정용 직전 4주 평균)."""
+    asof = asof or FS.last_sunday()
+    cp, ce = window_weeks(sales)
+    lp, le = window_weeks(ly)
+    closed = asof >= ce
+    return dict(asof=asof, closed=closed, cy_pre=cp, cy_end=ce if closed else asof, ly_pre=lp, ly_end=le,
+                cy_from=cp - dt.timedelta(weeks=4), cy_to=max(ce if closed else asof, asof), ly_from=lp - dt.timedelta(weeks=4), ly_to=le)
+
+
+def sql_v2_weekly(parts, d):
+    ps = ",".join(f"'{p}'" for p in parts if re.fullmatch(r"[A-Z0-9]+", p))
+    rng = f"(a.end_dt BETWEEN DATE('{d['cy_from']}') AND DATE('{d['cy_to']}') OR a.end_dt BETWEEN DATE('{d['ly_from']}') AND DATE('{d['ly_to']}'))"
+    main = f"""SELECT a.part_cd, a.end_dt,
+        SUM(a.ac_stor_qty_kor - COALESCE(a.ac_stor_qty_kor_mkt,0))          AS kor_stor,
+        SUM(a.ac_sale_nml_qty_cns + a.ac_sale_ret_qty_cns)                  AS kor_sale,
+        SUM(a.sale_nml_qty_cns + a.sale_ret_qty_cns)                        AS kor_wk,
+        SUM(a.stock_qty)                                                    AS kor_stock,
+        SUM(a.wh_stock_qty)                                                 AS kor_wh,
+        SUM(a.sh_stock_qty)                                                 AS kor_sh,
+        SUM(a.ac_stor_qty_chn_local)                                        AS chn_stor,
+        SUM(a.ac_sale_nml_qty_chn + a.ac_sale_ret_qty_chn)                  AS chn_sale,
+        SUM(a.sale_nml_qty_chn + a.sale_ret_qty_chn)                        AS chn_wk,
+        SUM(a.ac_delv_nml_qty_gvl + a.ac_delv_ret_qty_gvl + a.ac_delv_nml_qty_gvl_bb + a.ac_delv_ret_qty_gvl_bb) AS sea_stor,
+        SUM(a.ac_sale_nml_qty_gvl + a.ac_sale_ret_qty_gvl)                  AS sea_sale_hmd,
+        SUM(a.sale_nml_qty_gvl + a.sale_ret_qty_gvl)                        AS sea_wk_hmd
+    FROM FNF.PRCS.DB_SCS_W a
+    WHERE a.brd_cd = 'M' AND a.part_cd IN ({ps}) AND {rng}
+    GROUP BY 1, 2"""
+    gb = f"""SELECT a.part_cd, a.end_dt, SUM(a.ac_sale_qty) AS gb_sale, SUM(a.sale_qty) AS gb_wk, SUM(a.stock_qty) AS gb_stock
+    FROM FNF.GLOBAL.GB_SCS_W a
+    WHERE a.brd_cd = 'M' AND a.part_cd IN ({ps}) AND {rng}
+    GROUP BY 1, 2"""
+    return main, gb
+
+
+def fetch_v2(conn, alias, sales, ly, parts_cy, parts_ly, asof=None):
+    """스타일 × 지역 × 주 원자료 → dict(meta, weeks, rows). rows[part][REG] = dict(stor, sale, wk, stock) 각 weeks 순서 목록(누적 입고·누적 판매·주 판매·재고)."""
+    sales, ly = FS.norm_season(sales), FS.norm_season(ly)
+    d = v2_dates(sales, ly, asof)
+    parts = sorted(set(parts_cy) | set(parts_ly))
+    main, gb = sql_v2_weekly(parts, d)
+    M = FS._run(conn, main)
+    G = {(p, e): (g1, g2, g3) for p, e, g1, g2, g3 in FS._run(conn, gb)}
+    weeks = sorted({e for _, e, *_ in M})
+    idx = {e: i for i, e in enumerate(weeks)}
+    n = len(weeks)
+    rows = {}
+    f = lambda v: float(v or 0)
+    for p, e, ks, kl, kw, kst, kwh, ksh, cs, cl, cw, ss, sl, sw in M:
+        i = idx[e]
+        R = rows.setdefault(p, {r: dict(stor=[0.0] * n, sale=[0.0] * n, wk=[0.0] * n, stock=[0.0] * n) for r in V2_REGS})
+        g1, g2, g3 = G.get((p, e), (0, 0, 0))
+        for r, vals in (("KOR", (ks, kl, kw, kst)), ("CHN", (cs, cl, cw, f(cs) - f(cl))), ("SEA", (ss, f(sl) + f(g1), f(sw) + f(g2), g3))):
+            for k, v in zip(("stor", "sale", "wk", "stock"), vals):
+                R[r][k][i] = round(f(v), 1)
+    out = dict(meta=dict(alias=alias, category=CATEGORY.get(alias), sales=sales, ly=ly, closed=d["closed"], asof=d["asof"].isoformat(),
+                         cy_window=[x.isoformat() for x in acc_window(sales)], ly_window=[x.isoformat() for x in acc_window(ly)],
+                         cy_pre=d["cy_pre"].isoformat(), cy_end=d["cy_end"].isoformat(), ly_pre=d["ly_pre"].isoformat(), ly_end=d["ly_end"].isoformat(),
+                         sea_lag_weeks=0 if d["closed"] else 1, parts_cy=sorted(parts_cy), parts_ly=sorted(parts_ly),
+                         stock_src=dict(KOR="DB_SCS_W.STOCK_QTY(= WH_STOCK_QTY + SH_STOCK_QTY) — 실제",
+                                        CHN="누적 입고(ac_stor_qty_chn_local) − 누적 판매(ac_sale_chn) — 추정(DB_SCS_W·GB_SCS_W 에 중국 재고 열 없음)",
+                                        SEA="GB_SCS_W.STOCK_QTY(유통사·HK·TW) — 실제"),
+                         fetched_at=dt.datetime.now().strftime("%Y-%m-%d %H:%M"),
+                         sql_source="acc_source.fetch_v2 (DB_SCS_W·GB_SCS_W, SELECT 만)"),
+               weeks=[w.isoformat() for w in weeks], rows=rows)
+    return out
+
+
+def v2_cache_path(alias, sales):
+    return Path(__file__).resolve().parents[1] / f"cache/acc_v2_{alias}_{FS.norm_season(sales)}.json"
+
+
+# ═══ v2: Premium(Oldmoney) 레퍼런스 · 이슈 상품 ═══════════════════════════════════════════
+PREMIUM_EXTRA_CODES = {"UBC": ["STRUCTURED BALLCAP"]}   # 럭셔리 볼캡은 거의 STRUCTURED BALLCAP 로 분류됨(12/7 확인: UNSTRUCTURED×Oldmoney 2개)
+PREMIUM_COLS = ("BRAND", "PRODUCT_NAME", "PRODUCT_NAME_KO", "PRICE_TEXT", "IMAGE_URL", "PRODUCT_URL", "ITEM_CODE", "DESIGN_TYPE", "DESIGN_TYPE_LABEL",
+                "MATERIAL", "COLOR", "SILHOUETTE", "PATTERN", "BAG_CARRY_STYLE", "BAG_STRUCTURE", "TOE_SHAPE", "HEEL_TYPE", "CATALOG_SEASON", "DESIGN_CONFIDENCE")
+
+
+def fetch_premium_ref(conn, alias, n=24):
+    """ORG_MLB_AX.V_BRAND_PRODUCT 의 LIFESTYLE5='Oldmoney' · PARENT_KIND='ACC' · 같은 ITEM_CODE 상품을 브랜드별로 돌아가며 n개."""
+    codes = list(MKT_CODES.get(alias) or [CATEGORY.get(alias, alias)])
+    extra = [c for c in PREMIUM_EXTRA_CODES.get(alias, []) if c not in codes]
+    codes += extra
+    ph = ",".join(["%s"] * len(codes))
+    cur = conn.cursor()
+    cur.execute(f"SELECT {', '.join(PREMIUM_COLS)} FROM FNF.ORG_MLB_AX.V_BRAND_PRODUCT "
+                f"WHERE LIFESTYLE5 = 'Oldmoney' AND PARENT_KIND = 'ACC' AND ITEM_CODE IN ({ph}) "
+                f"ORDER BY BRAND, DESIGN_CONFIDENCE DESC NULLS LAST, LAST_SEEN_AT DESC NULLS LAST, PRODUCT_ID", tuple(codes))
+    by = {}
+    for r in cur.fetchall():
+        x = {k.lower(): v for k, v in zip(PREMIUM_COLS, r) if v not in (None, "")}
+        by.setdefault(x.get("brand") or "?", []).append(x)
+    pick, i = [], 0
+    while len(pick) < n and any(len(v) > i for v in by.values()):
+        for b in sorted(by):
+            if len(by[b]) > i and len(pick) < n:
+                pick.append(by[b][i])
+        i += 1
+    for k, x in enumerate(pick):
+        x["id"] = f"pr:{k + 1}"
+        if "design_confidence" in x:
+            x["design_confidence"] = round(float(x["design_confidence"]), 2)
+    return dict(source="FNF.ORG_MLB_AX.V_BRAND_PRODUCT (LIFESTYLE5='Oldmoney', PARENT_KIND='ACC')", item_codes=codes,
+                extra_codes=extra or None,
+                extra_note=(f"럭셔리 볼캡은 대부분 {', '.join(extra)} 로 분류돼 있어 함께 가져옴" if extra else None),
+                rule=f"브랜드별로 돌아가며 1개씩(브랜드 안 순서 = 디자인 판정 확신도 높은 순 → 최근 본 순), 최대 {n}개",
+                brands_total={b: len(v) for b, v in sorted(by.items())}, n=len(pick),
+                by_brand=dict(sorted({b: sum(1 for x in pick if x.get("brand") == b) for b in by}.items())), items=pick)
+
+
+def fetch_issue(conn, alias, mk_window, ig_window, top=10):
+    """이슈 상품 — 무신사 랭킹 급상승(창 안 주를 앞·뒤 절반으로 나눠 가장 좋은 순위 비교, 앞에 없으면 21위로 봄) · 인스타 반응 상위(반응 수, 팔로워 대비 비율 함께)."""
+    codes = list(MKT_CODES.get(alias) or [CATEGORY.get(alias, alias)])
+    ph = ",".join(["%s"] * len(codes))
+    cur = conn.cursor()
+    cur.execute(f"""SELECT PERIOD_DATE::string, GOODS_NO::string, GOODS_NAME, BRAND_NAME, RANK, FINAL_PRICE, IMAGE_URL
+        FROM FNF.ORG_MLB_AX.MUSINSA_RANKING WHERE ITEM_CODE IN ({ph}) AND PERIOD_TYPE='weekly' AND PERIOD_DATE BETWEEN %s AND %s""",
+                (*codes, mk_window[0], mk_window[1]))
+    rows = cur.fetchall()
+    weeks = sorted({r[0][:10] for r in rows})
+    mus = dict(weeks=len(weeks), period=[weeks[0], weeks[-1]] if weeks else None, items=[])
+    if len(weeks) >= 2:
+        h = len(weeks) // 2
+        early, late = set(weeks[:h]), set(weeks[h:])
+        g = {}
+        for w, gno, nm, br, rk, px, img in rows:
+            x = g.setdefault(gno, dict(goods=gno, name=nm, brand=br, price=float(px) if px is not None else None, img=img, early=21, late=21, late_weeks=set()))
+            if w[:10] in early:
+                x["early"] = min(x["early"], int(rk))
+            else:
+                x["late"] = min(x["late"], int(rk))
+                x["late_weeks"].add(w[:10])
+        up = [dict(id=f"mu:{x['goods']}", goods=x["goods"], name=x["name"], brand=x["brand"], price=x["price"], img=x["img"],
+                   rank_early=x["early"] if x["early"] < 21 else None, rank_late=x["late"], jump=x["early"] - x["late"],
+                   new_entry=x["early"] >= 21, late_weeks=len(x["late_weeks"]))
+              for x in g.values() if x["late"] < 21 and x["early"] - x["late"] > 0]
+        up.sort(key=lambda x: (-x["jump"], x["rank_late"], -x["late_weeks"]))
+        mus.update(early_weeks=[weeks[0], weeks[h - 1]], late_weeks=[weeks[h], weeks[-1]], items=up[:top],
+                   rule="창 안 주를 앞·뒤 절반으로 나눠 상품별 가장 좋은 순위 비교. 오른 칸 수 = 앞 순위(앞에 없으면 21) − 뒤 순위. 많이 오른 순, 같으면 뒤 순위가 좋은 순")
+    else:
+        mus["note"] = "창 안 무신사 랭킹 주가 2주 미만 → 급상승을 셀 수 없음"
+    cur.execute(f"""SELECT i.POST_ID, MIN(i.PUBLISHED_DATE)::string, MIN(i.USERNAME), MIN(i.DESIGN_TYPE_LABEL), MIN(i.MEDIA_URL), MIN(i.PERMALINK),
+                           MAX(p.ENGAGEMENT_TOTAL), MAX(p.LIKE_COUNT), MAX(p.ACCOUNT_FOLLOWERS)
+        FROM FNF.ORG_MLB_AX.IG_TREND_ITEM i LEFT JOIN FNF.ORG_MLB_AX.IG_TREND_POST p ON p.POST_ID = i.POST_ID
+        WHERE i.ITEM_CODE IN ({ph}) AND i.IS_RELEASED AND i.PUBLISHED_DATE::date BETWEEN %s AND %s
+        GROUP BY 1""", (*codes, ig_window[0], ig_window[1]))
+    ig = []
+    for pid, d, u, dsg, media, link, eng, like, fol in cur.fetchall():
+        eng = float(eng or 0)
+        ig.append(dict(id=f"ig:{pid}", date=(d or "")[:10], user=u, design=dsg, img=media, url=link, eng=eng,
+                       like=float(like or 0), followers=float(fol) if fol else None,
+                       eng_per_1k_followers=round(eng / float(fol) * 1000, 1) if fol else None))
+    n_ig = len(ig)
+    ig.sort(key=lambda x: -x["eng"])
+    return dict(musinsa_surge=mus,
+                instagram_top=dict(posts=n_ig, period=list(ig_window), items=ig[:top],
+                                   rule="판매 창 안 게시물을 반응 수(좋아요+댓글 등, ENGAGEMENT_TOTAL) 큰 순으로. 팔로워 1천 명당 반응 수 함께"),
+                rednote=dict(status="없음", note="저장소·Snowflake 에 RedNote(샤오홍슈) 수집 자료 없음(12/7 확인: Trend_dashboard/tools/xiaohongshu-mcp 도구만 있고 수집분 없음)"),
+                item_codes=codes)
