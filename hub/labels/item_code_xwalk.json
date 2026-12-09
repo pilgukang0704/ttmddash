@@ -1,0 +1,1345 @@
+{
+ "xwalk_id": "item_code_xwalk_v1",
+ "version": 3,
+ "created_on": "2026-12-09",
+ "purpose": "대시보드 공통 ITEM_CODE(V_TREND_ITEM·V_BRAND_PRODUCT·V_MUSINSA_*) ↔ 사내 아이템 코드(FNF.PRCS.DB_PRDT.ITEM). 사내 ITEM 코드는 브랜드 공통(같은 코드 = 같은 이름, 12/09 확인)이라 브랜드(BRD_CD)는 뷰 V_ITEM_CODE_MAP 이 DB_PRDT 로 펼친다. 용품(가방·신발·모자·잡화)은 MLB 상품 마스터의 TYPE1(PRCS.DB_PRDT.TYPE1, 대시보드 아이템과 같은 체계)을 대표 대응으로 쓴다(사용자 결정 12/09). TYPE1 이 없는 다른 브랜드용으로 ITEM 대응은 보조로 남긴다.",
+ "roles": {
+  "primary": "이 ITEM_CODE 의 대표 사내 아이템(MLB 기준). ITEM_CODE 당 최대 1개",
+  "secondary": "같은 ITEM_CODE 에 함께 들어오는 사내 아이템(다른 브랜드 전용 코드 포함)"
+ },
+ "basis": {
+  "same_code": "코드가 같고 이름 뜻이 같음",
+  "musinsa_mlb_style_item": "V_MUSINSA_PRODUCT 의 MLB 상품에서 ITEM_CODE ↔ MLB_STYLE_ITEM 대응이 실제로 관측됨",
+  "name_draft": "상품명으로 확인되지 않아 초안으로 남김(사용자 확인 필요)",
+  "product_name_check": "사내 상품명(PRCS.DB_PRDT.PRDT_NM)을 직접 확인해 뜻이 맞음(12/09)",
+  "item_name": "사내 아이템명이 대시보드 아이템과 같은 뜻이고 상품명 표본이 반대 근거 없음"
+ },
+ "items": [
+  {
+   "item_code": "CT",
+   "map": [],
+   "note": "사내 코트 전용 코드 없음(BY 여성 버버리는 시험 상품 1건뿐이라 제외, 12/09 상품명 확인)"
+  },
+  {
+   "item_code": "DJ",
+   "map": [
+    [
+     "DJ",
+     "primary",
+     "same_code"
+    ],
+    [
+     "DH",
+     "secondary",
+     "product_name_check",
+     "반팔다운(V) — 다운 재킷"
+    ]
+   ]
+  },
+  {
+   "item_code": "DV",
+   "map": [
+    [
+     "DV",
+     "primary",
+     "same_code"
+    ],
+    [
+     "DM",
+     "secondary",
+     "product_name_check",
+     "다운망토 — 상품명은 다운 조끼"
+    ]
+   ]
+  },
+  {
+   "item_code": "PD",
+   "map": [
+    [
+     "PD",
+     "primary",
+     "same_code"
+    ]
+   ],
+   "note": "무신사 MLB 상품 중 충전재 패딩이 DJ·JP 로 등록된 사례 있음(MLB_STYLE_ITEM). 대시보드 PD 는 저로프트 퀼팅."
+  },
+  {
+   "item_code": "FD",
+   "map": [
+    [
+     "FD",
+     "primary",
+     "same_code"
+    ]
+   ]
+  },
+  {
+   "item_code": "JP",
+   "map": [
+    [
+     "JP",
+     "primary",
+     "same_code"
+    ],
+    [
+     "BD",
+     "secondary",
+     "name_draft",
+     "보드점퍼(I) — 스노보드 재킷, DJ 일 수도 있음"
+    ]
+   ]
+  },
+  {
+   "item_code": "WJ",
+   "map": [
+    [
+     "WJ",
+     "primary",
+     "same_code"
+    ],
+    [
+     "WX",
+     "secondary",
+     "product_name_check",
+     "방수자켓(X) 3L·GTX"
+    ],
+    [
+     "SS",
+     "secondary",
+     "product_name_check",
+     "소프트쉘 자켓"
+    ],
+    [
+     "FJ",
+     "secondary",
+     "product_name_check",
+     "소프트 자켓(X) — 아노락·경량 셸"
+    ]
+   ]
+  },
+  {
+   "item_code": "JK",
+   "map": [
+    [
+     "JK",
+     "primary",
+     "same_code"
+    ]
+   ]
+  },
+  {
+   "item_code": "DK",
+   "map": [
+    [
+     "DK",
+     "primary",
+     "same_code"
+    ]
+   ]
+  },
+  {
+   "item_code": "KC",
+   "map": [
+    [
+     "KC",
+     "primary",
+     "same_code"
+    ],
+    [
+     "KT",
+     "secondary",
+     "product_name_check",
+     "니트(M) — 상품명이 가디건"
+    ]
+   ]
+  },
+  {
+   "item_code": "VT",
+   "map": [
+    [
+     "VT",
+     "primary",
+     "same_code"
+    ],
+    [
+     "KV",
+     "secondary",
+     "product_name_check",
+     "니트베스트 — 스웨터 베스트"
+    ]
+   ]
+  },
+  {
+   "item_code": "HD",
+   "map": [
+    [
+     "HD",
+     "primary",
+     "same_code"
+    ]
+   ]
+  },
+  {
+   "item_code": "MT",
+   "map": [
+    [
+     "MT",
+     "primary",
+     "same_code"
+    ]
+   ]
+  },
+  {
+   "item_code": "RS",
+   "map": [
+    [
+     "RS",
+     "primary",
+     "same_code"
+    ]
+   ]
+  },
+  {
+   "item_code": "KP",
+   "map": [
+    [
+     "KP",
+     "primary",
+     "same_code"
+    ]
+   ]
+  },
+  {
+   "item_code": "TS",
+   "map": [
+    [
+     "TS",
+     "primary",
+     "same_code"
+    ],
+    [
+     "RL",
+     "secondary",
+     "product_name_check",
+     "긴팔티셔츠"
+    ],
+    [
+     "RT",
+     "secondary",
+     "name_draft",
+     "라운드티(V·X) — 상품명으로 확인 못함"
+    ],
+    [
+     "ZT",
+     "secondary",
+     "product_name_check",
+     "집업티 — 반집업 티셔츠"
+    ]
+   ]
+  },
+  {
+   "item_code": "TO",
+   "map": [
+    [
+     "TO",
+     "primary",
+     "same_code"
+    ],
+    [
+     "SL",
+     "secondary",
+     "product_name_check",
+     "슬리브리스"
+    ]
+   ]
+  },
+  {
+   "item_code": "PQ",
+   "map": [
+    [
+     "PQ",
+     "primary",
+     "same_code"
+    ],
+    [
+     "TL",
+     "secondary",
+     "product_name_check",
+     "긴팔카라티셔츠"
+    ],
+    [
+     "KU",
+     "secondary",
+     "product_name_check",
+     "니트반팔티셔츠 — 상품명이 니트 반팔 폴로"
+    ]
+   ]
+  },
+  {
+   "item_code": "TK",
+   "map": [
+    [
+     "TK",
+     "primary",
+     "same_code"
+    ],
+    [
+     "BR",
+     "secondary",
+     "product_name_check",
+     "브라탑(운동용 브라형 상의)"
+    ]
+   ]
+  },
+  {
+   "item_code": "WS",
+   "map": [
+    [
+     "WS",
+     "primary",
+     "same_code"
+    ]
+   ]
+  },
+  {
+   "item_code": "DR",
+   "map": [
+    [
+     "DR",
+     "primary",
+     "same_code"
+    ]
+   ]
+  },
+  {
+   "item_code": "BS",
+   "map": [
+    [
+     "BS",
+     "primary",
+     "same_code"
+    ]
+   ]
+  },
+  {
+   "item_code": "TR",
+   "map": [
+    [
+     "TR",
+     "primary",
+     "same_code"
+    ]
+   ]
+  },
+  {
+   "item_code": "OP",
+   "map": [
+    [
+     "OP",
+     "primary",
+     "same_code"
+    ],
+    [
+     "KO",
+     "secondary",
+     "product_name_check",
+     "니트원피스"
+    ]
+   ]
+  },
+  {
+   "item_code": "DD",
+   "map": [
+    [
+     "DD",
+     "primary",
+     "same_code"
+    ]
+   ]
+  },
+  {
+   "item_code": "PT",
+   "map": [
+    [
+     "PT",
+     "primary",
+     "same_code"
+    ],
+    [
+     "KB",
+     "secondary",
+     "product_name_check",
+     "니트 팬츠(M) — 상품명에 니트 스커트·쇼츠도 섞임"
+    ],
+    [
+     "SN",
+     "secondary",
+     "item_name",
+     "스웨트팬츠"
+    ]
+   ]
+  },
+  {
+   "item_code": "TP",
+   "map": [
+    [
+     "TP",
+     "primary",
+     "same_code"
+    ]
+   ]
+  },
+  {
+   "item_code": "WP",
+   "map": [
+    [
+     "WP",
+     "primary",
+     "same_code"
+    ],
+    [
+     "DN",
+     "secondary",
+     "product_name_check",
+     "다운팬츠"
+    ],
+    [
+     "BP",
+     "secondary",
+     "product_name_check",
+     "보드·스키 팬츠"
+    ]
+   ]
+  },
+  {
+   "item_code": "DP",
+   "map": [
+    [
+     "DP",
+     "primary",
+     "same_code"
+    ]
+   ]
+  },
+  {
+   "item_code": "LG",
+   "map": [
+    [
+     "LG",
+     "primary",
+     "same_code"
+    ]
+   ]
+  },
+  {
+   "item_code": "SP",
+   "map": [
+    [
+     "SP",
+     "primary",
+     "same_code"
+    ],
+    [
+     "TB",
+     "secondary",
+     "product_name_check",
+     "트레이닝 숏팬츠"
+    ],
+    [
+     "KN",
+     "secondary",
+     "item_name",
+     "니트숏팬츠"
+    ]
+   ]
+  },
+  {
+   "item_code": "SM",
+   "map": [
+    [
+     "SM",
+     "primary",
+     "same_code"
+    ],
+    [
+     "DT",
+     "secondary",
+     "product_name_check",
+     "데님반바지"
+    ],
+    [
+     "DB",
+     "secondary",
+     "item_name",
+     "다운쇼츠"
+    ],
+    [
+     "SR",
+     "secondary",
+     "product_name_check",
+     "스코트(skort 는 SM 경로)"
+    ]
+   ]
+  },
+  {
+   "item_code": "DS",
+   "map": [
+    [
+     "DS",
+     "primary",
+     "same_code"
+    ]
+   ]
+  },
+  {
+   "item_code": "SK",
+   "map": [
+    [
+     "SK",
+     "primary",
+     "same_code"
+    ],
+    [
+     "KS",
+     "secondary",
+     "item_name",
+     "니트스커트"
+    ],
+    [
+     "DI",
+     "secondary",
+     "item_name",
+     "다운스커트"
+    ]
+   ]
+  },
+  {
+   "item_code": "SW",
+   "map": [
+    [
+     "SW",
+     "primary",
+     "same_code"
+    ],
+    [
+     "SB",
+     "secondary",
+     "product_name_check",
+     "스윔웨어 하의"
+    ],
+    [
+     "SZ",
+     "secondary",
+     "product_name_check",
+     "스윔웨어 세트"
+    ]
+   ]
+  },
+  {
+   "item_code": "CP66",
+   "map": [
+    [
+     "CP",
+     "primary",
+     "product_name_check",
+     "MLB 볼캡 라인 — CP 상품명이 스트럭처·언스트럭처 볼캡"
+    ]
+   ]
+  },
+  {
+   "item_code": "CP77",
+   "map": [
+    [
+     "CP",
+     "primary",
+     "product_name_check",
+     "MLB 볼캡 라인 — CP 상품명이 스트럭처·언스트럭처 볼캡"
+    ]
+   ]
+  },
+  {
+   "item_code": "STRUCTURED BALLCAP",
+   "map": [
+    [
+     "CP",
+     "primary",
+     "musinsa_mlb_style_item"
+    ],
+    [
+     "WR",
+     "secondary",
+     "name_draft",
+     "와이어캡(I) — 메시 와이어캡, MESH CAP 일 수도 있음"
+    ]
+   ]
+  },
+  {
+   "item_code": "UNSTRUCTURED BALLCAP",
+   "map": [
+    [
+     "CP",
+     "primary",
+     "musinsa_mlb_style_item"
+    ]
+   ]
+  },
+  {
+   "item_code": "SNAPBACK",
+   "map": [
+    [
+     "CP",
+     "primary",
+     "product_name_check",
+     "사내 스냅백 전용 코드 없음, 볼캡(CP)"
+    ]
+   ]
+  },
+  {
+   "item_code": "ETC CAP",
+   "map": [
+    [
+     "CB",
+     "primary",
+     "product_name_check",
+     "CB 상품명에 헌팅캡·뉴스보이캡"
+    ],
+    [
+     "CP",
+     "secondary",
+     "name_draft",
+     "기타 캡 중 볼캡형"
+    ]
+   ]
+  },
+  {
+   "item_code": "MESH CAP",
+   "map": [
+    [
+     "MC",
+     "primary",
+     "item_name",
+     "메시캡"
+    ]
+   ]
+  },
+  {
+   "item_code": "HAT",
+   "map": [
+    [
+     "HT",
+     "primary",
+     "musinsa_mlb_style_item"
+    ]
+   ]
+  },
+  {
+   "item_code": "BEANIE",
+   "map": [
+    [
+     "BN",
+     "primary",
+     "musinsa_mlb_style_item"
+    ]
+   ]
+  },
+  {
+   "item_code": "BERET",
+   "map": [
+    [
+     "CB",
+     "primary",
+     "product_name_check",
+     "여성 베레모(베레모·헌팅캡)"
+    ]
+   ]
+  },
+  {
+   "item_code": "WINTER CAP",
+   "map": [
+    [
+     "WM",
+     "primary",
+     "musinsa_mlb_style_item"
+    ]
+   ]
+  },
+  {
+   "item_code": "SUN CAP",
+   "map": [
+    [
+     "SC",
+     "primary",
+     "musinsa_mlb_style_item"
+    ]
+   ]
+  },
+  {
+   "item_code": "SNEAKERS",
+   "map": [
+    [
+     "CV",
+     "primary",
+     "product_name_check",
+     "캔버스화 — 베이스 로우·클럽 코트 등 로우 스니커"
+    ],
+    [
+     "SX",
+     "secondary",
+     "product_name_check",
+     "스니커즈 — MLB 는 청키·라이너·메리제인 스니커 라인"
+    ]
+   ]
+  },
+  {
+   "item_code": "CHUNKY",
+   "map": [
+    [
+     "SH",
+     "primary",
+     "product_name_check",
+     "SH 226개 중 청키 162개"
+    ]
+   ]
+  },
+  {
+   "item_code": "LINER",
+   "map": [
+    [
+     "SX",
+     "primary",
+     "product_name_check",
+     "'라이너' 상품 105개 모두 SX(스니커즈)"
+    ]
+   ]
+  },
+  {
+   "item_code": "RUNNER",
+   "map": [
+    [
+     "RN",
+     "primary",
+     "product_name_check",
+     "RN 54개 중 러너 42개"
+    ]
+   ]
+  },
+  {
+   "item_code": "OUTDOOR",
+   "map": [
+    [
+     "SH",
+     "secondary",
+     "product_name_check",
+     "X(디스커버리) 하이킹·트레킹화가 SH 에 있음. MLB 는 아웃도어화 없음"
+    ]
+   ]
+  },
+  {
+   "item_code": "DRESS SHOES",
+   "map": [],
+   "note": "사내 구두 코드·TYPE1 없음. MLB 메리제인은 스니커 구조(SX·SD) → SNEAKERS 쪽"
+  },
+  {
+   "item_code": "SUMMER SHOES",
+   "map": [
+    [
+     "SD",
+     "primary",
+     "product_name_check",
+     "샌들"
+    ],
+    [
+     "LP",
+     "secondary",
+     "product_name_check",
+     "슬리퍼·슬라이드"
+    ],
+    [
+     "SQ",
+     "secondary",
+     "product_name_check",
+     "아쿠아 슈즈 — 뮬·레인부츠 섞임"
+    ],
+    [
+     "MU",
+     "secondary",
+     "product_name_check",
+     "뮬"
+    ]
+   ]
+  },
+  {
+   "item_code": "WINTER SHOES",
+   "map": [
+    [
+     "WB",
+     "primary",
+     "product_name_check",
+     "방한화 — 패딩 부츠·퍼 뮬"
+    ]
+   ]
+  },
+  {
+   "item_code": "BACKPACK",
+   "map": [
+    [
+     "BK",
+     "primary",
+     "product_name_check",
+     "백팩"
+    ]
+   ]
+  },
+  {
+   "item_code": "CROSS BAG",
+   "map": [
+    [
+     "CR",
+     "primary",
+     "product_name_check",
+     "크로스백"
+    ],
+    [
+     "MR",
+     "secondary",
+     "product_name_check",
+     "메신저백"
+    ]
+   ]
+  },
+  {
+   "item_code": "HIPSACK",
+   "map": [
+    [
+     "HS",
+     "primary",
+     "product_name_check",
+     "힙색"
+    ],
+    [
+     "TA",
+     "secondary",
+     "product_name_check",
+     "벨트백"
+    ],
+    [
+     "FN",
+     "secondary",
+     "product_name_check",
+     "패니팩"
+    ]
+   ]
+  },
+  {
+   "item_code": "HOBO BAG",
+   "map": [
+    [
+     "BQ",
+     "primary",
+     "product_name_check",
+     "숄더백 — MLB BQ 상품명 대부분 호보백"
+    ]
+   ]
+  },
+  {
+   "item_code": "TOTE BAG",
+   "map": [
+    [
+     "OR",
+     "primary",
+     "musinsa_mlb_style_item"
+    ],
+    [
+     "TG",
+     "secondary",
+     "product_name_check",
+     "토드백 — 빅백·쇼퍼"
+    ],
+    [
+     "EC",
+     "secondary",
+     "product_name_check",
+     "에코백"
+    ]
+   ]
+  },
+  {
+   "item_code": "BUCKET BAG",
+   "map": [
+    [
+     "BM",
+     "primary",
+     "product_name_check",
+     "버킷백"
+    ]
+   ]
+  },
+  {
+   "item_code": "BOSTON BAG",
+   "map": [
+    [
+     "BW",
+     "primary",
+     "product_name_check",
+     "보스톤백"
+    ],
+    [
+     "GY",
+     "secondary",
+     "product_name_check",
+     "짐백 — 보스턴·더플"
+    ]
+   ]
+  },
+  {
+   "item_code": "SLING BAG",
+   "map": [
+    [
+     "SG",
+     "secondary",
+     "product_name_check",
+     "슬링백(X 등) — MLB 코드 없음"
+    ],
+    [
+     "BZ",
+     "secondary",
+     "product_name_check",
+     "바디백(X)"
+    ]
+   ]
+  },
+  {
+   "item_code": "ETC BAG",
+   "map": [
+    [
+     "BG",
+     "primary",
+     "product_name_check",
+     "가방(일반) — MLB 는 여러 형태"
+    ],
+    [
+     "EB",
+     "secondary",
+     "product_name_check",
+     "기타가방"
+    ],
+    [
+     "UB",
+     "secondary",
+     "product_name_check",
+     "보조가방(I)"
+    ],
+    [
+     "RB",
+     "secondary",
+     "product_name_check",
+     "라켓백·짐색(ST)"
+    ]
+   ]
+  },
+  {
+   "item_code": "SOCKS",
+   "map": [
+    [
+     "SO",
+     "primary",
+     "item_name",
+     "양말"
+    ]
+   ]
+  },
+  {
+   "item_code": "GLOVES",
+   "map": [
+    [
+     "GL",
+     "primary",
+     "product_name_check",
+     "장갑"
+    ],
+    [
+     "AG",
+     "secondary",
+     "item_name",
+     "장갑(V)"
+    ]
+   ]
+  },
+  {
+   "item_code": "MUFFLER",
+   "map": [
+    [
+     "MF",
+     "primary",
+     "product_name_check",
+     "머플러"
+    ],
+    [
+     "AM",
+     "secondary",
+     "product_name_check",
+     "머플러"
+    ],
+    [
+     "DC",
+     "secondary",
+     "product_name_check",
+     "다운·패딩 머플러"
+    ],
+    [
+     "MS",
+     "secondary",
+     "product_name_check",
+     "멀티스카프 — 넥워머"
+    ]
+   ]
+  },
+  {
+   "item_code": "MASK",
+   "map": [
+    [
+     "MK",
+     "primary",
+     "product_name_check",
+     "마스크"
+    ]
+   ]
+  },
+  {
+   "item_code": "POUCH",
+   "map": [
+    [
+     "PO",
+     "primary",
+     "product_name_check",
+     "파우치(파우치 키링 포함)"
+    ]
+   ]
+  },
+  {
+   "item_code": "SUNGLASS",
+   "map": [
+    [
+     "GA",
+     "primary",
+     "product_name_check",
+     "선글라스"
+    ]
+   ]
+  },
+  {
+   "item_code": "JEWELLERY",
+   "map": [
+    [
+     "JA",
+     "primary",
+     "product_name_check",
+     "목걸이"
+    ],
+    [
+     "JB",
+     "secondary",
+     "product_name_check",
+     "팔찌"
+    ],
+    [
+     "JC",
+     "secondary",
+     "product_name_check",
+     "귀걸이"
+    ],
+    [
+     "JD",
+     "secondary",
+     "product_name_check",
+     "반지"
+    ]
+   ]
+  },
+  {
+   "item_code": "ARM COVER",
+   "map": [
+    [
+     "ML",
+     "primary",
+     "product_name_check",
+     "토시(쿨토시)"
+    ]
+   ]
+  },
+  {
+   "item_code": "KEYRING",
+   "map": [
+    [
+     "ET",
+     "primary",
+     "product_name_check",
+     "기타 — MLB ET 상품명 대부분 키링·백참"
+    ]
+   ]
+  },
+  {
+   "item_code": "ETC ACC",
+   "map": [
+    [
+     "ET",
+     "primary",
+     "product_name_check",
+     "기타"
+    ],
+    [
+     "AC",
+     "secondary",
+     "product_name_check",
+     "기타소품류 — 귀마개·팔토시"
+    ],
+    [
+     "HB",
+     "secondary",
+     "product_name_check",
+     "헤드밴드"
+    ]
+   ]
+  }
+ ],
+ "unmapped_company_items": [
+  {
+   "item": "AZ",
+   "reason": "상하의 세트 — 구성품이 여러 아이템이라 한 ITEM_CODE 로 매핑 불가"
+  },
+  {
+   "item": "S1",
+   "reason": "반팔티 & 스웨트팬츠 세트"
+  },
+  {
+   "item": "S2",
+   "reason": "맨투맨 세트"
+  },
+  {
+   "item": "S5",
+   "reason": "트레이닝 세트"
+  },
+  {
+   "item": "S6",
+   "reason": "나시티 & 반바지 세트"
+  },
+  {
+   "item": "BV",
+   "reason": "베이비(유아 전용 분류)"
+  },
+  {
+   "item": "FU",
+   "reason": "모피제품 — 형태가 코트·재킷·소품으로 갈림, 디자인 타입으로 판단"
+  },
+  {
+   "item": "LE",
+   "reason": "가죽제품 — 형태 불명, 디자인 타입으로 판단"
+  },
+  {
+   "item": "WT",
+   "reason": "윈드티셔츠(ST) — 상의/아우터 경계, 확인 필요"
+  },
+  {
+   "item": "GG",
+   "reason": "고글 — 대시보드 대상 아님"
+  },
+  {
+   "item": "HL",
+   "reason": "헬멧 — 대시보드 대상 아님"
+  },
+  {
+   "item": "PE",
+   "reason": "PET 용품 — 대시보드 대상 아님"
+  },
+  {
+   "item": "PR",
+   "reason": "보호대 — 대시보드 대상 아님"
+  },
+  {
+   "item": "LL",
+   "reason": "볼(스포츠 용품)"
+  },
+  {
+   "item": "RK",
+   "reason": "라켓(스포츠 용품)"
+  },
+  {
+   "item": "HH",
+   "reason": "캐리어(하드케이스) — 대시보드 가방 키 없음"
+  },
+  {
+   "item": "LS",
+   "reason": "캐리어(소프트케이스)"
+  },
+  {
+   "item": "TW",
+   "reason": "타올"
+  },
+  {
+   "item": "BY",
+   "reason": "여성 버버리 — 상품 1건, 이름은 숏패딩 재연용(시험성 코드)"
+  },
+  {
+   "item": "DO",
+   "reason": "다운탑 — 시험 상품 1건뿐"
+  },
+  {
+   "item": "BL",
+   "reason": "블라우스 — 시험 전송 상품 1건뿐"
+  },
+  {
+   "item": "CL",
+   "reason": "클러치 — 드롭된 스타일 1건뿐"
+  }
+ ],
+ "updated_on": "2026-12-09",
+ "type1_policy": {
+  "scope": "PARENT_PRDT_KIND_CD = 'A'(용품). 값은 DB_PRDT.TYPE1 원문 그대로(표기 변형 포함), 목록 첫 값이 primary.",
+  "decided_on": "2026-12-09"
+ },
+ "type1_map": {
+  "UNSTRUCTURED BALLCAP": [
+   "UnstructuredBallCap",
+   "Unstructured BallCap",
+   "UntructuredBallCap"
+  ],
+  "STRUCTURED BALLCAP": [
+   "Structured BallCap"
+  ],
+  "CP66": [
+   "CP66"
+  ],
+  "CP77": [
+   "CP77"
+  ],
+  "SNAPBACK": [
+   "SNAPBACK"
+  ],
+  "ETC CAP": [
+   "ETC CAP"
+  ],
+  "MESH CAP": [
+   "MESH CAP"
+  ],
+  "HAT": [
+   "HAT",
+   "BUCKET HAT"
+  ],
+  "BEANIE": [
+   "BEANIE",
+   "MID BEANIE"
+  ],
+  "BERET": [
+   "BERET"
+  ],
+  "WINTER CAP": [
+   "WINTER CAP"
+  ],
+  "SUN CAP": [
+   "SUN CAP"
+  ],
+  "SNEAKERS": [
+   "SNEAKERS"
+  ],
+  "CHUNKY": [
+   "CHUNKY",
+   "B.CHUNKY",
+   "CHUNKY CLASSIC"
+  ],
+  "LINER": [
+   "LINER",
+   "CHUNKY LINER"
+  ],
+  "RUNNER": [
+   "RUNNER",
+   "CHUNKY JOGGER",
+   "CHUNKY RUNNER"
+  ],
+  "OUTDOOR": [
+   "OUTDOOR"
+  ],
+  "SUMMER SHOES": [
+   "SUMMER SHOES",
+   "SANDAL",
+   "SLIPPER"
+  ],
+  "WINTER SHOES": [
+   "WINTER SHOES"
+  ],
+  "BACKPACK": [
+   "BACKPACK"
+  ],
+  "CROSS BAG": [
+   "CROSS BAG",
+   "CROSS"
+  ],
+  "HIPSACK": [
+   "HIPSACK"
+  ],
+  "HOBO BAG": [
+   "HOBO BAG",
+   "HOBO"
+  ],
+  "TOTE BAG": [
+   "TOTE BAG",
+   "TOTE"
+  ],
+  "BUCKET BAG": [
+   "BUCKET BAG",
+   "BUCKET"
+  ],
+  "BOSTON BAG": [
+   "BOSTON BAG"
+  ],
+  "SLING BAG": [
+   "SLING BAG"
+  ],
+  "ETC BAG": [
+   "ETC BAG"
+  ],
+  "SOCKS": [
+   "SOCKS"
+  ],
+  "GLOVES": [
+   "GLOVES"
+  ],
+  "MUFFLER": [
+   "MUFFLER"
+  ],
+  "MASK": [
+   "MASK"
+  ],
+  "POUCH": [
+   "POUCH"
+  ],
+  "SUNGLASS": [
+   "SUNGLASS"
+  ],
+  "JEWELLERY": [
+   "JEWELLERY"
+  ],
+  "ARM COVER": [
+   "ARM COVER"
+  ],
+  "KEYRING": [
+   "KEYRING"
+  ],
+  "ETC ACC": [
+   "ETC ACC"
+  ]
+ },
+ "type1_excluded": [
+  {
+   "type1": "ON",
+   "reason": "ST 용품의 구분값(아이템 아님)"
+  },
+  {
+   "type1": "OFF",
+   "reason": "ST 용품의 구분값(아이템 아님)"
+  },
+  {
+   "type1": "60th",
+   "reason": "ST 60주년 기획 구분값(아이템 아님)"
+  }
+ ]
+}

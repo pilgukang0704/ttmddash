@@ -1,15 +1,16 @@
 -- V_LABEL_ALIGNMENT_GAP: 손으로 쓴 뷰(생성기 대상 아님). 2026-12-07 Brand TMD_REQUEST 2-5.
 -- 네 소스(Brand·Trend·Musinsa) 라벨 중 공통 묶음표(LABEL_MAP)에 연결되지 않는 (ITEM_CODE, DESIGN_TYPE_KEY) 조합. 0행이 정상.
+-- 12/9: 소스 ITEM_CODE 가 사내 아이템 대응표(ITEM_CODE_XWALK)에 없으면 ITEM_CODE_NOT_MAPPED 행(DESIGN_TYPE_KEY = (아이템)).
 -- 12/7 LIFESTYLE5_DECISION 3번: Brand 그룹이 LIFESTYLE5 대응표에 없으면(그룹 이름 변경·새 그룹) BRAND 행으로 함께 표시.
 CREATE OR REPLACE VIEW FNF.ORG_MLB_AX.V_LABEL_ALIGNMENT_GAP (
     SOURCE             COMMENT '출처 뷰: BRAND(V_BRAND_PRODUCT.DESIGN_TYPE_KEY) · TREND(V_TREND_ITEM.DESIGN_TYPE_KEY) · MUSINSA(V_MUSINSA_PRODUCT.VLM_DESIGN_TYPE_KEY)',
     ITEM_CODE          COMMENT '소스 행의 MLB 아이템 코드. 라이프스타일 행은 (LIFESTYLE)',
     DESIGN_TYPE_KEY    COMMENT '소스 행의 Design Type 전체 키(LABEL_MAP.TERM_KEY 와 조인되지 않은 값). 라이프스타일 행은 Brand 그룹 이름(V_BRAND_PRODUCT.LIFESTYLE) · 브랜드',
-    GAP_TYPE           COMMENT '어긋난 이유: ITEM_NOT_IN_MAP(아이템 코드가 묶음표에 없음) · TERM_NOT_IN_DICTIONARY(용어가 ONTOLOGY_TERM 에 없음) · PAIR_NOT_MAPPED(용어는 있으나 이 아이템 묶음 없음) · LIFESTYLE_GROUP_NOT_MAPPED(Brand 그룹이 LIFESTYLE5 대응표에 없음 → hub/labels/lifestyle5_group_map.json 에 추가 후 load_brand_lifestyle5.py)',
+    GAP_TYPE           COMMENT '어긋난 이유: ITEM_NOT_IN_MAP(아이템 코드가 묶음표에 없음) · TERM_NOT_IN_DICTIONARY(용어가 ONTOLOGY_TERM 에 없음) · PAIR_NOT_MAPPED(용어는 있으나 이 아이템 묶음 없음) · LIFESTYLE_GROUP_NOT_MAPPED(Brand 그룹이 LIFESTYLE5 대응표에 없음 → hub/labels/lifestyle5_group_map.json 에 추가 후 load_brand_lifestyle5.py) · ITEM_CODE_NOT_MAPPED(아이템 코드가 사내 아이템 대응표 ITEM_CODE_XWALK 에 없음 → hub/labels/item_code_xwalk.json 에 추가 후 load_label_tables.py)',
     ROW_COUNT          COMMENT '이 조합의 소스 행 수',
     NEW_ROW_COUNT      COMMENT '최근 7일 신규 행 수(Brand=FIRST_SEEN_AT, Trend=PUBLISHED_DATE, Musinsa=VLM_LABELED_AT 기준)',
     LAST_SEEN          COMMENT '이 조합이 가장 최근 나온 시각(위 기준 열의 최대값)'
-) COMMENT = '[용도] 라벨 정렬 감시. 소스 라벨이 공통 묶음표 LABEL_MAP 에 연결되지 않는 조합. [1행 =] 출처 × 아이템 × Design Type. [정상] 0행. [갱신] 조회 시 계산. [조치] hub/labels/build_label_map_v*.py 로 묶음 배정 후 load_label_tables.py 재적재. [원본] V_BRAND_PRODUCT · V_TREND_ITEM · V_MUSINSA_PRODUCT, ONTOLOGY_TERM, LABEL_MAP'
+) COMMENT = '[용도] 라벨 정렬 감시. 소스 라벨이 공통 묶음표 LABEL_MAP 에 연결되지 않는 조합. [1행 =] 출처 × 아이템 × Design Type. [정상] 0행. [갱신] 조회 시 계산. [조치] hub/labels/build_label_map_v*.py 로 묶음 배정 후 load_label_tables.py 재적재. [원본] V_BRAND_PRODUCT · V_TREND_ITEM · V_MUSINSA_PRODUCT, ONTOLOGY_TERM, LABEL_MAP, ITEM_CODE_XWALK'
 AS
 WITH src AS (
     SELECT 'BRAND' AS SOURCE, ITEM_CODE, DESIGN_TYPE_KEY, FIRST_SEEN_AT::TIMESTAMP_NTZ AS TS
@@ -38,6 +39,19 @@ SELECT 'BRAND', '(LIFESTYLE)', COALESCE(LIFESTYLE, '(없음)') || ' · ' || BRAN
        COUNT(*), COUNT_IF(FIRST_SEEN_AT::TIMESTAMP_NTZ >= DATEADD(day, -7, CURRENT_DATE())), MAX(FIRST_SEEN_AT::TIMESTAMP_NTZ)
 FROM FNF.ORG_MLB_AX.V_BRAND_PRODUCT
 WHERE LIFESTYLE5 IS NULL
-GROUP BY LIFESTYLE, BRAND;
+GROUP BY LIFESTYLE, BRAND
+UNION ALL
+SELECT s.SOURCE, s.ITEM_CODE, '(아이템)', 'ITEM_CODE_NOT_MAPPED',
+       COUNT(*), COUNT_IF(s.TS >= DATEADD(day, -7, CURRENT_DATE())), MAX(s.TS)
+FROM (
+    SELECT 'BRAND' AS SOURCE, ITEM_CODE, FIRST_SEEN_AT::TIMESTAMP_NTZ AS TS FROM FNF.ORG_MLB_AX.V_BRAND_PRODUCT
+    UNION ALL
+    SELECT 'TREND', ITEM_CODE, PUBLISHED_DATE::TIMESTAMP_NTZ FROM FNF.ORG_MLB_AX.V_TREND_ITEM
+    UNION ALL
+    SELECT 'MUSINSA', ITEM_CODE, VLM_LABELED_AT::TIMESTAMP_NTZ FROM FNF.ORG_MLB_AX.V_MUSINSA_PRODUCT
+) s
+WHERE s.ITEM_CODE IS NOT NULL AND s.ITEM_CODE <> 'UNMAPPED'  -- 무신사 미분류 표시값은 아이템 코드가 아님
+  AND NOT EXISTS (SELECT 1 FROM FNF.ORG_MLB_AX.ITEM_CODE_XWALK x WHERE x.ITEM_CODE = s.ITEM_CODE)
+GROUP BY s.SOURCE, s.ITEM_CODE;
 
 GRANT SELECT ON VIEW FNF.ORG_MLB_AX.V_LABEL_ALIGNMENT_GAP TO ROLE S_R_ORG_MLB_AX;
