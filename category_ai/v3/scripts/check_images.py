@@ -62,8 +62,9 @@ def fetch(u, ref=True):
             time.sleep(1)
 
 
-def main(stems):
-    files = [ROOT / f"site/{s}.html" for s in stems] if stems else sorted((ROOT / "site").glob("*.html"))
+def main(stems, site_dir=None):
+    sd = Path(site_dir) if site_dir else ROOT / "site"   # 12/9 R54: 새 라운드 화면 폴더도 검사
+    files = [sd / f"{s}.html" for s in stems] if stems else sorted(sd.glob("*.html"))
     use, ref = {}, {}
     for f in files:
         if not f.exists():

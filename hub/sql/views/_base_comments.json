@@ -207,6 +207,12 @@
   "DESIGN_FAMILY": {
    "type": "TEXT",
    "comment": "Design Type 구조 패밀리"
+  },
+  "STYLE_GROUP_ID": {
+   "comment": "확인된 같은 스타일의 사이즈·인심·성별·색상 변형이 공유하는 키"
+  },
+  "DUPLICATE_LISTING_OF": {
+   "comment": "제휴 사본과 동일한 공식 본 상품의 URL"
   }
  },
  "MUSINSA_RANKING": {

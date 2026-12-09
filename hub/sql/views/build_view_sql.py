@@ -98,6 +98,25 @@ def group_join(alias, key_col, item_expr=None):
 
 # ── 1. 브랜드 크롤링 ─────────────────────────────────────
 T = "BRAND_CATALOG_PRODUCT"
+# 12/7 BRAND_RESPONSE_3 2절: 가격 숫자 열. 채움률(원본 BRAND_CATALOG_PRODUCT 기준) 전체 96.3%, 낮은 브랜드 Chanel 17.8%·Aritzia 36.5%·Beneunder 84.5%.
+BRAND_PRICE_VALUE = ("PRICE_TEXT 에서 파싱한 해당 통화의 표시 판매가(숫자). 범위·옵션별 가격·가격 미표시·해석 불가 형식은 NULL. "
+                     "통화가 섞여 있으니 PRICE_CURRENCY 별로 집계. 채움률이 낮은 브랜드: Chanel 17.8%·Aritzia 36.5%·Beneunder 84.5%"
+                     "(원천에 가격이 없거나 범위 가격, 이 브랜드 가격 비교는 주의). 파싱 규칙: Brand_crawling/data/rules/brand_price_parsing.json")
+BRAND_PRICE_CURRENCY = "PRICE_VALUE 의 ISO 4217 통화 코드(KRW·USD 등). PRICE_VALUE 가 NULL 이면 NULL"
+# 12/7 BRAND_RESPONSE_3 1-2절: 볼캡 구조 판별. 사진으로 구조형(앞판 보강)이 확인된 상품은 0개라 STRUCTURED 품목 코드는 '구조 모름'으로 읽는다.
+_NOTES = "ARRAY_TO_STRING(b.UNCERTAINTY_NOTES, ' ')"
+BALLCAP_STRUCTURE_SQL = "\n         ".join([
+    "CASE WHEN COALESCE(b.ITEM_CODE, '') NOT IN ('STRUCTURED BALLCAP', 'UNSTRUCTURED BALLCAP') THEN NULL",
+    f"WHEN b.ITEM_CODE = 'UNSTRUCTURED BALLCAP' AND NOT COALESCE({_NOTES} ILIKE '%front_panel_support%', FALSE) THEN 'UNSTRUCTURED_CONFIRMED'",
+    f"WHEN {_NOTES} ILIKE '%TEXT_HINT: crown_structure=unstructured%' THEN 'TEXT_HINT_UNSTRUCTURED'",
+    f"WHEN {_NOTES} ILIKE '%TEXT_HINT: crown_structure=structured%' THEN 'TEXT_HINT_STRUCTURED'",
+    "ELSE 'UNKNOWN' END"])
+BALLCAP_STRUCTURE_NOTE = (
+    "볼캡 구조 판별(Brand 판정 규칙 2026-12-07). 값: UNSTRUCTURED_CONFIRMED(UNSTRUCTURED BALLCAP 이고 UNCERTAINTY_NOTES 에 "
+    "NOT_VISIBLE: front_panel_support 표시 없음 — 사진으로 부드러운 크라운 확인) / TEXT_HINT_UNSTRUCTURED·TEXT_HINT_STRUCTURED"
+    "(사진으로는 모르나 상품명·설명 글자에 구조 표현이 있음, 참고 신호) / UNKNOWN(구조 모름: 판정 불가 표시가 있거나 STRUCTURED BALLCAP — "
+    "사진으로 구조형이 확인된 경쟁사 볼캡은 0개라 STRUCTURED 는 '부드러움이 확인되지 않은 볼캡'으로 읽는다) / NULL(볼캡 아님). "
+    "구조형 확인 값은 없다. MLB 언스트럭쳐 볼캡과 비교할 때는 UNSTRUCTURED_CONFIRMED ÷ 전체 볼캡을 하한으로 쓴다")
 build(
     "V_BRAND_PRODUCT", T, "b",
     same(T, ["PRODUCT_ID", "BRAND", "LIFESTYLE"])
@@ -107,11 +126,28 @@ build(
     + same(T, ["GENDER_SCOPE", "CATALOG_SEASON"])
     + [col("CATALOG_PRESENCE", src=(T, "CATALOG_PRESENCE"),
            extra="값: current_new(이번 공식 목록 신규) / current_carryover(이번 공식 목록 이월) / existing_unconfirmed(기존 기준본에 있으나 이번 공식 목록에서 아직 미확인)")]
-    + same(T, ["PRODUCT_NAME", "PRODUCT_NAME_KO", "PRICE_TEXT", "PRODUCT_URL", "IMAGE_URL", "MEDIA_URL",
-               "PARENT_KIND", "ITEM_GROUP", "ITEM_CODE", "ITEM_LABEL",
+    + same(T, ["PRODUCT_NAME", "PRODUCT_NAME_KO", "PRICE_TEXT"])
+    + [col("PRICE_VALUE", src=(T, "PRICE_VALUE"), comment=BRAND_PRICE_VALUE),
+       col("PRICE_CURRENCY", src=(T, "PRICE_CURRENCY"), comment=BRAND_PRICE_CURRENCY)]
+    + same(T, ["PRODUCT_URL", "IMAGE_URL", "MEDIA_URL"])
+    + [col("MEDIA_KIND", src=(T, "MEDIA_KIND"),
+           comment=("MEDIA_URL 사본의 출처. 값: original(공식 사이트 응답 원본의 사본) / review_rendition(Brand 가 라벨 판정에 쓴 저장 사진, "
+                    "일부 Dior·LV 는 양옆 검은 여백이 보임 — 화면에 '판정용 사진' 표시용) / NULL(사본 없음). "
+                    "원본으로 바꿀 때는 새 주소에 올리고 MEDIA_URL 만 바뀌며, 한번 공개한 주소는 지우지 않음(Brand 2026-12-07)"))]
+    # 12/8 BRAND_RESPONSE_6 1절: 스타일 묶음 열. 허브 결정 = 두 열 다 노출, 행은 그대로(사본 행도 남김), 값은 원본 그대로.
+    + [col("STYLE_GROUP_ID", src=(T, "STYLE_GROUP_ID"),
+           extra=("Brand 2026-12-08 추가. 스타일 수는 "
+                  "COUNT(DISTINCT COALESCE(STYLE_GROUP_ID, PRODUCT_ID)) 로 센다 — 이 뷰에 값이 빈 행이 122개(12/8) 있어 "
+                  "COUNT(DISTINCT STYLE_GROUP_ID) 만 쓰면 그만큼 적게 센다. 성별을 나눠 볼 때는 행(PRODUCT_ID)으로 센다")),
+       col("DUPLICATE_LISTING_OF", src=(T, "DUPLICATE_LISTING_OF"),
+           extra=("값은 본 상품의 PRODUCT_URL(PRODUCT_ID 아님) — 본 상품과 조인은 PRODUCT_URL 로 한다. "
+                  "12/8 Beneunder (AFF-Sale) 15행, 본 상품은 모두 이 뷰에 있고 STYLE_GROUP_ID 도 같다. "
+                  "상품 수·비중을 셀 때는 DUPLICATE_LISTING_OF IS NULL 인 행만 쓴다"))]
+    + same(T, ["PARENT_KIND", "ITEM_GROUP", "ITEM_CODE", "ITEM_LABEL",
                "DESIGN_FAMILY", "DESIGN_TYPE", "DESIGN_TYPE_LABEL", "DESIGN_TYPE_KEY", "DESIGN_CONFIDENCE"])
     + group_cols()
     + same(T, ATTR_AXES + ["BAG_STRUCTURE", "ATTRIBUTES", "VISIBLE_EVIDENCE", "UNCERTAINTY_NOTES"])
+    + [col("BALLCAP_STRUCTURE", BALLCAP_STRUCTURE_SQL, comment=BALLCAP_STRUCTURE_NOTE)]
     + [col("ROUND_OBSERVATION", src=(T, "ROUND_OBSERVATION"),
            extra="값: observed_live(이번 라운드 공식 목록·상세에서 확인) / not_observed(목록 범위가 불완전해 확인 못 함, 이전 값 유지) / blocked(사이트 접근 차단) / dead(상품 페이지 없음)")]
     + same(T, ["OBSERVED_ROUND", "FIRST_SEEN_AT", "LAST_SEEN_AT", "LOADED_AT"]),
@@ -119,7 +155,8 @@ build(
              "[1행 =] 브랜드 공식 상품 URL 1개(PRODUCT_ID). "
              "[포함 조건] 공식 사진으로 직접 검수 완료(IS_PHOTO_REVIEWED) + 현재 운영 중(IS_RELEASED)인 상품만. 미검수·이탈 상품은 원본에만 있음. "
              "[조인 키] ITEM_CODE·ITEM_GROUP·DESIGN_TYPE_KEY 는 V_TREND_ITEM·V_MUSINSA_* 와 같은 체계. "
-             "[주의] 속성 컬럼(COLOR 등)은 신뢰도 0.65 이상 대표값 1개, 전체 후보는 ATTRIBUTES(JSON). 가격은 표시 원문(PRICE_TEXT)이라 숫자 집계 불가. "
+             "[주의] 속성 컬럼(COLOR 등)은 신뢰도 0.65 이상 대표값 1개, 전체 후보는 ATTRIBUTES(JSON). 가격 숫자는 PRICE_VALUE(통화 PRICE_CURRENCY 가 KRW·USD 로 섞여 있어 통화별로만 집계, Chanel·Beneunder 는 비어 있는 행 많음). "
+             "볼캡 구조 비교는 BALLCAP_STRUCTURE(구조형은 사진으로 확인 불가, 비구조형 확인 수만 확정). "
              "[갱신] 브랜드 크롤링 에이전트 동기화 때마다(MERGE). [원본] FNF.ORG_MLB_AX.BRAND_CATALOG_PRODUCT"),
     frm=f"FROM {SCHEMA}.{T} AS b" + group_join("b", "DESIGN_TYPE_KEY") + f"\nLEFT JOIN {SCHEMA}.BRAND_LIFESTYLE5 AS bl\n  ON bl.BRAND = b.BRAND",
     where="WHERE b.IS_PHOTO_REVIEWED\n  AND b.IS_RELEASED",

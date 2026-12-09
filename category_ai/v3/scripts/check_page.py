@@ -98,7 +98,16 @@ def allowed_pieces(stem):
             an = bs.core_fill(pack, an); pt = an.get("plan_top") or {}
         sc = (pack.get("internal") or {}).get("scale")
         LS = pt.get("lifestyles") or []
-        if sc and pt.get("cells"):
+        if (((sc or {}).get("category") or {}).get("acc_v2") or {}).get("alloc") and pt.get("cells"):   # 12/7 ACC v2 페이지: 물량 출처 = acc_v2.alloc(기존 이니셜 기준 계산은 쓰지 않음)
+            sb = ilu.spec_from_file_location("bs_v2", ROOT / "scripts" / "build_site.py"); bs = ilu.module_from_spec(sb); sb.loader.exec_module(bs)
+            pa = bs.plan_alloc_v2(pack, an, stem)
+            numbers_in(pa, alloc)
+            for k0, o in (pa.get("life") or {}).items():
+                if isinstance(o, dict) and not k0.startswith("_"):
+                    alloc.add(round((o.get("KOR") or 0) + (o.get("CHN") or 0)))
+                    for cr in (o.get("cells") or {}).values():
+                        alloc.add(round((cr.get("KOR") or 0) + (cr.get("CHN") or 0)))
+        elif sc and pt.get("cells"):
             al = sm.alloc(sc, {x.get("value"): x.get("models_to") or 0 for x in LS},
                           {x.get("value"): {r: ((x.get("regions") or {}).get(r) or {}).get("models_to") for r in ("KOR", "CHN")} for x in LS}, pt["cells"])
             numbers_in(al, alloc)
@@ -116,13 +125,16 @@ def allowed_pieces(stem):
     return pt, alloc | plan | scale, pack
 
 
+SITE_DIR, TXT_DIR = ROOT / "site", ROOT / "review"   # 12/9 R54: --site <화면 폴더> --txt <글 폴더> 로 새 라운드 화면을 검사(주간 갱신)
+
+
 def refresh(stem):
-    site, txt = ROOT / "site" / f"{stem}.html", ROOT / "review" / f"{stem}_page.txt"
+    site, txt = SITE_DIR / f"{stem}.html", TXT_DIR / f"{stem}_page.txt"
     if not site.exists():
-        print(f"[{stem}] site/{stem}.html 없음 — build_site.py {stem} 먼저")
+        print(f"[{stem}] {site} 없음 — build_site.py {stem} 먼저")
         return False
     if not txt.exists() or txt.stat().st_mtime < site.stat().st_mtime:
-        r = subprocess.run([sys.executable, "-X", "utf8", str(ROOT / "scripts" / "page_text.py"), stem], capture_output=True, text=True, encoding="utf-8")
+        r = subprocess.run([sys.executable, "-X", "utf8", str(ROOT / "scripts" / "page_text.py"), stem, "--site", str(SITE_DIR), "--out", str(TXT_DIR)], capture_output=True, text=True, encoding="utf-8")
         if r.returncode:
             print(r.stdout, r.stderr)
             return False
@@ -132,7 +144,7 @@ def refresh(stem):
 def check(stem):
     if not refresh(stem):
         return [("✗", 0, "화면 글을 만들지 못함", "")], 1
-    lines = (ROOT / "review" / f"{stem}_page.txt").read_text(encoding="utf-8").splitlines()
+    lines = (TXT_DIR / f"{stem}_page.txt").read_text(encoding="utf-8").splitlines()
     pt, okn, pack = allowed_pieces(stem)
     labels = label_words(pack) if pack else set()
     ss = stem.endswith("_28S")
@@ -267,8 +279,18 @@ def check(stem):
 
 
 def main():
+    global SITE_DIR, TXT_DIR
     bad = False
-    for st in sys.argv[1:] or ["TS_28S"]:
+    args = sys.argv[1:]
+    for flag in ("--site", "--txt"):
+        if flag in args:
+            j = args.index(flag); v = Path(args[j + 1]); v = v if v.is_absolute() else ROOT / v
+            if flag == "--site": SITE_DIR = v
+            else: TXT_DIR = v
+            del args[j:j + 2]
+    TXT_DIR.mkdir(parents=True, exist_ok=True)
+    print(f"검사 화면: {SITE_DIR} · 화면 글: {TXT_DIR}")
+    for st in args or ["TS_28S"]:
         res, n = check(st)
         errs = [r for r in res if r[0] == "✗"]
         warns = [r for r in res if r[0] == "△"]

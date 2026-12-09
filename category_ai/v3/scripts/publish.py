@@ -42,20 +42,24 @@ def round_links(rid, site_dir, base=None):
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--label", required=True); ap.add_argument("--note", default="")
-    ap.add_argument("--allow-broken-images", action="store_true", help="깨진 이미지가 있어도 게시"); a = ap.parse_args()
+    ap.add_argument("--allow-broken-images", action="store_true", help="깨진 이미지가 있어도 게시")
+    ap.add_argument("--site", default="site_round", help="게시할 화면 폴더(12/9 R55: 기본 site_round = 공식 게시 화면 · 옛 site/ 는 --site site 로만)")
+    ap.add_argument("--rid", default="", help="라운드 번호를 정해서 쓴다(예: R54) — 없으면 rounds/ 다음 번호"); a = ap.parse_args()
+    SD = V2 / a.site
     sys.path.insert(0, str(Path(__file__).resolve().parent)); import check_images   # 게시 전 이미지 깨짐 검사
-    if check_images.main([]) and not a.allow_broken_images:
+    if check_images.main([], site_dir=SD) and not a.allow_broken_images:
         raise SystemExit("깨진 이미지가 있어 게시를 멈춤 — 고친 뒤 다시 돌리거나 --allow-broken-images 로 넘긴다")
     R = V2 / "rounds"; R.mkdir(exist_ok=True)
     n = max([int(m.group(1)) for p in R.iterdir() if (m := re.match(r"R(\d+)_", p.name))] + [0]) + 1
-    rid = f"R{n:02d}"
+    rid = a.rid or f"R{n:02d}"
     dst = R / f"{rid}_{dt.date.today()}_{a.label}"
-    for sub in ("plan", "packs", "analysis", "research", "agent", "site", "scripts"):
+    for sub in ("plan", "packs", "analysis", "research", "agent", "scripts"):
         shutil.copytree(V2 / sub, dst / sub, ignore=shutil.ignore_patterns("__pycache__", "_pooled.json"))
+    shutil.copytree(SD, dst / "site", ignore=shutil.ignore_patterns("__pycache__", "*.txt"))
     (dst / "NOTE.md").write_text(f"# V3 {rid} · {dt.datetime.now():%Y-%m-%d %H:%M} · {a.label}\n\n{a.note}\n", encoding="utf-8")
     import tempfile
     tmp = Path(tempfile.mkdtemp())
-    for f in (V2 / "site").glob("*.html"):
+    for f in SD.glob("*.html"):
         up(f, f"{B}/{f.name}")
         rf = tmp / f.name   # 라운드 사본: '라운드별 기록' 링크를 ../index.html 로
         rf.write_text(f.read_text(encoding="utf-8").replace('href="rounds/index.html"', 'href="../index.html"'), encoding="utf-8")

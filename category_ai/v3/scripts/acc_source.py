@@ -549,9 +549,10 @@ def v2_cache_path(alias, sales):
 
 
 # ═══ v2: Premium(Oldmoney) 레퍼런스 · 이슈 상품 ═══════════════════════════════════════════
-PREMIUM_EXTRA_CODES = {"UBC": ["STRUCTURED BALLCAP"]}   # 럭셔리 볼캡은 거의 STRUCTURED BALLCAP 로 분류됨(12/7 확인: UNSTRUCTURED×Oldmoney 2개)
-PREMIUM_COLS = ("BRAND", "PRODUCT_NAME", "PRODUCT_NAME_KO", "PRICE_TEXT", "IMAGE_URL", "PRODUCT_URL", "ITEM_CODE", "DESIGN_TYPE", "DESIGN_TYPE_LABEL",
-                "MATERIAL", "COLOR", "SILHOUETTE", "PATTERN", "BAG_CARRY_STYLE", "BAG_STRUCTURE", "TOE_SHAPE", "HEEL_TYPE", "CATALOG_SEASON", "DESIGN_CONFIDENCE")
+PREMIUM_EXTRA_CODES = {"UBC": ["STRUCTURED BALLCAP"], "SBC": ["UNSTRUCTURED BALLCAP"]}   # 12/7 Brand 답변 2: 럭셔리 볼캡 172개 중 165개는 사진으로 구조 판정 불가 → 구조 구분 없이 "볼캡" 하나로 비교
+# MEDIA_URL = Brand 쪽이 S3(static-dashff)에 저장한 사진 사본. 12/7 CELINE·Prada·Miu Miu·LV 원본 CDN 사진이 화면에서 비거나 403 → 화면은 사본 먼저, 원본은 대체.
+PREMIUM_COLS = ("BRAND", "PRODUCT_NAME", "PRODUCT_NAME_KO", "PRICE_TEXT", "IMAGE_URL", "MEDIA_URL", "PRODUCT_URL", "ITEM_CODE", "DESIGN_TYPE", "DESIGN_TYPE_LABEL",
+                "MATERIAL", "COLOR", "SILHOUETTE", "PATTERN", "BAG_CARRY_STYLE", "BAG_STRUCTURE", "TOE_SHAPE", "HEEL_TYPE", "CATALOG_SEASON", "DESIGN_CONFIDENCE", "STYLE_GROUP_ID")
 
 
 def fetch_premium_ref(conn, alias, n=24):
@@ -562,11 +563,15 @@ def fetch_premium_ref(conn, alias, n=24):
     ph = ",".join(["%s"] * len(codes))
     cur = conn.cursor()
     cur.execute(f"SELECT {', '.join(PREMIUM_COLS)} FROM FNF.ORG_MLB_AX.V_BRAND_PRODUCT "
-                f"WHERE LIFESTYLE5 = 'Oldmoney' AND PARENT_KIND = 'ACC' AND ITEM_CODE IN ({ph}) "
+                f"WHERE LIFESTYLE5 = 'Oldmoney' AND PARENT_KIND = 'ACC' AND ITEM_CODE IN ({ph}) AND DUPLICATE_LISTING_OF IS NULL "
                 f"ORDER BY BRAND, DESIGN_CONFIDENCE DESC NULLS LAST, LAST_SEEN_AT DESC NULLS LAST, PRODUCT_ID", tuple(codes))
-    by = {}
+    by, seen = {}, set()
     for r in cur.fetchall():
         x = {k.lower(): v for k, v in zip(PREMIUM_COLS, r) if v not in (None, "")}
+        sg = (x.get("brand"), x.pop("style_group_id", None) or x.get("product_url"))   # 12/8 Brand 알림 6: 성별·색상 변형은 한 스타일로(같은 사진 중복 방지)
+        if sg in seen:
+            continue
+        seen.add(sg)
         by.setdefault(x.get("brand") or "?", []).append(x)
     pick, i = [], 0
     while len(pick) < n and any(len(v) > i for v in by.values()):
@@ -580,8 +585,8 @@ def fetch_premium_ref(conn, alias, n=24):
             x["design_confidence"] = round(float(x["design_confidence"]), 2)
     return dict(source="FNF.ORG_MLB_AX.V_BRAND_PRODUCT (LIFESTYLE5='Oldmoney', PARENT_KIND='ACC')", item_codes=codes,
                 extra_codes=extra or None,
-                extra_note=(f"럭셔리 볼캡은 대부분 {', '.join(extra)} 로 분류돼 있어 함께 가져옴" if extra else None),
-                rule=f"브랜드별로 돌아가며 1개씩(브랜드 안 순서 = 디자인 판정 확신도 높은 순 → 최근 본 순), 최대 {n}개",
+                extra_note=("럭셔리 볼캡은 상품 사진으로 구조(Structured/Unstructured) 구분 불가 — 볼캡 전체로 비교" if extra else None),
+                rule=f"스타일(STYLE_GROUP_ID)당 1행·제휴 사본 제외, 브랜드별로 돌아가며 1개씩(브랜드 안 순서 = 디자인 판정 확신도 높은 순 → 최근 본 순), 최대 {n}개",
                 brands_total={b: len(v) for b, v in sorted(by.items())}, n=len(pick),
                 by_brand=dict(sorted({b: sum(1 for x in pick if x.get("brand") == b) for b in by}.items())), items=pick)
 

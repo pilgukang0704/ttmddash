@@ -79,3 +79,15 @@ MLB 상품기획 담당자가 **다음 시즌 이 카테고리를 얼마나(물�
 - 고르는 법: `python -X utf8 scripts/find_market.py <STEM> --src 인스타 --sort recent --max-followers 300000 --label design=cargo` 처럼 라벨·최근·계정 크기로 후보를 뽑고, 그중 고른다. 인스타 기간은 pack `meta.seasons.windows.instagram`(S/S는 S/S 창, F/W는 F/W 창, 판매 시즌이 끝난 뒤 기획이면 최근 26주). 반응 수 순서로 고르지 않는다. 같은 계정은 2회까지.
 - 검사: `validate_analysis.py`가 문장 단어와 라벨이 맞는지, 창·계정을 본다. 그다음 `scripts/photo_check.py <STEM>`으로 사진을 내려받아 사람이 눈으로 확인하고 `review/<STEM>_photo_check.json`에 적는다 — ok=false인 인용은 바꿔야 검증을 통과한다.
 - 상품은 라벨값이 주어, MLB 모델은 '이름(품번)' 예시로(3-M). 상품 이름만 쓰고 품번을 빼면 검증기가 막는다.
+
+## 3-AE 보고서 공통 틀 글 (12/7, 사용자 확정 = 트레이닝 F/W 시제품)
+- 파트마다 섹션은 **헤드라인(결론 한 문장) → 설명(근거 → 마지막 문장 = 그래서, 화면에서 굵게) → 포인트 → 그림 → 근거(접힘)** 순서. 글은 `analysis/layout/<STEM>.json`에만 쓰고 analysis 본문은 고치지 않는다.
+- 자리는 고정: PART 01 리뷰 4(가격·출고·컬러·소재 **리뷰**는 PART 01 ④) · PART 03 DNA 2~3 · PART 04 구성 5(④는 같은 네 가지의 **결정**만).
+- 쓰는 법·자리별 자료·검사: `agent/LAYOUT_FRAME.md`. 검사기 `validate_analysis.py`(layout 모양·한글 라벨·반말·숫자 출처) + 화면 검수기 `scripts/qa_layout.py`(접힘 전부 펼쳐 깨짐·넘침·카드 잘림·제목 크기).
+
+## 3-AF 본문 전체 존댓말 (12/7 사용자: "HD 보니깐 또 있다. 적용한다.")
+- analysis 본문의 모든 설명 문장은 "~합니다·~입니다·~했습니다"로 끝냅니다. "~한다·~이다·~했다"는 쓰지 않습니다(새 틀 글만이 아니라 본문 전체).
+- 수량 단위는 pcs입니다("장" 금지).
+- 짧은 칸(글자 수 제한)에서 넘치면 문장을 줄입니다. 반말로 되돌리지 않습니다.
+- 그대로 두는 것: 판정 값(move: 키운다·줄인다), 기사 제목, 인용 원문, 근거 값(evidence value). 판정 값은 화면에서 "키움·줄임·유지"로 보입니다.
+- 검사: `validate_analysis.py`가 반말 끝을 오류로 잡습니다. 고치기: `python -X utf8 scripts/polite_fix.py <STEM>`.

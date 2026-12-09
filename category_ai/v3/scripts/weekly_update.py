@@ -18,6 +18,7 @@ python -X utf8 scripts/weekly_update.py --stems DJ,UBC  # 일부만
 
 결과물(분석·팩·리뷰)은 내부 판매 숫자를 담으므로 git 에 올리지 않는다. 게시(publish.py)는 사람이 보고서를 본 뒤.
 """
+import hashlib
 import json
 import re
 import shutil
@@ -29,6 +30,7 @@ from pathlib import Path
 
 V3 = Path(__file__).resolve().parents[1]
 S = V3 / "scripts"
+ROUND = V3 / "site_round"   # 12/9 R54: 새 라운드 화면(--ui47). 검사·화면 글·전주 비교는 이 폴더를 읽는다. 라운드 이름은 site_round/_ROUND.txt
 sys.path.insert(0, str(S))
 import acc_source as AS  # noqa: E402
 import fetch_season as FS  # noqa: E402
@@ -100,7 +102,7 @@ def add_checks_to_bundle(s, W, log):
         return
     t = bf.read_text(encoding="utf-8").split("\n## 검사가 잡은 것")[0].rstrip()
     v = [ln.strip() for ln in run([S / "validate_analysis.py", s])[1].splitlines() if ln.strip().startswith("✗")]
-    c = [ln.strip() for ln in run([S / "check_page.py", s])[1].splitlines() if ln.strip().startswith("✗")]
+    c = [ln.strip() for ln in run([S / "check_page.py", s, "--site", ROUND, "--txt", W / "page_round"])[1].splitlines() if ln.strip().startswith("✗")]
     wk = jload(W / f"{s}_weekly.json") or {}
     an = jload(V3 / f"analysis/{s}.json") or {}
     aq = [p for p, o in (wk.get("keys") or {}).items() if o.get("grade") == "A?"]
@@ -169,6 +171,17 @@ def main():
                     dp.parent.mkdir(parents=True, exist_ok=True)
                     shutil.copy2(sp, dp)
                     n += 1
+        # R54: 지난주 새 라운드 화면도 사본으로 — 전주 비교는 같은 화면 구조끼리
+        for s in page_stems:
+            sp, dp = ROUND / f"{s}.html", H / f"site_round/{s}.html"
+            if sp.exists() and not dp.exists():
+                dp.parent.mkdir(parents=True, exist_ok=True); shutil.copy2(sp, dp); n += 1
+        if (ROUND / "_ROUND.txt").exists() and not (H / "site_round/_ROUND.txt").exists():
+            shutil.copy2(ROUND / "_ROUND.txt", H / "site_round/_ROUND.txt")
+        need_r = [s for s in page_stems if (H / f"site_round/{s}.html").exists() and not (H / f"page_round/{s}_page.txt").exists()]
+        if need_r:
+            import page_text
+            page_text.dump(need_r, site_dir=H / "site_round", out_dir=H / "page_round")
         # 지난주 화면 글은 지난주 화면(사본 html)에서 바로 뽑는다(review/_page.txt 는 렌더러가 바뀐 뒤 안 다시 뽑았을 수 있음)
         need = [s for s in page_stems if (H / f"site/{s}.html").exists() and not (H / f"page/{s}_page.txt").exists()]
         if need:
@@ -281,15 +294,38 @@ def main():
         for s in live:
             r = rows.setdefault(s, {})
             r["validate"] = parse_validate(run([S / "validate_analysis.py", s], log)[1])
-            rc, _ = run([S / "build_site.py", s], log)
-            r["check"] = parse_check(run([S / "check_page.py", s], log)[1]) if rc == 0 else ("build 실패", None)
-            run([S / "page_text.py", s], log)
-            if (H / f"page/{s}_page.txt").exists():
-                run([S / "impact_map.py", "--page-diff", H / f"page/{s}_page.txt", V3 / f"review/{s}_page.txt", "--out", W / f"{s}_page_diff.md"], log)
+            rc, _ = run([S / "build_site.py", s, "--legacy"], log)   # 기존 site/ (공식본 사본 경로는 그대로 유지)
+            # R54: 새 라운드 화면 — 이전 파일로 검사가 통과하지 않게 먼저 지우고 빌드, 성공·실패를 보고에 남긴다
+            nh = ROUND / f"{s}.html"
+            if nh.exists():
+                nh.unlink()
+            rc2, _ = run([S / "build_site.py", s, "--ui47", "--out", ROUND], log)
+            ok2 = rc2 == 0 and nh.exists()
+            r["round_build"] = "성공" if ok2 else f"실패(rc {rc2})"
+            r["round_site"] = str(nh.relative_to(V3))
+            PT = W / "page_round"
+            if ok2:
+                r["round_sha"] = hashlib.sha256(nh.read_bytes()).hexdigest()[:10]   # R55: 빌드한 파일 = 검사한 파일 = 게시할 파일인지 보고서에서 확인
+                r["check"] = parse_check(run([S / "check_page.py", s, "--site", ROUND, "--txt", PT], log)[1])
+                if hashlib.sha256(nh.read_bytes()).hexdigest()[:10] != r["round_sha"]:
+                    r["round_build"] = "성공(검사 중 파일 바뀜 — 다시 실행)"
+            else:
+                r["check"] = ("새 라운드 build 실패", None)
+            base = H / f"page_round/{s}_page.txt"
+            if base.exists():
+                bn = (H / "site_round/_ROUND.txt").read_text(encoding="utf-8").strip() if (H / "site_round/_ROUND.txt").exists() else "새 라운드"
+                r["page_base"] = f"{bn} 화면(history/{prev}/site_round)"
+            else:
+                base = H / f"page/{s}_page.txt"
+                r["page_base"] = f"기존 site/ 화면(history/{prev}/site — 화면 구조 다름, 첫 실행)"
+            if ok2 and base.exists() and (PT / f"{s}_page.txt").exists():
+                run([S / "impact_map.py", "--page-diff", base, PT / f"{s}_page.txt", "--out", W / f"{s}_page_diff.md"], log)
                 t = (W / f"{s}_page_diff.md").read_text(encoding="utf-8") if (W / f"{s}_page_diff.md").exists() else ""
                 r["page_lines"] = sum(1 for ln in t.splitlines() if ln.startswith(("+", "-")) and not ln.startswith(("+++", "---")))
+            else:
+                r["page_lines"] = "비교 안 함(새 화면 없음)" if not ok2 else "비교 안 함(전주 화면 글 없음)"
             add_checks_to_bundle(s, W, log)
-            print(f"⑥ {s} 검증 {r['validate']} · 화면 {r['check']} · 바뀐 줄 {r.get('page_lines')}")
+            print(f"⑥ {s} 검증 {r['validate']} · 새 라운드 build {r['round_build']} · 화면 {r['check']} · 바뀐 줄 {r.get('page_lines')} · 비교 기준 {r.get('page_base')}")
         for g in grp_stems:
             if g in held:
                 continue
@@ -303,21 +339,43 @@ def main():
         L = [f"# 카테고리 AI 주간 갱신 {new_wk} (지난주 {prev})", "",
              "등급: A 숫자 자동 교체 · B 문장 일부 수정 · C 새 근거 판단 · D 전면 재분석 신호. "
              "B·C 는 페이지마다 `<STEM>_change_bundle.md` 하나만 에이전트에게 준다. D 페이지는 이번 주 지난주 화면 유지 후보.", "",
-             "| 페이지 | 판매 주 | RAW | 바뀐 값 | A | A? | B | C | D | 묶음 토큰 | 자동 반영 | 검증 오류·경고 | 화면 문제·경고 | 바뀐 화면 줄 | 멈춤 |",
-             "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
+             "| 페이지 | 판매 주 | RAW | 바뀐 값 | A | A? | B | C | D | 묶음 토큰 | 자동 반영 | 검증 오류·경고 | 새 라운드 build | 화면 문제·경고 | 바뀐 화면 줄 | 비교 기준 | 멈춤 |",
+             "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
         tot = 0
+        same, diff_ = 0, []
         for s in stems:
             r = rows.get(s, {})
+            if r.get("round_sha"):
+                now = ROUND / f"{s}.html"
+                if now.exists() and hashlib.sha256(now.read_bytes()).hexdigest()[:10] == r["round_sha"]:
+                    same += 1
+                else:
+                    diff_.append(s)
             g = r.get("grades") or {}
             tot += r.get("bundle") or 0
             L.append("| " + " | ".join(str(x) for x in (
                 s, r.get("sales_week", ""), r.get("raw", ""), r.get("changes", ""), g.get("A", 0), g.get("A?", 0), g.get("B", 0),
                 r.get("C", ""), r.get("D", ""), r.get("bundle", ""), r.get("auto_note", ""),
-                "/".join(map(str, r.get("validate") or ())), "/".join(map(str, r.get("check") or ())), r.get("page_lines", ""),
-                held.get(s, ""))) + " |")
+                "/".join(map(str, r.get("validate") or ())), (r.get("round_build", "") + (f" · {r['round_sha']}" if r.get("round_sha") else "")), "/".join(map(str, r.get("check") or ())), r.get("page_lines", ""),
+                r.get("page_base", ""), held.get(s, ""))) + " |")
+        # 12/8 기준 기록(analysis/ledger/<STEM>.json)이 있는 페이지: 바뀐 근거 → 연결된 제안·결정·첫 화면 판단만, 판단 뒤집힘·근거 없음은 보류
+        lg = [s for s in stems if (V3 / f"analysis/ledger/{s}.json").exists() and (V3 / f"history/{prev}/packs/{s}.json").exists()]
+        if lg:
+            L += ["", "## 기준 기록(ledger) 영향 — agent/LEDGER_STANDARD.md", "", "| 페이지 | 상태 | 근거 바뀐 제안 | 판단 뒤집힘 | 보류 | 다시 볼 결정 | 첫 화면 핵심 판단 | 이전 판단 잔존 후보 |", "|---|---|---|---|---|---|---|---|"]
+            for s in lg:
+                rc, out = run([S / "ledger.py", "impact", s, "--old", V3 / f"history/{prev}/packs/{s}.json", "--bundle", W / f"{s}_weekly.json", "--apply"], log)
+                try:
+                    j = jload(V3 / f"review/ledger/{s}_impact.json")
+                    L.append(f"| {s} | {j['status']} | {len(j['changed'])} | {len(j['flipped'])} | {len(j['hold'])} | {', '.join(j['decisions'])} | {', '.join(map(str, j['keys']))} | {len(j['residual'])} |")
+                except Exception as ex:  # noqa: BLE001
+                    L.append(f"| {s} | 보류(기록 계산 실패: {ex}) | | | | | | |")
         L += ["", f"- 변경 묶음 합계 약 {tot:,}토큰(에이전트 읽기 기준, 생각·쓰기·검토 별도).",
               f"- 사본: `history/{prev}/` · 기록: `review/weekly/{new_wk}/run.log`",
-              "- 다음: B·C·D 처리(사람 확인) → 바뀐 화면 줄만 독립 검토 → publish.py --label Rnn"]
+              f"- 화면 검사 입력: `{ROUND.relative_to(V3)}/<STEM>.html` → 화면 글 `review/weekly/{new_wk}/page_round/<STEM>_page.txt` → 전주 비교 `<STEM>_page_diff.md` (기준은 표의 '비교 기준')",
+              f"- 같은 라운드 파일: 빌드 출력(`build_site.py --ui47 --out {ROUND.relative_to(V3)}`) = 화면 검사(`check_page.py --site {ROUND.relative_to(V3)}`) = 전주 비교 글 = 게시 폴더(`publish.py --site {ROUND.relative_to(V3)}`). "
+              f"빌드 때 해시와 지금 파일 해시가 같은 페이지 {same}개" + (f", 다른 페이지 {', '.join(diff_)} — 보고서 뒤에 다시 빌드됨, 게시 전에 다시 실행" if diff_ else "") + ".",
+              f"- 다음: B·C·D 처리(사람 확인) → 바뀐 화면 줄만 독립 검토 → 게시 `python -X utf8 scripts/publish.py --site {ROUND.relative_to(V3)} --rid Rnn --label \"…\" --note \"…\"` "
+              f"(현재 페이지 v3/ 와 rounds/Rnn/ 에 같은 {ROUND.relative_to(V3)} 파일이 올라감 · publish.py 기본 폴더도 site_round)"]
         (W / "REPORT.md").write_text("\n".join(L) + "\n", encoding="utf-8")
         print(f"⑦ 보고서 {W / 'REPORT.md'}")
 

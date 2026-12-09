@@ -334,7 +334,7 @@ def main(stems):
     for stem in stems or ["GRP_HEADWEAR"]:
         an = json.loads((ROOT / f"analysis/{stem}.json").read_text(encoding="utf-8"))
         p = json.loads((ROOT / f"packs/{stem}.json").read_text(encoding="utf-8"))
-        (SITE / f"{stem}.html").write_text(page(stem, an, p).replace("</body>", bs.PCS_JS + "</body>"), encoding="utf-8")
+        (SITE / f"{stem}.html").write_text(page(stem, an, p).replace("</body>", bs.PCS_JS + bs.POLITE_JS + "</body>"), encoding="utf-8")
         print(f"[{stem}] site/{stem}.html")
 
 

@@ -36,4 +36,8 @@ def dump(stems, site_dir=None, out_dir=None):
 
 
 if __name__ == "__main__":
-    dump(sys.argv[1:] or ["DJ"])
+    a = sys.argv[1:]; kw = {}
+    for flag, key in (("--site", "site_dir"), ("--out", "out_dir")):   # 12/9 R54: 새 라운드 화면 폴더·글 폴더
+        if flag in a:
+            j = a.index(flag); kw[key] = a[j + 1]; del a[j:j + 2]
+    dump(a or ["DJ"], **kw)

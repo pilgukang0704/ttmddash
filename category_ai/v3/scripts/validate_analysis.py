@@ -157,10 +157,315 @@ def safe_eval(expr):
     return eval(expr, {"__builtins__": {}}, {})  # noqa: S307 — 숫자·연산자만 허용
 
 
+PROP_TYPES = {"new_color": "잘 팔리는 상품에 새 컬러", "market_add": "우리 구성에 없는 마켓 상품 추가", "upgrade": "잘 팔리는 상품 업그레이드"}
+PROP_COMMON = ("type", "title", "target", "what", "why", "region", "models", "sku", "cites", "products", "evidence", "priority")
+PROP_NUMKEYS = ("target", "region", "models", "sku", "color_now", "gap_check", "cell", "colors", "plc", "ref_pattern")
+PROP_RG = (("한국", "KOR"), ("중국", "CHN"), ("동남아", "SEA"))
+COLOR_ALIAS = {"gray": "grey", "ivory": "white", "cream": "white", "off white": "white", "sand": "brown", "camel": "brown", "khaki": "green"}   # TEXT_KEYS 밖 글자 — 숫자 출처를 따로 본다
+
+
+def _proposal_checks(an, pack, pool, errs, warns):
+    """12/7 사용자 지시: ACC v2 페이지의 핵심 결과물 = 차기 시즌 상품 제안(proposals).
+    new_color(호조 품번 + 새 컬러) · market_add(우리 구성에 없는 마켓 상품) · upgrade(호조 품번 업그레이드) 각 1개 이상."""
+    v2 = ((((pack.get("internal") or {}).get("scale") or {}).get("category") or {}).get("acc_v2")) or {}
+    props = an.get("proposals")
+    if not (v2.get("alloc") or props):
+        return   # 의류·v2 아닌 ACC 페이지: 검사 없음
+    if not isinstance(props, list) or not props:
+        errs.append("proposals 없음 — ACC v2 페이지는 차기 시즌 제안(new_color·market_add·upgrade 각 1개 이상)이 핵심 결과물(12/7)")
+        return
+    have = collections.Counter(p.get("type") for p in props if isinstance(p, dict))
+    for t, nm in PROP_TYPES.items():
+        if not have.get(t):
+            errs.append(f"proposals: '{t}'({nm}) 제안이 없음 — 세 유형 각 1개 이상(12/7)")
+    styles = {s.get("part_cd"): s for s in v2.get("styles") or []}
+    cy = {s["part_cd"]: s for s in (pack.get("internal") or {}).get("styles", {}).get("cy_all") or []}
+    ny = {s["part_cd"] for s in (pack.get("internal") or {}).get("styles", {}).get("ny_all") or []}
+    mi = pack.get("market_items") or {}
+    prem = {x.get("id") for x in (((pack.get("market") or {}).get("premium_ref") or {}).get("items") or []) if x.get("id")}
+    SCD = (pack.get("internal") or {}).get("style_color") or {}   # 12/7 스타일 × 컬러 × 지역 판매(scripts/style_color_sales.py)
+    style_color = bool(SCD.get("styles")) or any(("colors" in s or "color_sales" in s) for s in cy.values())   # 스타일별 컬러 판매표가 팩에 있나
+    cells = (an.get("plan_top") or {}).get("cells") or []
+    RG = {"KOR": "한국", "CHN": "중국", "SEA": "동남아"}
+    def _f1(v):
+        return None if v is None else f"{float(v):.1f}"
+    for i, p in enumerate(props):
+        path = f"proposals[{i}]"
+        if not isinstance(p, dict):
+            errs.append(f"{path}: 객체가 아님")
+            continue
+        t = p.get("type")
+        if t not in PROP_TYPES:
+            errs.append(f"{path}.type '{t}' 허용값 아님 {sorted(PROP_TYPES)}")
+        for k in PROP_COMMON:
+            v = p.get(k)
+            if v in (None, "", []) and k not in ("cites", "products"):
+                errs.append(f"{path}: '{k}' 없음 — 공통 필드 {', '.join(PROP_COMMON)}")
+        if p.get("priority") not in (1, 2, 3):
+            errs.append(f"{path}.priority {p.get('priority')!r} — 1~3 정수")
+        for c in p.get("cites") or []:
+            if c not in mi and c not in prem:
+                errs.append(f"{path}.cites: {c} 는 pack market_items·market.premium_ref.items 에 없음")
+        for c in p.get("products") or []:
+            if c not in cy and c not in ny:
+                errs.append(f"{path}.products: {c} 는 pack 품번이 아님")
+        mk = [c for c in p.get("cites") or [] if str(c).split(":")[0] in ("mu", "ig", "pr", "ct", "cn")]
+        why = p.get("why") or ""
+        if not re.search(r"\d", why):
+            errs.append(f"{path}.why: 숫자 근거가 없음 — 기간 판매율·재고 주수·시장 순위 등 숫자를 문장에")
+        if t in ("new_color", "upgrade"):
+            tg = p.get("target")
+            s = styles.get(tg)
+            if not s:
+                errs.append(f"{path}.target '{tg}' 는 acc_v2 스타일 품번이 아님 — {t} 는 호조 스타일 품번이 대상")
+            else:
+                hot = {r: g for r, g in (s.get("regions") or {}).items() if g and g.get("class") == "호조"}
+                if not hot:
+                    errs.append(f"{path}.target {tg}({s.get('prdt_nm')}) 는 어느 지역에서도 호조가 아님 — {t} 대상은 호조 스타일")
+                else:
+                    sts = [_f1(g.get("st")) for g in hot.values()]
+                    if not any(x and x in why for x in sts):
+                        _hs = ", ".join(RG.get(r, r) + " " + str(_f1(g.get("st"))) + "%" for r, g in hot.items())
+                        errs.append(f"{path}.why: 대상 {tg} 의 호조 지역 기간 판매율({_hs}) 중 하나를 팩 값 그대로 적기")
+                    if t == "new_color":
+                        wocs = [_f1(g.get("woc")) for g in hot.values() if g.get("woc") is not None]
+                        if wocs and not any(x in why for x in wocs):
+                            errs.append(f"{path}.why: 대상 {tg} 의 호조 지역 재고 주수({', '.join(wocs)}주) 중 하나를 팩 값 그대로 적기")
+                if tg not in (p.get("products") or []):
+                    errs.append(f"{path}.products 에 대상 품번 {tg} 가 없음 — 우리 상품 사진 카드")
+        if t == "new_color":
+            if not p.get("colors"):
+                errs.append(f"{path}.colors 없음 — 제안 컬러(RAW 영어 컬러값) 목록")
+            cn = p.get("color_now") or ""
+            s0 = cy.get(p.get("target")) or {}
+            if not cn:
+                errs.append(f"{path}.color_now 없음 — 지금 컬러 수와 컬러별 판매(없으면 '컬러별 자료 없음')")
+            else:
+                nc = s0.get("n_colors")
+                if nc is not None and f"{int(nc)}" not in cn:
+                    errs.append(f"{path}.color_now: 대상의 지금 컬러 수 {int(nc)}(internal.styles n_colors)가 없음")
+                if not style_color and "컬러별 자료 없음" not in cn:
+                    errs.append(f"{path}.color_now: 팩에 스타일별 컬러 판매가 없으니 '컬러별 자료 없음'을 적기")
+                if SCD.get("styles") and "컬러별 자료 없음" in cn:
+                    errs.append(f"{path}.color_now: 팩에 스타일 × 컬러 판매(internal.style_color)가 있으니 '컬러별 자료 없음' 대신 대상 품번의 컬러별 판매를 적기(12/7)")
+            if SCD.get("styles"):
+                # 12/7 사용자 지적("러너는 이미 그레이·베이지를 출시했었는데 못 찾는 것 아닐까?"): 같은 STYLE_CD 계열에서 이미 입고된 컬러를 새 컬러로 제안 금지.
+                #   단 다른 지역에서만 팔린 컬러를 이 지역으로 넓히는 것(지역 확대)은 허용 — 그때는 '확대'라고 밝힌다.
+                tg = p.get("target")
+                if not any(str(e.get("ref", "")).startswith("internal.style_color") for e in p.get("evidence") or []):
+                    errs.append(f"{path}.evidence: 새 컬러는 스타일 × 컬러 판매(internal.style_color) 근거 1개 이상(12/7)")
+                rel = (SCD.get("released_colors") or {}).get(tg)
+                if rel is None:
+                    warns.append(f"{path}: 대상 {tg} 가 internal.style_color 에 없음 — scripts/style_color_sales.py 범위 확인")
+                else:
+                    rtxt = re.sub(r"\(.*?\)", "", str(p.get("region") or ""))   # 괄호 안 설명('중국·동남아는 이미 입고')은 대상 지역이 아님
+                    regs = [k for w, k in PROP_RG if w in rtxt] or [k for _, k in PROP_RG]
+                    RGK = {k: w for w, k in PROP_RG}
+                    txt = " ".join(str(p.get(k) or "") for k in ("what", "region", "color_now", "title"))
+                    for col in p.get("colors") or []:
+                        fam = COLOR_ALIAS.get(str(col).strip().lower(), str(col).strip().lower())
+                        here = [r for r in regs if fam in (rel.get(r) or [])]
+                        other = [r for r in RGK if r not in regs and fam in (rel.get(r) or [])]
+                        if here:
+                            errs.append(f"{path}.colors: '{col}' 는 대상 {tg} 의 같은 품번 계열에서 이미 {'·'.join(RGK[r] for r in here)} 에 입고된 컬러 — 새 컬러로 제안 금지(다른 지역 확대만 허용, 12/7)")
+                        elif other and not re.search(r"확대|넓", txt):
+                            errs.append(f"{path}.colors: '{col}' 는 {'·'.join(RGK[r] for r in other)} 에서 이미 팔린 컬러 — 지역 확대라고 밝히기(what·region·color_now 에 '확대')")
+            if "pcs" not in (p.get("volume") or ""):
+                errs.append(f"{path}.volume: 칸 v2 물량 안에서의 물량(pcs)과 계산 근거")
+            if not mk:
+                errs.append(f"{path}.cites: 시장에서 뜨는 컬러 근거(무신사 mu:·인스타 ig:·럭셔리 pr:) 1개 이상")
+        if t == "market_add":
+            if len(mk) < 2 or not any(str(c).split(":")[0] in ("mu", "ig", "pr") for c in mk):
+                errs.append(f"{path}.cites: 마켓 상품 인용 2개 이상(무신사 mu:·인스타 ig:·럭셔리 pr: 중 1개 이상 포함)")
+            if not p.get("gap_check"):
+                errs.append(f"{path}.gap_check 없음 — 판매 시즌·차기 RAW 라벨로 우리 구성에 그 모양·소재·기능이 없다는 확인")
+            ce = str(p.get("cell") or "")
+            m_ = re.match(r"^\s*(.+?)\s*×\s*(.+?)\s*$", ce)
+            if not m_:
+                errs.append(f"{path}.cell '{ce}' — '라이프스타일 × 칸' 형식으로 넣을 칸")
+            elif cells and not any(c.get("lifestyle") == m_.group(1) and c.get("fit") == m_.group(2) and (c.get("models_to") or 0) > 0 for c in cells):
+                errs.append(f"{path}.cell '{ce}' 는 plan_top.cells 에 모델이 있는 칸이 아님 — 칸 v2 물량이 있는 칸에 넣기(모델을 더하면 scale.py --alloc-v2 로 다시 계산)")
+        if t == "upgrade":
+            if not mk and not any("voc" in str(e.get("ref", "")) or "reviews" in str(e.get("ref", "")) for e in p.get("evidence") or []):
+                errs.append(f"{path}: 업그레이드 근거(VOC·경쟁사·럭셔리 사양·시장 이슈 인용) 없음")
+            if p.get("price") and not (p.get("evidence") or mk):
+                errs.append(f"{path}.price: 가격 방향은 근거가 있을 때만")
+            # 12/7 사용자 지적(커브러너 운영 기간·PLC): 대상이 style_color.groups 계열에 있으면 운영 기간·판매 창별 추이(plc)를 적는다
+            gin = [g for g, gv in (SCD.get("groups") or {}).items() if p.get("target") in (gv.get("parts") or [])]
+            if gin and not p.get("plc"):
+                errs.append(f"{path}.plc 없음 — 대상 {p.get('target')} 는 계열 '{gin[0]}'(internal.style_color.groups)에 있음: 첫 판매·운영한 판매 창 수·창별 판매·컬러 단위 상품당 판매로 꺾였는지 적기(12/7)")
+        for k in PROP_NUMKEYS:
+            v = p.get(k)
+            for s_ in (v if isinstance(v, list) else [v]):
+                if isinstance(s_, str):
+                    for n in nums_in(s_):
+                        if not known(n, pool):
+                            errs.append(f"숫자 출처 없음 {n:g} ← .{path}.{k}: {s_[:80]}")
+
+
+VIEW_SECS = ("top", "ov", "c1", "c2", "c3", "c4", "c5", "c6", "c7")
+VIEW_NOID = {"id", "link", "cards", "ours", "refs", "kind", "unit"}
+
+
+def _view_checks(an, pool, errs, warns):
+    """12/7 화면 정리 시제품(build_site --layout v2): analysis.view 의 결정 카드·섹션 결론 제목.
+    글 안 숫자와 막대 숫자는 다른 글과 같은 기준(팩·조사·계산식)으로 대조한다. 기존 키는 건드리지 않는다."""
+    vw = an.get("view")
+    if not vw:
+        return
+    def leaves(o, p):
+        if isinstance(o, dict):
+            for k, v in o.items():
+                if k in VIEW_NOID:
+                    continue
+                yield from leaves(v, f"{p}.{k}")
+        elif isinstance(o, list):
+            for i, v in enumerate(o):
+                yield from leaves(v, f"{p}[{i}]")
+        elif isinstance(o, (int, float)) and not isinstance(o, bool):
+            yield p, o, [float(o)]
+        elif isinstance(o, str):
+            yield p, o, nums_in(o)
+    for p, t, ns in leaves(vw, "view"):
+        for n in ns:
+            if not known(n, pool):
+                errs.append(f"숫자 출처 없음 {n:g} ← {p}: {str(t)[:80]}")
+    cards = vw.get("cards") or []
+    ids = {c.get("id") for c in cards}
+    if cards and not 3 <= len(cards) <= 4:
+        errs.append(f"view.cards: 결정 카드는 3~4장(지금 {len(cards)}장)")
+    for i, c in enumerate(cards):
+        if not c.get("claim") or not c.get("tag"):
+            errs.append(f"view.cards[{i}]: tag·claim(결론 한 줄) 필요")
+        if len(c.get("chips") or []) > 2:
+            errs.append(f"view.cards[{i}]: 핵심 숫자 칩은 2개까지")
+        if c.get("link") not in VIEW_SECS:
+            errs.append(f"view.cards[{i}]: link 는 {'·'.join(VIEW_SECS)} 중 하나(근거 섹션)")
+        if not (c.get("ours") or c.get("refs")):
+            warns.append(f"view.cards[{i}]: 사진(ours·refs)이 없다")
+    for k, s in (vw.get("sections") or {}).items():
+        if k not in VIEW_SECS:
+            errs.append(f"view.sections.{k}: 섹션 id 는 {'·'.join(VIEW_SECS)} 중 하나")
+        if not s.get("title_claim"):
+            errs.append(f"view.sections.{k}: title_claim(결론 문장 제목) 필요")
+        if len(s.get("lines") or []) > 2:
+            errs.append(f"view.sections.{k}: 보이는 글은 2줄까지(나머지는 '자세히'에 그대로 있다)")
+        for j, ln in enumerate([s.get("title_claim") or ""] + list(s.get("lines") or [])):
+            if len(nums_in(ln)) >= 4:
+                warns.append(f"view.sections.{k}: 문장에 숫자 {len(nums_in(ln))}개 — 3개 이상은 칩·막대로")
+        for c in s.get("cards") or []:
+            if c not in ids:
+                errs.append(f"view.sections.{k}.cards: 없는 결정 카드 '{c}'")
+
+
+LAYOUT_N = {"sales": 4, "dna": 3, "plan": 5}   # build_site RESTRUCT_JS 가 순서로 자리를 잡는다(agent/LAYOUT_FRAME.md)
+LAYOUT_TR = re.compile(r"공용|큰 로고|작은 로고|여유 핏|넉넉한 핏|몸에 맞는 핏")
+LAYOUT_TR_SOFT = re.compile(r"평직|기모|와플|자카드|쭈리")   # 한글 상품명 안에도 나오는 말 — 경고만(상품명은 '이름(품번)'으로 써도 된다)   # 라벨값은 RAW 영어 그대로(사용자 12/7)
+LAYOUT_BAN = re.compile(r"(?<!니)다[.\s]*$")   # 문장 끝 '~다' 중 '~니다'가 아닌 것 = 반말
+
+
+def load_layout(item, an):
+    """layout 은 analysis 안(TR) 또는 analysis/layout/<STEM>.json(다른 페이지 — analysis 본문을 건드리지 않음)."""
+    f = ROOT / f"analysis/layout/{item}.json"
+    if not an.get("layout") and f.exists():
+        an["layout"] = json.loads(f.read_text(encoding="utf-8"))
+    return an
+
+
+def _layout_checks(an, errs, warns):
+    """12/7 보고서 공통 틀: 섹션 = 헤드라인(결론 한 문장) → 설명(2~4문장, 마지막 = 그래서) → 포인트(0~5) → 그림·근거(코드가 붙임)."""
+    L = an.get("layout")
+    if not L:
+        warns.append("layout 없음 — 공통 틀(agent/LAYOUT_FRAME.md)이 적용되지 않는다")
+        return
+    for part, n in LAYOUT_N.items():
+        if part == "dna" and not ((an.get("directions") or {}).get("cross_checks")):
+            n = 2   # 회의·사내 분석 대조가 없으면 dna ③ 자리는 비운다
+        xs = L.get(part)
+        if not isinstance(xs, list) or len(xs) != n:
+            errs.append(f"layout.{part}: 섹션 {n}개여야 한다(지금 {len(xs) if isinstance(xs, list) else 0}개) — 자리가 순서로 정해져 있다")
+            continue
+        for i, x in enumerate(xs):
+            p = f"layout.{part}[{i}]"
+            head, desc, pts = str(x.get("head") or ""), str(x.get("desc") or ""), x.get("points") or []
+            if not head:
+                errs.append(f"{p}: head(결론 한 문장) 없음")
+            elif len(head) > 75:
+                warns.append(f"{p}.head {len(head)}자 — 75자 안으로(한 줄 결론)")
+            if not desc:
+                errs.append(f"{p}: desc(설명) 없음")
+            else:
+                ss = [t for t in re.split(r"(?<=다\.)\s+", desc.strip()) if t]
+                if not 2 <= len(ss) <= 4:
+                    warns.append(f"{p}.desc 문장 {len(ss)}개 — 2~4문장(마지막 문장 = 그래서 무엇인가, 화면에서 굵게)")
+            if len(pts) > 5:
+                errs.append(f"{p}.points {len(pts)}개 — 5개까지")
+            if part == "sales" and i == 3 and len(pts) < 3:
+                warns.append(f"{p}: 가격·출고·컬러·소재 리뷰는 포인트 4개(가격:·출고:·컬러:·소재:)")
+            if part == "plan" and i == 3 and len(pts) < 3:
+                warns.append(f"{p}: 27F 가격·출고·컬러·소재 결정은 포인트 4개(가격:·출고:·컬러:·소재:)")
+            for t in [head, desc, *map(str, pts)]:
+                m = LAYOUT_TR.search(t)
+                m2 = LAYOUT_TR_SOFT.search(t)
+                if m2 and not m:
+                    warns.append(f"{p}: '{m2.group()}' — 상품명(품번 앞)이 아니면 RAW 라벨값으로(Jacquard·Waffle·Brushed-Fleece 등)")
+                if m:
+                    errs.append(f"{p}: 라벨을 한글로 옮김 '{m.group()}' — RAW 라벨값 그대로(UNISEX·Big&Mega Logo·Semi Over 등)")
+                for sent in re.split(r"(?<=\.)\s+", t):
+                    if LAYOUT_BAN.search(sent.strip()):
+                        errs.append(f"{p}: 반말 어미 — 존댓말로: …{sent.strip()[-30:]}")
+                        break
+                if re.search(r"\d장", t):
+                    errs.append(f"{p}: '숫자+장' — 단위는 pcs")
+
+def _category_checks(an, errs, warns):
+    """12/8 사용자: STRATEGY 1 Category = 상품 구성 전략(잘 팔린 칸 확대 · 덜 팔린 칸은 고쳐서 확대 · 점진적 발주 확대). 물량은 결과로 뒤에."""
+    C = (an.get("layout") or {}).get("category")
+    if not C:
+        warns.append("layout.category 없음 — Category 헤드라인이 물량 자동 문장으로 나온다(agent/CATEGORY_STRATEGY.md)")
+        return
+    head, desc = str(C.get("head") or ""), str(C.get("desc") or "")
+    if not head:
+        errs.append("layout.category.head 없음")
+    elif len(head) > 80:
+        errs.append(f"layout.category.head {len(head)}자 — 80자 안(구성 전략 한 문장)")
+    if re.search(r"pcs|물량|입고", head):
+        errs.append("layout.category.head: 물량·입고로 시작하지 않는다 — 상품 구성 전략(어느 칸을 키우고 어느 칸을 고치나)")
+    ss = [t for t in re.split(r"(?<=다\.)\s+", desc.strip()) if t]
+    if not 2 <= len(ss) <= 4:
+        errs.append(f"layout.category.desc 문장 {len(ss)}개 — 2~4문장(마지막 = 그래서, 굵게)")
+    G, F = C.get("grow") or [], C.get("fix") or []
+    if not 1 <= len(G) <= 3:
+        errs.append(f"layout.category.grow {len(G)}개 — 잘 팔린 칸 1~3개")
+    if not 1 <= len(F) <= 3:
+        errs.append(f"layout.category.fix {len(F)}개 — 덜 팔린 칸 1~3개(빼기만 하지 말고 고쳐서 다시 키울 길)")
+    for i, x in enumerate(G):
+        for k in ("cell", "fact", "how"):
+            if not str(x.get(k) or "").strip():
+                errs.append(f"layout.category.grow[{i}].{k} 없음")
+    for i, x in enumerate(F):
+        for k in ("cell", "fact", "fix", "then"):
+            if not str(x.get(k) or "").strip():
+                errs.append(f"layout.category.fix[{i}].{k} 없음")
+    if not str(C.get("path") or "").strip():
+        errs.append("layout.category.path 없음 — 성장 경로(판매율을 올린 뒤 어느 칸부터 발주를 늘리나)")
+    texts = [head, desc, str(C.get("path") or "")] + [str(v) for x in G + F for v in x.values()]
+    for t in texts:
+        m = LAYOUT_TR.search(t)
+        if m:
+            errs.append(f"layout.category: 라벨을 한글로 옮김 '{m.group()}' — RAW 라벨값 그대로")
+        for sent in re.split(r"(?<=\.)\s+", t):
+            if LAYOUT_BAN.search(sent.strip()):
+                errs.append(f"layout.category: 반말 어미 — 존댓말로: …{sent.strip()[-30:]}")
+                break
+        if re.search(r"\d장", t):
+            errs.append("layout.category: '숫자+장' — 단위는 pcs")
+
+
 def validate(item):
     pack = json.loads((ROOT / f"packs/{item}.json").read_text(encoding="utf-8"))
     web_txt = (ROOT / f"research/{item}_web.md").read_text(encoding="utf-8") if (ROOT / f"research/{item}_web.md").exists() else ""
-    an = json.loads((ROOT / f"analysis/{item}.json").read_text(encoding="utf-8"))
+    an = load_layout(item, json.loads((ROOT / f"analysis/{item}.json").read_text(encoding="utf-8")))
     errs, warns = [], []
     # R18 분량 문턱(사용자 지적 12/3 '절약형 페이지가 빈약'): core 모드 게시 금지 · full 섹션 필수 · 분석 글 양 기준
     FULL_KEYS = ("summary", "situation", "insights", "directions", "strategy", "labels", "plan_check", "market", "sns", "voc", "news", "gaps")
@@ -203,6 +508,8 @@ def validate(item):
             if v not in INS_TYPE:
                 errs.append(f"{p}: '{v}' 허용값 아님 {sorted(INS_TYPE)}")
             continue
+        if k == "type" and p.startswith(".proposals["):   # 12/7 차기 시즌 제안 유형(new_color|market_add|upgrade) — 아래 proposals 검사가 본다
+            continue
         if k == "action" and p.startswith(".voc."):   # R19 VOC 행동형: 개선|강화 (check_quality 가 검사)
             continue
         if v not in ENUM[k]:
@@ -225,7 +532,48 @@ def validate(item):
             errs.append(f"derived '{d.get('name')}' 계산 실패: {e}")
 
     alloc_vals = set()   # 3-W: scale.py --alloc 결과(칸·라이프스타일·지역·전체 물량, 27S 대비 %)도 숫자 출처
+    # 12/7 ACC v2: acc_v2 가 붙은 페이지는 물량 기준이 acc_v2.alloc(기간 판매 + 리드타임 목표 재고 − 이어지는 품번 재고, 비교 = 판매 시즌 실제 입고).
+    #   기존 이니셜 기준(scale.py --alloc) 대조는 이 페이지에서만 끈다. 다른 페이지는 그대로.
+    V2PA = None
+    if ((((pack.get("internal") or {}).get("scale") or {}).get("category") or {}).get("acc_v2") or {}).get("alloc") and (an.get("plan_top") or {}).get("cells"):
+        try:
+            import importlib.util as _ilv
+            _spv = _ilv.spec_from_file_location("bs_v2", ROOT / "scripts" / "build_site.py"); _bsv = _ilv.module_from_spec(_spv); _spv.loader.exec_module(_bsv)
+            V2PA = _bsv.plan_alloc_v2(pack, an, item)
+        except Exception as _e:  # noqa: BLE001
+            errs.append(f"acc_v2 물량 계산 실패: {_e}")
+    if V2PA:
+        _A2 = V2PA["v2"]
+        _pk_tot = ((((pack["internal"]["scale"]["category"]["acc_v2"]).get("alloc")) or {}).get("total")) or {}
+        if any(abs((_pk_tot.get(k) or 0) - (_A2["total"].get(k) or 0)) > 1 for k in ("KOR", "CHN", "SEA", "total")):
+            errs.append(f"팩 acc_v2.alloc 합계 {_pk_tot} ≠ 지금 plan_top.cells 로 다시 계산한 값 {_A2['total']} — python -X utf8 scripts/scale.py --alloc-v2 {item} --save 후 다시")
+        def _accv(o):
+            if isinstance(o, dict):
+                for vv in o.values():
+                    _accv(vv)
+            elif isinstance(o, list):
+                for vv in o:
+                    _accv(vv)
+            elif isinstance(o, (int, float)) and not isinstance(o, bool):
+                alloc_vals.add(float(o))
+        _accv(_A2); _accv(V2PA.get("dec")); _accv(V2PA.get("life"))
+        for _lv, _o in (V2PA.get("life") or {}).items():
+            if _lv.startswith("_"):
+                continue
+            alloc_vals.add(float((_o.get("KOR") or 0) + (_o.get("CHN") or 0)))
+            alloc_vals.add(float((_o.get("KOR") or 0) + (_o.get("CHN") or 0) + (_o.get("SEA") or 0)))
+            for _cr in (_o.get("cells") or {}).values():
+                alloc_vals.add(float((_cr.get("KOR") or 0) + (_cr.get("CHN") or 0)))
+                alloc_vals.add(float((_cr.get("KOR") or 0) + (_cr.get("CHN") or 0) + (_cr.get("SEA") or 0)))
+        for _k in ("KOR", "CHN", "SEA", "total"):
+            alloc_vals.add(float(abs((_A2["total"].get(_k) or 0) - ((_A2.get("stor_cy") or {}).get(_k) or 0))))
+        alloc_vals.add(float((_A2["total"].get("KOR") or 0) + (_A2["total"].get("CHN") or 0)))
+        alloc_vals.add(float(((_A2.get("stor_cy") or {}).get("KOR") or 0) + ((_A2.get("stor_cy") or {}).get("CHN") or 0)))
+        for _it in V2PA.get("issues") or []:
+            errs.append(f"결정 {_it['decision']} '{_it['option']}' effect 의 물량 — acc_v2 계산값 {_it['key']} {_it['calc_total']:,.0f}pcs 와 다름: {_it['effect'][:80]}")
     try:
+        if V2PA:
+            raise StopIteration   # v2 페이지: 기존 이니셜 기준 alloc 숫자는 출처로 쓰지 않음
         import importlib.util as _ilu0
         _sp0 = _ilu0.spec_from_file_location("scale_mod0", ROOT / "scripts" / "scale.py"); _sm0 = _ilu0.module_from_spec(_sp0); _sp0.loader.exec_module(_sm0)
         _pt0 = an.get("plan_top") or {}; _LS0 = _pt0.get("lifestyles") or []
@@ -249,6 +597,8 @@ def validate(item):
                         alloc_vals.add(float(k_ + c_))
                     for _cr in (_o.get("cells") or {}).values():
                         alloc_vals.add(float((_cr.get("KOR") or 0) + (_cr.get("CHN") or 0)))
+    except StopIteration:
+        pass
     except Exception as _e0:  # noqa: BLE001
         warns.append(f"alloc 숫자 목록 실패: {_e0}")
     pool = PACK_NUMS[item] | WEB_NUMS[item] | derived_vals | alloc_vals
@@ -257,6 +607,30 @@ def validate(item):
         for n in nums_in(t):
             if not known(n, pool):
                 errs.append(f"숫자 출처 없음 {n:g} ← {p}: {t[:80]}")
+    _proposal_checks(an, pack, pool, errs, warns)
+    _view_checks(an, pool, errs, warns)
+    _layout_checks(an, errs, warns)
+    _category_checks(an, errs, warns)
+    try:   # 12/8 본문 전체 한글 라벨(1:1 라벨은 오류, 뜻이 여럿인 말은 경고)
+        sys.path.insert(0, str(ROOT / "scripts")); import ko_label_check as _KO
+        _soft = re.compile(r"기모|스트레치|플리스|애슬레[져저]|넉넉한|여유|루즈|쭈리")
+        _h = _KO.hits(an, pack, item)
+        _hard = [x for x in _h if not _soft.search(x[1])]
+        if _hard:
+            errs.append(f"본문 한글 라벨 {len(_hard)}곳 — RAW 값으로(scripts/ko_label_raw.py): " + " · ".join(f"{p_}:{w_}" for p_, w_, _ in _hard[:4]))
+        if len(_h) > len(_hard):
+            warns.append(f"뜻이 여럿인 한글 소재·핏 말 {len(_h) - len(_hard)}곳 — 라벨값이면 RAW로(기모·스트레치·플리스 등)")
+    except ImportError:
+        pass
+    # 12/7 사용자: "HD 보니깐 또 있다. 적용한다." — 본문 전체 반말 끝(~한다·~이다)·'숫자장' 금지(고치기: scripts/polite_fix.py)
+    try:
+        import polite_fix as _PF
+        import label_raw_fix as _LRF
+        _bm = [p for p, s in _LRF.walk(an) if not _PF.skip(p, s) and _PF.fix_text(s)[1]]
+        if _bm:
+            errs.append(f"반말 끝·'장' 단위 {len(_bm)}곳 — 존댓말(~합니다·~입니다)·pcs로: {', '.join(_bm[:3])} (python -X utf8 scripts/polite_fix.py <STEM>)")
+    except ImportError:
+        pass
 
     if core:   # parts.strategy 는 문장 목록이라 위 검사(키 이름 기준)에 걸리지 않는다 — core 에서는 따로 본다
         for k_, q_ in (an.get("parts") or {}).items():
@@ -514,6 +888,14 @@ def validate(item):
             errs.append(f"situation.points[{i}].title: 카드 제목에 숫자가 많거나 숫자로 시작 — 해석을 제목으로(3-H ④): {p.get('title','')[:40]}")
         if len(nums_in(p.get("text", ""))) > 8:
             errs.append(f"situation.points[{i}].text: 숫자 {len(nums_in(p.get('text','')))}개 — 표에 있는 숫자를 옮기지 말고 분석을(3-H ④, 8개 이하)")
+        # 12/8 사용자: "PART 1 자사 판매·지역 설명이 너무 짧다" — 카드 최소 분량(트레이닝 수준, agent/SITUATION_EXPAND.md)
+        # 12/8 R43 교정 지시: 200자·90자 하한은 '검토 신호' — 오류가 아니라 경고. 짧으면 비교 기준·대표 품번·행동이 빠졌는지 보고, 충분한 문단을 글자 수 때문에 늘리지 않는다.
+        _sn = lambda t: len(re.findall(r"(?:다|\))\.(?=\s|$)|다(?=\s*$)", str(t or "").strip()))
+        _t, _w = str(p.get("text") or ""), str(p.get("why") or "")
+        if _sn(_t) < 3 or len(_t) < 200:
+            warns.append(f"situation.points[{i}]({p.get('source')}).text 짧음(검토 신호) — {_sn(_t)}문장·{len(_t)}자, 3문장 이상·200자 이상(사실→비교 기준→대표 모델(품번)→27F에 하는 일)")
+        if _sn(_w) < 2 or len(_w) < 90:
+            warns.append(f"situation.points[{i}]({p.get('source')}).why 짧음(검토 신호) — {_sn(_w)}문장·{len(_w)}자, 2문장 이상·90자 이상(이유 + 받쳐 주는 근거·반대 사례)")
     for path_, txt_ in _walk_top if False else []:
         pass
     SKIP_D = {"evidence", "derived", "glossary", "ref", "img", "url", "products", "styles", "styles_27f", "remove", "modify", "value", "label",
@@ -747,6 +1129,12 @@ def validate(item):
             m = ABBR.search(o)
             if m:
                 errs.append(f"{path}: '{m.group()}' — 'MLB'·'n개' 등 풀어 쓰기(3-G ④): …{o[max(0, m.start() - 15):m.end() + 15]}…")
+            # 12/9 라벨 조합 이름은 축 값을 ' × '로 잇는다 — 'Comfortable·Slim 라벨 조합'처럼 한 축 값만 나열하고 '조합'이라 부르면 오류(R55 ×표기 · 같은 축 값이라 후보 검사에서 빠지던 구멍)
+            for m in COMBO_RE.finditer(o):
+                span = m.group(1).strip()
+                if span and "×" not in span and re.search(r"[A-Za-z]", span) and not re.fullmatch(r"(?:\d{2}[FS](?:\s?RAW)?|RAW|MLB)", span):
+                    errs.append(f"{path}: 라벨 조합 이름에 '×' 없음 '{span} {m.group(2)}' — 'Outdoor × Comfortable'처럼 라이프스타일 × 핏(실제 교차 조합)으로, 한 축 값 나열이면 '조합' 대신 '핏 Comfortable·Slim'(R55 ×): …{o[max(0, m.start() - 10):m.end() + 10]}…")
+    COMBO_RE = re.compile(r"((?:(?<=^)|(?<=[\s(·,]))[A-Za-z0-9&'][A-Za-z0-9&' .×\-]*(?:·[A-Za-z0-9&' .×\-]+)*)\s?(라벨 조합(?!별)|조합(?!별|의 커브)(?=[은는이가을를에의\s)·,.]|$))")
     _v2(an)
     # 3-M: 문장 틀 고정 · 라벨값 중심
     PERSON = re.compile(r"(?:손님|고객|소비자)(?:들)?(?:은|는|이|가)\s")
@@ -863,6 +1251,8 @@ def validate(item):
     # 3-R: 큰 전략 — 카테고리 규모 → 라이프스타일 → 신규·주력
     pt_ = an.get("plan_top") or {}
     sc_ = (pack.get("internal") or {}).get("scale") or {}
+    if V2PA:   # 12/7 ACC v2: 3-T ① 비교 기준(vol_base·volume_pct·share_from)도 판매 시즌 실제 입고(화면과 같은 build_site.v2_scale)
+        sc_ = _bsv.v2_scale(sc_, V2PA["v2"], pack["internal"]["scale"]["category"]["acc_v2"])
     MV = lambda v: "키운다" if v >= 5 else ("줄인다" if v <= -5 else "유지")
     if not pt_:
         errs.append("plan_top 없음 — 카테고리 규모·라이프스타일·신규·주력 3단 전략(3-R)")
@@ -939,14 +1329,53 @@ def validate(item):
                 vbx = (((sx_.get("regions") or {}).get(rg)) or {}).get("vol_base")
                 if vbx and xr_.get("volume_to") is not None and (xr_.get("volume_pct") is None or abs((xr_["volume_to"] / vbx - 1) * 100 - xr_["volume_pct"]) > 0.6):
                     errs.append(f"plan_top.lifestyles[{i}]({x.get('value')}).regions.{rg}.volume_pct {xr_.get('volume_pct')} — {VBL} {vbx} 대비 {round((xr_['volume_to'] / vbx - 1) * 100, 1)}(3-T ①)")
-            if BL_ and BL_ not in (x.get("why") or "")[:60]:
-                errs.append(f"plan_top.lifestyles[{i}]({x.get('value')}).why 첫 문장은 '{BL_} n개 → {pack['meta']['seasons'].get('plan')} m개'로 시작(3-T ①)")
+            # 12/7 사용자: 첫머리에 '27F 라이프스타일'을 박으면 어색함 → 판매 시즌 사실로 시작, 차기 시즌은 글 안 어디든 있으면 됨
+            PLN_ = pack['meta']['seasons'].get('plan') or ''
+            if PLN_ and PLN_ not in (x.get("why") or ""):
+                errs.append(f"plan_top.lifestyles[{i}]({x.get('value')}).why 에 차기 시즌({PLN_}) 할 일이 없음(3-T ①)")
             if not core and sc_c.get("sku_cy") and x.get("sku_to") is None:
                 errs.append(f"plan_top.lifestyles[{i}]({x.get('value')}).sku_from/base/to 필요(3-S ①)")
             if not x.get("why") or (not core and len(x.get("evidence") or []) < 1):
                 errs.append(f"plan_top.lifestyles[{i}]({x.get('value')}): why·근거 필요(3-R)")
         NW, HR = pt_.get("new") or [], pt_.get("hero") or []
-        if not 1 <= len(NW) <= 5:
+        # 12/8 R44(사용자 2차 지시): 첫 화면 핵심 판단 2~3개 = 발견 → 제안 → 지금 결정/확인 후 확정 + 근거·PART 05 결정 연결
+        _K = ((an.get("layout") or {}).get("keys")) or []
+        _DI = {d.get("id") for d in an.get("decisions") or []}
+        if _K:
+            if not 2 <= len(_K) <= 3:
+                errs.append(f"layout.keys 핵심 판단 2~3개(현재 {len(_K)})")
+            for i_, k_ in enumerate(_K):
+                if not (k_.get("find") and k_.get("propose")):
+                    errs.append(f"layout.keys[{i_}]: find(발견)·propose(제안) 필요")
+                if k_.get("state") not in ("지금 결정", "확인 후 확정"):
+                    errs.append(f"layout.keys[{i_}].state 는 '지금 결정' 또는 '확인 후 확정'")
+                if k_.get("state") == "확인 후 확정" and not re.match(r"^(시착|수주|판매)", str(k_.get("by") or "")):
+                    errs.append(f"layout.keys[{i_}]: 확인 후 확정은 by='시착|수주|판매 — 무엇을' 필요")
+                if k_.get("dec") and k_["dec"] not in _DI:
+                    errs.append(f"layout.keys[{i_}].dec '{k_['dec']}' 결정에 없음")
+                if not k_.get("ev"):
+                    errs.append(f"layout.keys[{i_}].ev(근거 위치) 필요")
+        elif an.get("layout"):
+            warns.append("layout.keys(첫 화면 핵심 판단 2~3개) 없음 — 12/8 R44 지시")
+        for i_, x in enumerate(NW + HR):
+            c_ = x.get("card") or {}
+            if c_.get("trial") and not re.match(r"^(시착|수주|판매)", str((c_.get("confirm") or {}).get("by") or "")):
+                errs.append(f"plan_top 카드 {i_}({x.get('name') or x.get('part_cd')}): 시험 제안은 card.confirm.by='시착|수주|판매 — 무엇을' 필요")
+        _cards = [x for x in NW + HR if (x.get("card") or {}).get("raw_status")]
+        if _cards:   # 12/8 R43 교정 지시: Product 는 27F RAW 대조 — '신규 추가'는 모델 수 변화표의 추가 수와 같아야 함(0개도 가능)
+            _add = sum(len(s_.get("add") or []) for s_ in (an.get("bridge") or {}).get("steps") or [])
+            _n_add = sum((x.get("count") or 1) for x in _cards if x["card"]["raw_status"] == "신규 추가")
+            if _n_add != _add:
+                errs.append(f"plan_top: '신규 추가' {_n_add}개 ≠ 모델 수 변화표 추가 {_add}개 — RAW에 이미 있는 모델을 신규로 쓰지 않기")
+            for i_, x in enumerate(NW + HR):
+                c_ = x.get("card") or {}
+                if c_ and c_.get("raw_status") not in ("신규 추가", "사양 변경", "유지"):
+                    errs.append(f"plan_top 카드 {i_}: raw_status 는 신규 추가·사양 변경·유지 중 하나")
+                if c_ and not all(c_.get(k) for k in ("carry", "gap", "change")):
+                    errs.append(f"plan_top 카드 {i_}: carry·gap·change 세 줄이 모두 필요")
+            if len(NW) > 5:
+                errs.append(f"plan_top.new 5묶음 이내(현재 {len(NW)})(3-R ④)")
+        elif not 1 <= len(NW) <= 5:
             errs.append(f"plan_top.new 1~5묶음(현재 {len(NW)})(3-R ④)")
         if core and len(HR) > 6:
             errs.append(f"plan_top.core 주력 품번 6개 이내(현재 {len(HR)})(3-R ④)")
@@ -1012,27 +1441,38 @@ def validate(item):
     _pl = (_sc.get("category") or {}).get("plan")
     _pt = an.get("plan_top") or {}
     allowed_v = set()
+    _ALN = "scale.py --alloc"
+    if V2PA:   # 12/7 ACC v2: 전체·지역 물량과 '대비 %'는 acc_v2.alloc(비교 = 판매 시즌 실제 입고)
+        _pl = dict(V2PA["life"]["_plan"]); _pl["growth_pct"] = 0
+        _ALN = "acc_v2.alloc"
     if _pl and _pt:
         _ca = _pt.get("category") or {}
         _gr = _sc["category"]["growth"]
         _ct0 = _pt.get("cells")
-        if _ct0:   # 3-W: 칸이 있으면 물량은 판매 극대화 배분(alloc_grow)의 지역 합
+        if _ct0 and not V2PA:   # 3-W: 칸이 있으면 물량은 판매 극대화 배분(alloc_grow)의 지역 합
             _LS0 = _pt.get("lifestyles") or []
             _pl = _sm.alloc(_sc, {x.get("value"): x.get("models_to") or 0 for x in _LS0},
                             {x.get("value"): {r: ((x.get("regions") or {}).get(r) or {}).get("models_to") for r in ("KOR", "CHN")} for x in _LS0}, _ct0).get("_plan") or _pl
         if abs((_ca.get("volume_to") or 0) - _pl["total"]) > 1:
-            errs.append(f"plan_top.category.volume_to {_ca.get('volume_to')} — 계산식 값 {_pl['total']}(scale.py --alloc 의 전체)(3-W)")
+            errs.append(f"plan_top.category.volume_to {_ca.get('volume_to')} — 계산식 값 {_pl['total']}({_ALN} 의 전체)(3-W)")
         if not _ct0 and (_ca.get("growth_assumption_pct") is None or abs(_ca["growth_assumption_pct"] - (_pl.get("growth_pct") or 0)) > 0.11):
             errs.append(f"plan_top.category.growth_assumption_pct {_ca.get('growth_assumption_pct')} — 계산식 값 {_pl.get('growth_pct')}(3-U)")
         _vbp = (_pl.get("vs_base_pct") or {}).get("total")
         if _ct0 and _vbp is not None and (_ca.get("volume_pct") is None or abs(_ca["volume_pct"] - _vbp) > 0.11):
-            errs.append(f"plan_top.category.volume_pct {_ca.get('volume_pct')} — 계산식 값 {_vbp}(기준 물량 대비)(3-W)")
+            errs.append(f"plan_top.category.volume_pct {_ca.get('volume_pct')} — 계산식 값 {_vbp}({'판매 시즌 실제 입고' if V2PA else '기준 물량'} 대비)(3-W)")
         for rg in ("KOR", "CHN"):
             r_ = (_ca.get("regions") or {}).get(rg) or {}
             if abs((r_.get("volume_to") or 0) - _pl[rg]) > 1:
-                errs.append(f"plan_top.category.regions.{rg}.volume_to {r_.get('volume_to')} — 계산식 값 {_pl[rg]}(3-W)")
+                errs.append(f"plan_top.category.regions.{rg}.volume_to {r_.get('volume_to')} — 계산식 값 {_pl[rg]}({_ALN})(3-W)")
             if _gr[rg]["pct"] is not None and (r_.get("growth_assumption_pct") is None or abs(r_["growth_assumption_pct"] - _gr[rg]["pct"]) > 0.11):
                 errs.append(f"plan_top.category.regions.{rg}.growth_assumption_pct {r_.get('growth_assumption_pct')} — 계산식 값 {_gr[rg]['pct']}({_gr[rg]['src']})(시장 참고)")
+        if V2PA:
+            _re = (_ca.get("regions") or {}).get("ETC") or {}
+            if _re.get("volume_to") is not None and abs(_re["volume_to"] - (_pl.get("ETC") or 0)) > 1:
+                errs.append(f"plan_top.category.regions.ETC.volume_to {_re.get('volume_to')} — 계산식 값 {_pl.get('ETC')}(acc_v2.alloc 동남아 등)")
+            _sv = (V2PA["v2"].get("stor_cy") or {}).get("total")
+            if _ca.get("volume_base") is not None and _sv and abs(_ca["volume_base"] - _sv) > 1:
+                errs.append(f"plan_top.category.volume_base {_ca.get('volume_base')} — v2 페이지의 비교 기준은 판매 시즌 실제 입고 {_sv}(acc_v2.alloc.stor_cy.total)")
         if _pt.get("layout") == "R13":   # R13 읽는 층: 이유(사실→그래서) · 인사이트 3 · 점검 조건 · 짧은 한·중 표
             _r2 = _ca.get("reasons2") or {}
             for _k in (("sales", "base", "sns", "comp") if (_r2 or not core) else ()):   # core: reasons(한 줄)만 쓰므로 reasons2 는 적었을 때만
@@ -1131,7 +1571,7 @@ def validate(item):
                     _s = sum(c.get("models_to") or 0 for c in _ct if c.get("lifestyle") == _v)
                     if _s != _m:
                         errs.append(f"plan_top.cells: {_v} 칸 모델 합 {_s} ≠ lifestyles.models_to {_m}(3-V ④)")
-        _al = _sm.alloc(_sc, _mt, _rm, _ct)
+        _al = {k: v for k, v in V2PA["life"].items() if not k.startswith("_")} if V2PA else _sm.alloc(_sc, _mt, _rm, _ct)
         for i, x in enumerate(_LS):
             o = _al.get(x.get("value")) or {}
             for rg in ("KOR", "CHN"):
@@ -1141,7 +1581,7 @@ def validate(item):
                     if got not in (None, 0):
                         errs.append(f"plan_top.lifestyles[{i}]({x.get('value')}).regions.{rg}.volume_to {got} — 판매 이력이 없어 계산 불가 → null + note '계산 불가(판매 이력 없음)'(3-U)")
                 elif got is None or abs(got - want) > 1:
-                    errs.append(f"plan_top.lifestyles[{i}]({x.get('value')}).regions.{rg}.volume_to {got} — 계산식 값 {want}(scale.py --alloc)(3-U)")
+                    errs.append(f"plan_top.lifestyles[{i}]({x.get('value')}).regions.{rg}.volume_to {got} — 계산식 값 {want}({_ALN})(3-U)")
                 if want:
                     allowed_v.add(round(want))
             for _cr in (o.get("cells") or {}).values():   # 칸별 계산 물량(지역별·한국+중국 합)도 계산식 값
@@ -1149,7 +1589,7 @@ def validate(item):
                     if _cr.get(_k):
                         allowed_v.add(round(_cr[_k]))
                 allowed_v.add(round((_cr.get("KOR") or 0) + (_cr.get("CHN") or 0)))
-            if o.get("share_kc") is not None and abs((x.get("share_to") or 0) - o["share_kc"]) > 0.6:
+            if not V2PA and o.get("share_kc") is not None and abs((x.get("share_to") or 0) - o["share_kc"]) > 0.6:
                 errs.append(f"plan_top.lifestyles[{i}]({x.get('value')}).share_to {x.get('share_to')} — 계산식 값 {o['share_kc']}(한국+중국 물량 비중)(3-U)")
         for k in ("KOR", "CHN", "ETC", "total"):
             allowed_v.add(round(_pl[k] or 0))
@@ -1161,7 +1601,7 @@ def validate(item):
                             allowed_v.add(round(_cc[_k]))
     try:   # 결정 선택지별 물량(화면 코드와 같은 계산)도 계산식 값
         _spb = _ilu.spec_from_file_location("bs_mod", ROOT / "scripts" / "build_site.py"); _bs = _ilu.module_from_spec(_spb); _spb.loader.exec_module(_bs)
-        _pa = _bs.plan_alloc(pack, an) or {}
+        _pa = V2PA if V2PA else (_bs.plan_alloc(pack, an) or {})   # v2 페이지는 acc_v2 선택지 물량(기존 계산은 돌리지 않음 — review/_decision_check.json 을 덮지 않게)
         for _dv in (_pa.get("dec") or {}).values():
             for _x in _dv.values():
                 for _k in ("KOR", "CHN", "ETC", "total"):
@@ -1259,7 +1699,7 @@ def validate(item):
         if open_:
             errs.append(f"독자 검토 {len(open_)}건 미해결 — review/{item}.json 각 항목에 resolution(고친 문장 또는 남긴 이유)(3-T ⑤)")
     # 3-Q: 모호한 동사는 'n개 → m개' 없이 쓰지 않는다
-    VAGUE = re.compile(r"되돌|회복|보강|강화|효율화|최적화|재편|정비|손본|키운다|키우고|힘을 싣|무게를 두|집중한다|집중하고")
+    VAGUE = re.compile(r"되돌|회복|보강|강화|효율화|최적화|재편|정비|손본|키운다|키웁니다|키우고|힘을 싣|무게를 두|집중한다|집중합니다|집중하고")
     COUNT = re.compile(r"\d+\s*개\s*(에서|→|->|로|를)\s*\d*|\d+\s*→\s*\d+")
     acts = [("directions.answer", dr.get("answer")), ("verdict.do", (an.get("verdict") or {}).get("do"))]
     acts += [(f"directions.region_split.{k}", v) for k, v in (dr.get("region_split") or {}).items()]
@@ -1573,7 +2013,7 @@ _FC_SKIP = {"evidence", "refs", "derived", "styles", "styles_27f", "gap_ids", "p
 _FC_SEG = re.compile(r"(?<!\d)\.\s+|\s·\s|;\s|\n")
 _FC_RNG = re.compile(r"(\d[\d,]*(?:\.\d)?)\s*(만\s*)?(원|위안)?\s*[~∼]\s*(\d[\d,]*(?:\.\d)?)\s*(만\s*)?(원|위안)")
 _FC_MKT = re.compile(r"티몰|무신사|경쟁|가운데|상위|카탈로그|브랜드|FILA|Nike|나이키|아디다스|lululemon|룰루레몬|MISS|ONLY|MO&Co|기사|시장|유니클로")
-_FC_CHG = re.compile(r"제외|내림|낮춤|낮춘|낮춰|올림|올린|올려|조정|바꿔|바꾼|바꾸")
+_FC_CHG = re.compile(r"제외|내림|내립|낮춤|낮춘|낮춰|낮춥|올림|올린|올려|올립|조정|바꿔|바꾼|바꾸|바꿉")
 _FC_AX = ("lifestyle", "FIT_INFO1", "NECK_TYPE", "GRAPHIC", "PRDT_WEIGHT", "SLOT2_NM", "WEAVE", "TYPE", "LENGTH_NM")
 _FC_GEN = {"여성": "women's", "남성": "men's"}
 
@@ -1814,7 +2254,7 @@ def _fact_checks(item, an, pack):
         _spf = _ilf.spec_from_file_location("scale_fc", ROOT / "scripts" / "scale.py"); _smf = _ilf.module_from_spec(_spf); _spf.loader.exec_module(_smf)
         sc = (pack.get("internal") or {}).get("scale")
         al = _smf.alloc(sc, {k: x.get("models_to") or 0 for k, x in LSD.items()},
-                        {k: {r: ((x.get("regions") or {}).get(r) or {}).get("models_to") for r in ("KOR", "CHN")} for k, x in LSD.items()}, PT.get("cells")) if (sc and PT.get("cells")) else None
+                        {k: {r: ((x.get("regions") or {}).get(r) or {}).get("models_to") for r in ("KOR", "CHN")} for k, x in LSD.items()}, PT.get("cells")) if (sc and PT.get("cells") and not ((sc.get("category") or {}).get("acc_v2") or {}).get("alloc")) else None   # 12/7 v2 페이지는 기존 증가폭 순위 대조 끔
     except Exception:  # noqa: BLE001
         al = None
     if al:

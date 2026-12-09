@@ -11,6 +11,12 @@
 
   ../../../venv_py311/Scripts/python.exe -X utf8 load_label_tables.py            # 확인만
   ../../../venv_py311/Scripts/python.exe -X utf8 load_label_tables.py --apply    # 생성·적재·검증
+  ../../../venv_py311/Scripts/python.exe -X utf8 load_label_tables.py --pin      # (12/09) 원본 SHA 고정값 갱신 — TMD 쪽에서만
+
+원본 고정(12/09, Trend 알림 03_claude_note_to_tmd.md §1): 원본 6종(Trend 기준표·규칙, 무신사 v1, Brand 확장, label_map, xwalk)의
+기대 SHA 를 pinned_sources.json 에 둔다. 확인만 하는 실행은 원본별 일치 여부와 용어 키 차이를 출력하고, --apply 는 하나라도 다르면 멈춘다.
+고정값은 Trend 알림을 받은 TMD 쪽이 차이를 확인한 뒤 --pin 으로 갱신·커밋한다.
+적재는 <표>_NEW 에 채워 행 수를 확인한 뒤 SWAP 한다(중간 실패 시 기존 표 유지).
 
 접속은 hub/sql/views/apply_views.py 와 같다(ORG_MLB_AX 서비스 계정, S_RW_ORG_MLB_AX 전환 시도).
 테이블은 매번 CREATE OR REPLACE(전체 재적재). 원천은 JSON 파일이라 이력은 Git 에 남는다.
@@ -30,6 +36,7 @@ BRAND_EXT_GLOB = F / "Brand_crawling/data/taxonomy"
 MAPS = sorted(HERE.glob("label_map_v*.json"))  # v1=DJ, v2=PD·FD … 아이템이 겹치면 FAIL(중복 검사)
 RULES = F / "Trend_dashboard/data/taxonomy/labeling_rules.json"
 XWALK = HERE / "item_code_xwalk.json"
+PIN = HERE / "pinned_sources.json"
 SCHEMA = "FNF.ORG_MLB_AX"
 READ_ROLE = "S_R_ORG_MLB_AX"
 RULE_TYPES = {"principle", "scope", "confidence", "not_visible", "vocab_gap", "routing", "confusion_pair",
@@ -152,6 +159,67 @@ def brand_ext_terms():
         for t in json.loads(p.read_text(encoding="utf-8")).get("terms", []):
             out.setdefault(t["key"], t)
     return out, h.hexdigest()
+
+
+def term_digest(terms):
+    """{용어 키: 내용 SHA 앞 12자} — 고정값과 비교해 추가·삭제·변경 키를 찾는다."""
+    return {k: hashlib.sha256(json.dumps(t, ensure_ascii=False, sort_keys=True).encode("utf-8")).hexdigest()[:12]
+            for k, t in sorted(terms.items())}
+
+
+def current_sources():
+    """원본 6종의 현재 SHA 와 용어 키 요약."""
+    v1, live = (json.loads(p.read_text(encoding="utf-8")) for p in (V1, LIVE))
+    bxt, sb = brand_ext_terms()
+    mh = hashlib.sha256()
+    for p in MAPS:
+        mh.update(p.name.encode("utf-8"))
+        mh.update(p.read_bytes())
+    return {
+        "sha": {"trend_ontology": sha(LIVE), "trend_rules": sha(RULES), "musinsa_v1": sha(V1),
+                "brand_ext": sb, "label_maps": mh.hexdigest(), "item_code_xwalk": sha(XWALK)},
+        "label_map_files": [p.name for p in MAPS],
+        "terms": {"trend_ontology": term_digest({t["key"]: t for t in live["terms"]}),
+                  "musinsa_v1": term_digest({t["key"]: t for t in v1["terms"]}),
+                  "brand_ext": term_digest(bxt)},
+    }
+
+
+def check_pin(cur_src):
+    """고정값과 비교. 다른 원본 이름 목록을 돌려준다(고정 파일이 없으면 ['(고정 없음)'])."""
+    if not PIN.exists():
+        print(f"! 고정 파일 없음: {PIN.name} — --pin 으로 만든다")
+        return ["(고정 없음)"]
+    pin = json.loads(PIN.read_text(encoding="utf-8"))
+    bad = []
+    for name, now_sha in cur_src["sha"].items():
+        want = pin["sha"].get(name)
+        same = want == now_sha
+        print(f"{'OK ' if same else 'NG '} 원본 {name:<16} 고정 {str(want)[:12]} · 현재 {now_sha[:12]}")
+        if not same:
+            bad.append(name)
+    if pin.get("label_map_files") != cur_src["label_map_files"]:
+        print(f"   label_map 파일 목록: 고정 {pin.get('label_map_files')} · 현재 {cur_src['label_map_files']}")
+    for name, now_terms in cur_src["terms"].items():
+        old = pin.get("terms", {}).get(name, {})
+        add = sorted(set(now_terms) - set(old))
+        rem = sorted(set(old) - set(now_terms))
+        chg = sorted(k for k in set(old) & set(now_terms) if old[k] != now_terms[k])
+        if add or rem or chg:
+            print(f"   {name} 용어 키: 추가 {len(add)} · 삭제 {len(rem)} · 내용 변경 {len(chg)}")
+            for lab, ks in (("추가", add), ("삭제", rem), ("변경", chg)):
+                if ks:
+                    print(f"     {lab}: {', '.join(ks[:15])}{' …' if len(ks) > 15 else ''}")
+    return bad
+
+
+def write_pin(cur_src):
+    cur_src = dict(cur_src, pinned_at=datetime.now(timezone.utc).replace(tzinfo=None).isoformat(timespec="seconds"),
+                   note="TMD 쪽에서만 갱신(load_label_tables.py --pin). Trend 알림의 새 SHA 와 같은지 확인 후 커밋.")
+    PIN.write_text(json.dumps(cur_src, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    print(f"고정값 저장: {PIN}")
+    for name, v in cur_src["sha"].items():
+        print(f"   {name:<16} {v}")
 
 
 def term_rows(now):
@@ -366,7 +434,15 @@ def load(cur, name, cols, rows, chunk=200):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--apply", action="store_true")
+    ap.add_argument("--pin", action="store_true", help="현재 원본 SHA 를 pinned_sources.json 에 고정(TMD 쪽에서만)")
     a = ap.parse_args()
+    src = current_sources()
+    if a.pin:
+        if a.apply:
+            sys.exit("FAIL --pin 과 --apply 를 함께 쓰지 않는다. 고정값을 커밋한 뒤 --apply 를 따로 실행")
+        write_pin(src)
+        return
+    pin_bad = check_pin(src)
     now = datetime.now(timezone.utc).replace(tzinfo=None).isoformat(timespec="seconds")
     terms, maps = term_rows(now), map_rows(now)
     keys = {r["TERM_KEY"] for r in terms}
@@ -387,8 +463,10 @@ def main():
     print(f"ITEM_CODE_XWALK {len(xw)}행 (확정 {sum(r['IS_CONFIRMED'] for r in xw)} · 초안 "
           f"{sum(r['MAP_BASIS'] == 'name_draft' for r in xw)} · 대응 없음 {sum(r['MATCH_TYPE'] == 'no_match' for r in xw)})")
     if not a.apply:
-        print("확인만 함. --apply 로 Snowflake 생성·적재")
+        print("확인만 함. --apply 로 Snowflake 생성·적재" + (f" — 단, 원본 고정값과 달라 --apply 는 멈춤: {pin_bad}" if pin_bad else ""))
         return
+    if pin_bad:
+        sys.exit(f"FAIL 원본이 고정값과 다름: {pin_bad}. Trend 알림의 새 SHA 와 대조 후 TMD 쪽에서 --pin 갱신·커밋하고 다시 실행")
 
     sys.path.insert(0, str(HUB / "sql/views"))
     sys.path.insert(0, str(HUB))
@@ -423,13 +501,24 @@ def main():
                 ("LABEL_MAP", MAP_COLS, maps, MAP_COMMENT, ["ITEM_CODE", "TERM_KEY"]),
                 ("LABEL_RULE", RULE_COLS, rules, RULE_COMMENT, ["RULE_ID"]),
                 ("ITEM_CODE_XWALK", XWALK_COLS, xw, XWALK_COMMENT, ["MAP_ID"])):
-            cur.execute(ddl(name, cols, comment, pk))
-            load(cur, name, cols, rows)
-            cur.execute(f"GRANT SELECT ON TABLE {SCHEMA}.{name} TO ROLE {READ_ROLE}")
-            n = cur.execute(f"SELECT COUNT(*) FROM {SCHEMA}.{name}").fetchone()[0]
+            # 12/09: <표>_NEW 에 채워 행 수 확인 뒤 SWAP — 중간 실패 시 기존 표가 그대로 남는다
+            tmp = f"{name}_NEW"
+            cur.execute(ddl(tmp, cols, comment, pk))
+            load(cur, tmp, cols, rows)
+            cur.execute(f"GRANT SELECT ON TABLE {SCHEMA}.{tmp} TO ROLE {READ_ROLE}")
+            n = cur.execute(f"SELECT COUNT(*) FROM {SCHEMA}.{tmp}").fetchone()[0]
             good = n == len(rows)
             ok &= good
             print(f"{'OK ' if good else 'NG '} {name:<14} 행 {n:,} (기대 {len(rows):,})")
+            if not good:
+                print(f"   {tmp} 를 남기고 기존 {name} 는 그대로 둔다")
+                continue
+            exists = cur.execute(f"SHOW TABLES LIKE '{name}' IN SCHEMA {SCHEMA}").fetchall()
+            if exists:
+                cur.execute(f"ALTER TABLE {SCHEMA}.{tmp} SWAP WITH {SCHEMA}.{name}")
+                cur.execute(f"DROP TABLE {SCHEMA}.{tmp}")
+            else:
+                cur.execute(f"ALTER TABLE {SCHEMA}.{tmp} RENAME TO {SCHEMA}.{name}")
         print("완료" if ok else "확인 필요 항목 있음")
     finally:
         con.close()

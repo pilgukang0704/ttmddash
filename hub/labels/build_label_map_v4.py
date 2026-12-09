@@ -8,9 +8,16 @@
   2) 아니면 아래 RULES(용어 → 묶음). 기존 묶음에 맞으면 기존 묶음, 어디에도 안 맞는 것만 새 묶음(NEW_GROUPS)
 품목 코드: BN → BEANIE(Brand 가 고침, D82), CP 1행은 Brand 정정 → 제외, SHOULDER BAG → HOBO BAG(허브 결정, 숄더·호보 묶음).
 
+미리 채우기(12/7 BRAND_RESPONSE_3 3-2): Trend 계약(현재 기준표 live + 고정본 v1)과 Brand 확장 용어의 모든 허용
+(품목, 용어) 조합(각 용어의 allowed_item_keys)을 아직 관측 전이라도 묶음에 미리 배정한다(observed=false).
+  배정 순서: ① v1~v3 에서 같은 용어의 GROUP_KEY ② RULES(+EXTRA_PAIRS 용어) ③ 같은 family 판단(FAMILY_RULES)
+             → 폐기 용어는 대체 용어의 묶음 → 상위 용어(broader_term_key)의 묶음
+  기존 배정(v1~v3, 관측된 v4)은 바꾸지 않는다. 어디에도 안 맞으면 넣지 않고 unassigned 목록으로 남긴다.
+
   python -X utf8 build_label_map_v4.py      # label_map_v4.json 쓰기 + 요약
 """
 import csv
+import hashlib
 import json
 import sys
 from collections import Counter, defaultdict
@@ -18,8 +25,24 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 SRC = HERE / "brand_alignment_20261207/brand_unmapped_pairs.csv"
+F = HERE.parents[2]  # FNF_DATA
+# 허용 조합 원천(load_label_tables.py 의 ONTOLOGY_TERM 원천과 같은 파일).
+#  live = Trend 현재 기준표. Brand 가 판정에 고정(PIN)한 SHA 7e080176… 과 같은 파일.
+#  v1   = 고정본 v1(Brand 기본 모드·무신사 판정 기준). Brand_crawling/data/trend_contract_v1 과 같은 SHA.
+#  brand = Brand 확장 용어 내보내기(Brand_crawling 확장 파일 묶음과 키·허용 품목 동일 확인 12/7).
+CONTRACTS = [
+    ("live", F / "Trend_dashboard/data/taxonomy/fashion_design_ontology.json"),
+    ("v1", F / "Musinsa_rank/data/trend_contract_v1/fashion_design_ontology.json"),
+    ("brand", F / "Brand_crawling/data/rules/brand_extension_terms_export.json"),
+]
 ITEM_RENAME = {"BN": "BEANIE", "SHOULDER BAG": "HOBO BAG"}
 ITEM_DROP = {"CP"}
+
+# Brand 가 공개 전 정렬 검사에서 막힌 조합을 요청한 것(csv 밖) — (ITEM, TERM_KEY, GROUP_KEY, 라벨, 요청)
+EXTRA_PAIRS = [
+    ("WINTER CAP", "design_type.headwear.earflap_cap", "headwear.winter", "Earflap Cap", "BRAND_RESPONSE_2 2절(2026-12-07, Valentino 귀덮개 모자)"),
+    ("BEANIE", "design_type.headwear.brimmed_beanie", "headwear.beanie", "Brimmed Beanie", "BRAND_RESPONSE_3 3-1(2026-12-07, Adidas 챙 달린 니트 비니)"),
+]
 
 NEW_GROUPS = {
     "top_shirt.jersey": ("유니폼 저지", "Sports jersey", "축구·야구·하키·미식축구 유니폼형 저지."),
@@ -132,6 +155,36 @@ put("bag.pouch", "bag.small_drawstring_pouch", "bag.attached_flap_pouch", "bag.c
 put("bag.sport", "bag.golf_bag", "bag.pole_quiver", "bag.racket_bag", "bag.running_hydration_vest", "bag.shoebox_bag",
     "bag.water_bottle_carrier", "bag.yoga_mat_bag")
 
+# ③ 미리 채우기용 같은 family 판단(12/7 BRAND_RESPONSE_3 3-2). 아직 관측 전 조합만 여기로 온다.
+FAMILY_RULES = {
+    "bag.chest_rig_bag": "bag.belt",                       # 가슴에 고정하는 벨트형 가방 → 힙색(허리·가슴 벨트 가방)
+    "catalog_accessory.duvet_cover": "lifestyle.goods",     # 침구 커버 → 생활 잡화(담요·쿠션과 같은 묶음)
+    "catalog_accessory.pillowcase": "lifestyle.goods",
+    "catalog_accessory.planner": "lifestyle.goods",         # 노트와 같은 묶음
+    "dress.hoodie_dress": "dress.casual",                   # 티·스웨트형 원피스
+    "dress.sweatshirt_dress": "dress.casual",
+    "hair_accessory.bobby_pin": "hair_accessory.clip",
+    "headwear.bonnet": "headwear.winter",                   # 귀·뒷머리를 감싸 턱 아래로 묶는 방한모
+    "headwear.visor_bonnet": "headwear.winter",
+    "headwear.earmuffs": "headwear.winter",                 # 귀덮개(WINTER CAP 품목)
+    "headwear.soft_five_panel_cap": "headwear.ballcap",     # five_panel_cap 과 같은 묶음
+    "hosiery.arm_sleeve": "gloves.arm",                     # 팔토시(arm_warmers)와 같은 물건
+    "pants.climbing_pants": "pants.cargo",                  # technical_pants 와 같은 아웃도어 기능 바지
+    "pants.fatigue_pants": "pants.cargo",                   # 카고·워크
+    "scarf_belt.keyhole_scarf": "scarf_belt.scarf",
+    "scarf_belt.oblong_scarf": "scarf_belt.scarf",
+    "shoe.work_boot": "shoe.boot",
+    "shorts.fight_shorts": "shorts.sport",                  # muay_thai_shorts 와 같은 묶음
+    "swimwear.full_body_wetsuit": "swimwear.rash_guard",    # wetsuit_top 과 같은 묶음
+    "top_shirt.volleyball_jersey": "top_shirt.jersey",
+    "vest.quilted_liner_vest": "vest.padded",               # 경량 퀼팅 라이너 = 패딩 묶음(사용자 결정 12/1, DJ 와 같은 원칙)
+}
+# 억지로 넣지 않은 조합의 이유(미배정 목록에 같이 적는다)
+UNASSIGNED_WHY = {
+    "bag_accessory.bag_hardware_accessory": "가방 패드·조절 부품 — 키링·참도, 스트랩도 아님. 새 묶음 여부 결정 필요",
+    "top_shirt.mock_layered_top": "레이어드처럼 보이게 만든 상의 — 티·셔츠·블라우스 어느 쪽인지 소재·구조로 갈림. 관측 후 결정",
+}
+
 
 def main():
     prior = {}   # (item, term) → group (v1~v3)
@@ -166,9 +219,61 @@ def main():
             miss.append((it, key)); continue
         e = pairs.setdefault((key, g), {"label": r["label"] or short.split(".")[-1].replace("_", " ").title(), "items": set(), "n": 0, "new": 0})
         e["items"].add(it); e["n"] += int(r["N"]); e["new"] += int(r["NEW_N"])
+    for it, key, g, lab, why in EXTRA_PAIRS:
+        if (it, key) in prior:
+            skipped.append((it, key, "기존 묶음 있음")); continue
+        e = pairs.setdefault((key, g), {"label": lab, "items": set(), "n": 0, "new": 0})
+        e["items"].add(it)
     if miss:
         sys.exit(f"FAIL 배정 없음 {len(miss)}: {miss[:20]}")
-    used = {g for _, g in pairs}
+
+    # ── 미리 채우기: 계약상 허용인데 묶음표에 없는 (품목, 용어) ──
+    onto, allowed = {}, defaultdict(set)  # term → 정의(live 우선), (item, term) → 출처들
+    for name, path in CONTRACTS:
+        for t in json.loads(path.read_text(encoding="utf-8"))["terms"]:
+            if t.get("axis") != "design_type":
+                continue
+            onto.setdefault(t["key"], t)
+            for it in t.get("allowed_item_keys") or []:
+                allowed[(it, t["key"])].add(name)
+    extra_g = {k: g for _, k, g, _, _ in EXTRA_PAIRS}
+    have = set(prior) | {(it, k) for (k, _), e in pairs.items() for it in e["items"]}
+    known_items = {it for it, _ in have}
+
+    def rule(key):
+        short = key.removeprefix("design_type.")
+        return tgroup.get(key) or RULES.get(short) or extra_g.get(key)
+
+    def prefill_group(it, key):
+        short = key.removeprefix("design_type.")
+        if it == "DJ":
+            g = {"outer.jacket_shape": "dj.jacket_shape", "outer.padded_jacket": "dj.padded_jacket"}.get(rule(key))
+            return (g, "②") if g else (None, None)
+        if rule(key):
+            return rule(key), "①" if key in tgroup else "②"
+        if short in FAMILY_RULES:
+            return FAMILY_RULES[short], "③ family"
+        t = onto[key]
+        for how, k2 in (("③ 대체 용어", t.get("replacement_term_key")), ("③ 상위 용어", t.get("broader_term_key"))):
+            if k2 and rule(k2):
+                return rule(k2), f"{how} {k2.removeprefix('design_type.')}"
+        return None, None
+
+    pre, unassigned = {}, []
+    for it, key in sorted(set(allowed) - have, key=lambda p: (p[1], p[0])):
+        src = sorted(allowed[(it, key)])
+        if it not in known_items:
+            unassigned.append({"item": it, "term_key": key, "sources": src, "why": "아이템 코드가 묶음표에 없음(Brand 가 다른 코드로 공개)"})
+            continue
+        g, how = prefill_group(it, key)
+        if not g:
+            why = UNASSIGNED_WHY.get(key.removeprefix("design_type."), "맞는 묶음 없음")
+            unassigned.append({"item": it, "term_key": key, "sources": src, "why": why}); continue
+        e = pre.setdefault((key, g), {"label": onto[key].get("label") or key.split(".")[-1].replace("_", " ").title(),
+                                      "items": set(), "how": how, "sources": set()})
+        e["items"].add(it); e["sources"].update(src)
+
+    used = {g for _, g in pairs} | {g for _, g in pre}
     groups = []
     for g in sorted(used):
         if g in NEW_GROUPS:
@@ -177,11 +282,13 @@ def main():
         else:
             o = gdefs[g]
             groups.append({k: o[k] for k in ("group_key", "label_ko", "label_en", "description")} | {"new_in_v4": False})
-    tc = Counter(g for _, g in pairs)
+    tc = Counter(g for _, g in pairs) + Counter(g for _, g in pre)
     for g in groups:
         g["term_count"] = tc[g["group_key"]]
     terms = [{"term_key": k, "term_label": e["label"], "group_key": g, "observed": True, "items": sorted(e["items"]),
               "brand_rows": e["n"], "brand_new_rows": e["new"]} for (k, g), e in sorted(pairs.items())]
+    terms += [{"term_key": k, "term_label": e["label"], "group_key": g, "observed": False, "items": sorted(e["items"]),
+               "prefill_rule": e["how"], "allowed_by": sorted(e["sources"])} for (k, g), e in sorted(pre.items())]
     out = {
         "label_map_id": "tmd_label_map_v4", "version": 4,
         "revision": "4.0 (2026-12-07: Brand 경쟁사 라벨 정렬 — TMD_REQUEST 2-2)", "created": "2026-12-07",
@@ -192,13 +299,28 @@ def main():
             "2026-12-07 허브: 이미 다른 아이템에 묶인 용어는 같은 GROUP_KEY, 아니면 같은 family 의 기존 묶음, 어디에도 안 맞으면 새 묶음",
             "2026-12-07 허브: 품목 코드 BN→BEANIE(Brand D82), CP 1행 Brand 정정, SHOULDER BAG→HOBO BAG(숄더·호보 묶음, 새 코드 만들지 않음)",
             "2026-12-07 허브: DJ 는 v1 dj.* 묶음 체계를 따른다",
+            "2026-12-07 허브: Brand 요청 조합 (WINTER CAP, earflap_cap) → headwear.winter (귀덮개 비니·트래퍼와 같은 묶음)",
+            "2026-12-07 허브: Brand 요청 조합 (BEANIE, brimmed_beanie) → headwear.beanie (BRAND_RESPONSE_3 3-1)",
+            "2026-12-07 허브: Trend 계약(live·v1)과 Brand 확장의 허용 조합 전부를 미리 배정(observed=false). "
+            "순서 ① v1~v3 같은 용어 ② RULES ③ family 판단·대체·상위 용어. 안 맞는 조합은 unassigned (BRAND_RESPONSE_3 3-2)",
         ],
+        "prefill_sources": {n: {"path": str(p.relative_to(F)), "sha256": hashlib.sha256(p.read_bytes()).hexdigest()}
+                            for n, p in CONTRACTS},
         "groups": groups, "terms": terms, "skipped": [{"item": a, "term_key": b, "why": c} for a, b, c in skipped],
+        "unassigned": unassigned,
     }
     (HERE / "label_map_v4.json").write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
     n_rows = sum(len(t["items"]) for t in terms)
-    print(f"label_map_v4: 용어 {len(terms)} · 행 {n_rows} · 묶음 {len(groups)} (새 {sum(g['new_in_v4'] for g in groups)}) · 제외 {len(skipped)}")
-    print("Brand 행 연결:", sum(t["brand_rows"] for t in terms), "/ 신규", sum(t["brand_new_rows"] for t in terms))
+    n_pre = sum(len(t["items"]) for t in terms if not t["observed"])
+    print(f"label_map_v4: 용어 {len(terms)} · 행 {n_rows} (관측 {n_rows - n_pre} · 미리 채움 {n_pre}) · 묶음 {len(groups)} "
+          f"(새 {sum(g['new_in_v4'] for g in groups)}) · 제외 {len(skipped)}")
+    print("Brand 행 연결:", sum(t.get("brand_rows", 0) for t in terms), "/ 신규", sum(t.get("brand_new_rows", 0) for t in terms))
+    for t in terms:
+        if not t["observed"]:
+            print(f"  미리 채움 {t['prefill_rule']:<28} {t['term_key']:<52} → {t['group_key']:<22} {','.join(t['items'])}")
+    print(f"미배정 {len(unassigned)}")
+    for u in unassigned:
+        print(f"  {u['item']:<12} {u['term_key']:<52} {u['why']}")
 
 
 if __name__ == "__main__":

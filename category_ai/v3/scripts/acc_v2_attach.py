@@ -26,6 +26,7 @@
   python -X utf8 scripts/acc_v2_attach.py HOB --refresh                # 원자료 다시 받기
   python -X utf8 scripts/acc_v2_attach.py HOB --no-market              # acc_v2 만(premium_ref·issue 건너뜀)
   python -X utf8 scripts/scale.py --alloc-v2 HOB [--save]              # 물량 v2 표 보기(--save 면 acc_v2.alloc 만 다시 씀)
+  python -X utf8 scripts/acc_v2_attach.py --dec HOB                     # 결정 선택지별 v2 물량(effect 문장 숫자 확인)
 """
 import datetime as dt
 import json
@@ -309,8 +310,9 @@ def build_v2(pack, cache):
 
 
 # ═══ 물량 v2 ═══════════════════════════════════════════════════════
-def plan_models(pack, stem):
-    """칸별 기획 모델 수: analysis/<STEM>.json plan_top.cells 가 있으면 그것(지역별 값 포함), 없으면 기준 구성 RAW 모델 수."""
+def plan_models(pack, stem, cells=None):
+    """칸별 기획 모델 수: analysis/<STEM>.json plan_top.cells 가 있으면 그것(지역별 값 포함), 없으면 기준 구성 RAW 모델 수.
+    cells 를 주면(결정 선택지 계산 — build_site·validate_analysis) 파일 대신 그 칸 목록을 쓴다."""
     import scale as SC
     CAX = SC.cell_axis(pack)
     life = lambda s: (s.get("labels") or {}).get("lifestyle") or "TBA"
@@ -319,8 +321,8 @@ def plan_models(pack, stem):
         k = (life(s), (s.get("labels") or {}).get(CAX) or "TBA")
         raw[k] = raw.get(k, 0) + 1
     f = ROOT / f"analysis/{stem}.json"
-    ct = None
-    if f.exists():
+    ct = cells
+    if ct is None and f.exists():
         ct = ((json.loads(f.read_text(encoding="utf-8")).get("plan_top") or {}).get("cells")) or None
     if ct:
         M = {}
@@ -358,11 +360,12 @@ def old_alloc(pack, stem):
         return None
 
 
-def alloc_v2(pack, stem, v2=None):
+def alloc_v2(pack, stem, v2=None, cells=None, compare=True):
+    """cells: plan_top.cells 대신 쓸 칸 목록(결정 선택지). compare=False 면 기존 이니셜 기준 비교(old_alloc)를 건너뛴다(빠름)."""
     v2 = v2 or pack["internal"]["scale"]["category"]["acc_v2"]
     closed = v2["closed"]
-    PM, RAWN, msrc = plan_models(pack, stem)
-    OLD = old_alloc(pack, stem)
+    PM, RAWN, msrc = plan_models(pack, stem, cells)
+    OLD = old_alloc(pack, stem) if compare else None
     INIT = {(c["lifestyle"], c["fit"]): c["reg"] for c in (pack["internal"]["scale"]["category"].get("acc") or {}).get("cells") or []}
     CL = {(c["lifestyle"], c["cell"]): c for c in v2["cells"]}
     keys = list(dict.fromkeys(list(CL) + list(PM)))
@@ -405,7 +408,8 @@ def alloc_v2(pack, stem, v2=None):
             lmed = _med(same_life or list(per.values())) or 0
             lname = "지역 전체 칸(같은 라이프스타일 이력 없음)" if fb else "같은 라이프스타일 칸"
             o = dict(lifestyle=k[0], cell=k[1], region=r, n=n, n_raw=RAWN.get(k, 0), m=m, cls=g["class"] if g else None,
-                     st=g["st"] if g else None, woc=g["woc"] if g else None, no_recent_sale=(g or {}).get("no_recent_sale") or None)
+                     st=g["st"] if g else None, woc=g["woc"] if g else None, no_recent_sale=(g or {}).get("no_recent_sale") or None,
+                     stor_cy=_r((g or {}).get("stor") or 0, 0), sale_cy=_r((g or {}).get("sale") or 0, 0))   # 12/7 비교 기준 = 판매 시즌 실제 입고(시즌 전체, 자기 시즌 품번은 창 전 입고 포함)
             if not m:
                 o.update(vol=0, how="기획 모델 0 → 0" + (" (호조 칸인데 빠짐 — 확인 필요)" if g and g["class"] == "호조" else ""))
             elif not n:
@@ -442,6 +446,16 @@ def alloc_v2(pack, stem, v2=None):
             rows.append(o)
     tot = {r: _r(sum(x["vol"] or 0 for x in rows if x["region"] == r), 0) for r in REGS}
     tot["total"] = _r(sum(tot[r] for r in REGS), 0)
+    # 12/7 비교 기준: 판매 시즌 실제 입고(시즌 전체 공급 = 이니셜 + 리오더). 칸 합 = 지역 합.
+    sto = {r: _r(sum(((c["regions"].get(r) or {}).get("stor") or 0) for c in v2["cells"]), 0) for r in REGS}
+    sto["total"] = _r(sum(sto[r] for r in REGS), 0)
+    vs = {k: (_r((tot[k] / sto[k] - 1) * 100) if sto.get(k) else None) for k in list(REGS) + ["total"]}
+    life = {}
+    for x in rows:
+        L = life.setdefault(x["lifestyle"], {r: dict(vol=0, stor_cy=0, m=0, n=0) for r in REGS})
+        q = L[x["region"]]
+        q["vol"] += x["vol"] or 0; q["stor_cy"] += x.get("stor_cy") or 0; q["m"] += x["m"] or 0; q["n"] += x["n"] or 0
+    by_life = [dict(lifestyle=k, regions={r: {kk: _r(vv, 0) for kk, vv in q[r].items()} for r in REGS}) for k, q in life.items()]
     old = None
     if OLD:
         old = dict(OLD["plan"])
@@ -451,10 +465,11 @@ def alloc_v2(pack, stem, v2=None):
     init_tot["total"] = _r(sum(init_tot[r] for r in REGS), 0)
     models = {r: dict(n=sum(1 for row in v2["styles"] if row["regions"][r].get("active")), m=sum(((PM.get(k) or {}).get(r) or 0) for k in keys)) for r in REGS}
     return dict(models_src=msrc, models=models, target_woc={r: v2["target_woc"][r]["value"] for r in REGS}, rows=rows, total=tot,
+                stor_cy=sto, vs_stor_pct=vs, by_life=by_life,
                 old_init_rule=old, init_cy=init_tot,
                 formula="칸 물량 = 기간 판매 예상(호조 칸은 + 품절 손실" + ("" if closed else ", ÷ 전년 같은 주 진도") + ") + 목표 재고 주수(생산 리드타임) × 시즌 말 4주 평균 판매 − 다음 시즌에 이어지는 같은 품번의 지금 재고. "
                         "모델 줄임: 보통·부진 칸만 판매 상위 m개 몫, 호조 칸은 줄이지 않음. 늘린 모델: 호조 칸 = 그 칸 모델당, 그 밖 = 같은 라이프스타일 칸 모델당 가운데값. 새 칸 = m × 같은 라이프스타일 칸 모델당 가운데값",
-                compare_note="old_vol = 기존 이니셜 기준(scale.py --alloc 과 같은 계산, 참고), init_cy = 판매 시즌 이니셜 오더(참고)")
+                compare_note="비교 기준 = stor_cy 판매 시즌 실제 입고(시즌 전체 = 이니셜 + 리오더" + ("" if closed else f", 진행 중 시즌은 {v2.get('asof')}까지") + "). old_vol = 기존 이니셜 기준(scale.py --alloc 과 같은 계산, 참고), init_cy = 판매 시즌 이니셜 오더(참고)")
 
 
 def print_alloc(stem, A):
@@ -463,8 +478,8 @@ def print_alloc(stem, A):
         print(f"  ── {REG_KO[r]} ──")
         for x in [x for x in A["rows"] if x["region"] == r]:
             print(f"   {x['lifestyle']:9s}×{str(x['cell']):14s} n{x['n']}(RAW {x['n_raw']})→m{x['m']} {x['cls'] or '-':3s} 판매율 {x['st']} 주수 {x['woc']}"
-                  f" | v2 {x['vol']} · 기존 {x.get('old_vol')} · 이니셜 {x.get('init_cy')} | {x['how']}")
-    print(f"  합계 v2 {A['total']} · 기존 이니셜 기준 {A['old_init_rule']} · 판매 시즌 이니셜 {A['init_cy']}")
+                  f" | v2 {x['vol']} · 실제 입고 {x.get('stor_cy')} · 기존 {x.get('old_vol')} · 이니셜 {x.get('init_cy')} | {x['how']}")
+    print(f"  합계 v2 {A['total']} · 판매 시즌 실제 입고 {A.get('stor_cy')} (대비 % {A.get('vs_stor_pct')}) · 기존 이니셜 기준 {A['old_init_rule']} · 판매 시즌 이니셜 {A['init_cy']}")
 
 
 # ═══ 팩에 덧붙이기 ═══════════════════════════════════════════════════
@@ -525,8 +540,33 @@ def attach(stem, refresh=False, market=True):
     return v2
 
 
+def print_dec(stem):
+    """결정 선택지별 v2 물량(화면·검사기와 같은 계산: build_site.plan_alloc_v2) — effect 문장에 쓸 숫자 확인용(파일 쓰기는 review/_decision_check.json 만)."""
+    import importlib.util as ilu
+    sp_ = ilu.spec_from_file_location("bs_dec", ROOT / "scripts" / "build_site.py"); bs = ilu.module_from_spec(sp_); sp_.loader.exec_module(bs)
+    pack = json.loads((ROOT / f"packs/{stem}.json").read_text(encoding="utf-8"))
+    an = json.loads((ROOT / f"analysis/{stem}.json").read_text(encoding="utf-8"))
+    pa = bs.plan_alloc_v2(pack, an, stem)
+    P = pa["life"]["_plan"]
+    print(f"[{stem}] 맨 위 계획(plan_top.cells): 한국 {P['KOR']:,.0f} · 중국 {P['CHN']:,.0f} · 동남아 등 {P['ETC']:,.0f} · 전체 {P['total']:,.0f}pcs · 실제 입고 대비 {P['vs_base_pct']}")
+    for d in an.get("decisions") or []:
+        for od in d.get("options_detail") or []:
+            e = (pa["dec"].get(d.get("id")) or {}).get(od.get("label"))
+            tag = "권고" if od.get("label") == d.get("recommend") else ""
+            if e:
+                print(f"  {d.get('id')} [{tag}] {od.get('label')}: 한국 {e['KOR']:,.0f} · 중국 {e['CHN']:,.0f} · 동남아 등 {e['ETC']:,.0f} · 전체 {e['total']:,.0f}pcs")
+            else:
+                print(f"  {d.get('id')} [{tag}] {od.get('label')}: (cells 없음 — {'맨 위 계획 물량' if tag else '계산식 물량 없음'})")
+    for it in pa.get("issues") or []:
+        print(f"  ✗ {it['decision']} '{it['option']}' effect 물량 ≠ 계산값 {it['key']} {it['calc_total']:,.0f}: {it['effect'][:90]}")
+
+
 if __name__ == "__main__":
     a = sys.argv[1:]
     stems = [x for x in a if not x.startswith("--")]
+    if "--dec" in a:   # python -X utf8 scripts/acc_v2_attach.py --dec HOB  (선택지별 v2 물량 보기)
+        for s in stems:
+            print_dec(s)
+        sys.exit(0)
     for s in stems:
         attach(s, refresh="--refresh" in a, market="--no-market" not in a)
