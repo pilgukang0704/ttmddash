@@ -1,0 +1,5735 @@
+{
+  "label_map_id": "tmd_label_map_v3",
+  "version": 3,
+  "revision": "3.0 (2026-12-01: 나머지 아이템 전부 미리 배정 — 하네스가 Claude 대기 없이 공개)",
+  "created": "2026-12-01",
+  "scope": {
+    "item_codes": [
+      "ARM COVER",
+      "BACKPACK",
+      "BEANIE",
+      "BERET",
+      "BOSTON BAG",
+      "BS",
+      "BUCKET BAG",
+      "CHUNKY",
+      "CP66",
+      "CP77",
+      "CROSS BAG",
+      "CT",
+      "DD",
+      "DK",
+      "DP",
+      "DR",
+      "DRESS SHOES",
+      "DS",
+      "DV",
+      "ETC ACC",
+      "ETC BAG",
+      "ETC CAP",
+      "GLOVES",
+      "HAT",
+      "HD",
+      "HIPSACK",
+      "HOBO BAG",
+      "JEWELLERY",
+      "JK",
+      "JP",
+      "KC",
+      "KEYRING",
+      "KP",
+      "LG",
+      "LINER",
+      "MASK",
+      "MESH CAP",
+      "MT",
+      "MUFFLER",
+      "OP",
+      "OUTDOOR",
+      "POUCH",
+      "PQ",
+      "PT",
+      "RS",
+      "RUNNER",
+      "SK",
+      "SLING BAG",
+      "SM",
+      "SNAPBACK",
+      "SNEAKERS",
+      "SOCKS",
+      "SP",
+      "STRUCTURED BALLCAP",
+      "SUMMER SHOES",
+      "SUN CAP",
+      "SUNGLASS",
+      "SW",
+      "TK",
+      "TO",
+      "TOTE BAG",
+      "TP",
+      "TR",
+      "TS",
+      "UNSTRUCTURED BALLCAP",
+      "VT",
+      "WINTER CAP",
+      "WINTER SHOES",
+      "WJ",
+      "WP",
+      "WS"
+    ],
+    "axis": "design_type",
+    "item_terms": {
+      "ARM COVER": [
+        "design_type.gloves.arm_warmers",
+        "design_type.gloves.fingerless_gloves",
+        "design_type.gloves.knit_gloves",
+        "design_type.gloves.leather_gloves",
+        "design_type.gloves.mittens",
+        "design_type.gloves.opera_gloves"
+      ],
+      "BACKPACK": [
+        "design_type.bag.backpack",
+        "design_type.bag.baguette_bag",
+        "design_type.bag.basket_bag",
+        "design_type.bag.belt_bag",
+        "design_type.bag.bowling_bag",
+        "design_type.bag.bucket_bag",
+        "design_type.bag.camera_bag",
+        "design_type.bag.clutch_bag",
+        "design_type.bag.crescent_bag",
+        "design_type.bag.crossbody_bag",
+        "design_type.bag.doctor_bag",
+        "design_type.bag.drawstring_bag",
+        "design_type.bag.duffle_bag",
+        "design_type.bag.east_west_bag",
+        "design_type.bag.envelope_clutch",
+        "design_type.bag.hobo_bag",
+        "design_type.bag.messenger_bag",
+        "design_type.bag.minaudiere",
+        "design_type.bag.north_south_bag",
+        "design_type.bag.phone_bag",
+        "design_type.bag.saddle_bag",
+        "design_type.bag.satchel_bag",
+        "design_type.bag.shopper_tote",
+        "design_type.bag.shoulder_bag",
+        "design_type.bag.sling_bag",
+        "design_type.bag.top_handle_bag",
+        "design_type.bag.tote_bag",
+        "design_type.bag.trunk_bag",
+        "design_type.bag.vanity_case_bag"
+      ],
+      "BEANIE": [
+        "design_type.headwear.balaclava",
+        "design_type.headwear.baseball_cap",
+        "design_type.headwear.beret",
+        "design_type.headwear.boonie_hat",
+        "design_type.headwear.bucket_hat",
+        "design_type.headwear.cadet_cap",
+        "design_type.headwear.cloche_hat",
+        "design_type.headwear.cowboy_hat",
+        "design_type.headwear.cuffed_beanie",
+        "design_type.headwear.dad_cap",
+        "design_type.headwear.earflap_beanie",
+        "design_type.headwear.fedora",
+        "design_type.headwear.fisherman_cap",
+        "design_type.headwear.five_panel_cap",
+        "design_type.headwear.flat_cap",
+        "design_type.headwear.headscarf",
+        "design_type.headwear.knit_bonnet",
+        "design_type.headwear.mortarboard",
+        "design_type.headwear.newsboy_cap",
+        "design_type.headwear.pillbox_hat",
+        "design_type.headwear.skullcap",
+        "design_type.headwear.trapper_hat",
+        "design_type.headwear.trilby",
+        "design_type.headwear.trucker_cap",
+        "design_type.headwear.uncuffed_beanie",
+        "design_type.headwear.visor",
+        "design_type.headwear.wide_brim_sun_hat",
+        "design_type.headwear.witch_hat"
+      ],
+      "BERET": [
+        "design_type.headwear.balaclava",
+        "design_type.headwear.baseball_cap",
+        "design_type.headwear.beret",
+        "design_type.headwear.boonie_hat",
+        "design_type.headwear.bucket_hat",
+        "design_type.headwear.cadet_cap",
+        "design_type.headwear.cloche_hat",
+        "design_type.headwear.cowboy_hat",
+        "design_type.headwear.cuffed_beanie",
+        "design_type.headwear.dad_cap",
+        "design_type.headwear.earflap_beanie",
+        "design_type.headwear.fedora",
+        "design_type.headwear.fisherman_cap",
+        "design_type.headwear.five_panel_cap",
+        "design_type.headwear.flat_cap",
+        "design_type.headwear.headscarf",
+        "design_type.headwear.knit_bonnet",
+        "design_type.headwear.mortarboard",
+        "design_type.headwear.newsboy_cap",
+        "design_type.headwear.pillbox_hat",
+        "design_type.headwear.skullcap",
+        "design_type.headwear.trapper_hat",
+        "design_type.headwear.trilby",
+        "design_type.headwear.trucker_cap",
+        "design_type.headwear.uncuffed_beanie",
+        "design_type.headwear.visor",
+        "design_type.headwear.wide_brim_sun_hat",
+        "design_type.headwear.witch_hat"
+      ],
+      "BOSTON BAG": [
+        "design_type.bag.backpack",
+        "design_type.bag.baguette_bag",
+        "design_type.bag.basket_bag",
+        "design_type.bag.belt_bag",
+        "design_type.bag.bowling_bag",
+        "design_type.bag.bucket_bag",
+        "design_type.bag.camera_bag",
+        "design_type.bag.clutch_bag",
+        "design_type.bag.crescent_bag",
+        "design_type.bag.crossbody_bag",
+        "design_type.bag.doctor_bag",
+        "design_type.bag.drawstring_bag",
+        "design_type.bag.duffle_bag",
+        "design_type.bag.east_west_bag",
+        "design_type.bag.envelope_clutch",
+        "design_type.bag.hobo_bag",
+        "design_type.bag.messenger_bag",
+        "design_type.bag.minaudiere",
+        "design_type.bag.north_south_bag",
+        "design_type.bag.phone_bag",
+        "design_type.bag.saddle_bag",
+        "design_type.bag.satchel_bag",
+        "design_type.bag.shopper_tote",
+        "design_type.bag.shoulder_bag",
+        "design_type.bag.sling_bag",
+        "design_type.bag.top_handle_bag",
+        "design_type.bag.tote_bag",
+        "design_type.bag.trunk_bag",
+        "design_type.bag.vanity_case_bag"
+      ],
+      "BS": [
+        "design_type.top_shirt.baby_tee",
+        "design_type.top_shirt.bandeau_top",
+        "design_type.top_shirt.baseball_tee",
+        "design_type.top_shirt.blouse",
+        "design_type.top_shirt.bodysuit",
+        "design_type.top_shirt.bowling_shirt",
+        "design_type.top_shirt.bralette",
+        "design_type.top_shirt.bustier_top",
+        "design_type.top_shirt.button_up_shirt",
+        "design_type.top_shirt.camisole",
+        "design_type.top_shirt.camp_collar_shirt",
+        "design_type.top_shirt.classic_t_shirt",
+        "design_type.top_shirt.cold_shoulder_top",
+        "design_type.top_shirt.corset_top",
+        "design_type.top_shirt.crewneck_sweatshirt",
+        "design_type.top_shirt.draped_jersey_top",
+        "design_type.top_shirt.graphic_tee",
+        "design_type.top_shirt.half_zip_sweatshirt",
+        "design_type.top_shirt.halter_top",
+        "design_type.top_shirt.henley_shirt",
+        "design_type.top_shirt.hoodie",
+        "design_type.top_shirt.mockneck_sweatshirt",
+        "design_type.top_shirt.muscle_tee",
+        "design_type.top_shirt.oxford_button_down",
+        "design_type.top_shirt.peasant_top",
+        "design_type.top_shirt.peplum_top",
+        "design_type.top_shirt.polo_shirt",
+        "design_type.top_shirt.raglan_t_shirt",
+        "design_type.top_shirt.ringer_t_shirt",
+        "design_type.top_shirt.rugby_shirt",
+        "design_type.top_shirt.sailor_shirt",
+        "design_type.top_shirt.sleeveless_top",
+        "design_type.top_shirt.smock_top",
+        "design_type.top_shirt.tank_top",
+        "design_type.top_shirt.tie_front_top",
+        "design_type.top_shirt.tube_top",
+        "design_type.top_shirt.tunic_top",
+        "design_type.top_shirt.turtleneck_sweatshirt",
+        "design_type.top_shirt.undershirt",
+        "design_type.top_shirt.utility_shirt",
+        "design_type.top_shirt.v_neck_sweatshirt",
+        "design_type.top_shirt.western_shirt",
+        "design_type.top_shirt.wrap_top"
+      ],
+      "BUCKET BAG": [
+        "design_type.bag.backpack",
+        "design_type.bag.baguette_bag",
+        "design_type.bag.basket_bag",
+        "design_type.bag.belt_bag",
+        "design_type.bag.bowling_bag",
+        "design_type.bag.bucket_bag",
+        "design_type.bag.camera_bag",
+        "design_type.bag.clutch_bag",
+        "design_type.bag.crescent_bag",
+        "design_type.bag.crossbody_bag",
+        "design_type.bag.doctor_bag",
+        "design_type.bag.drawstring_bag",
+        "design_type.bag.duffle_bag",
+        "design_type.bag.east_west_bag",
+        "design_type.bag.envelope_clutch",
+        "design_type.bag.hobo_bag",
+        "design_type.bag.messenger_bag",
+        "design_type.bag.minaudiere",
+        "design_type.bag.north_south_bag",
+        "design_type.bag.phone_bag",
+        "design_type.bag.saddle_bag",
+        "design_type.bag.satchel_bag",
+        "design_type.bag.shopper_tote",
+        "design_type.bag.shoulder_bag",
+        "design_type.bag.sling_bag",
+        "design_type.bag.top_handle_bag",
+        "design_type.bag.tote_bag",
+        "design_type.bag.trunk_bag",
+        "design_type.bag.vanity_case_bag"
+      ],
+      "CHUNKY": [
+        "design_type.shoe.ankle_boot",
+        "design_type.shoe.ballet_flat",
+        "design_type.shoe.boxing_boot",
+        "design_type.shoe.brogue_shoe",
+        "design_type.shoe.chelsea_boot",
+        "design_type.shoe.clog",
+        "design_type.shoe.combat_boot",
+        "design_type.shoe.court_sneaker",
+        "design_type.shoe.d_orsay_shoe",
+        "design_type.shoe.derby_shoe",
+        "design_type.shoe.engineer_boot",
+        "design_type.shoe.espadrille",
+        "design_type.shoe.fisherman_sandal",
+        "design_type.shoe.flip_flop",
+        "design_type.shoe.fur_boot",
+        "design_type.shoe.gladiator_sandal",
+        "design_type.shoe.high_top_sneaker",
+        "design_type.shoe.horsebit_loafer",
+        "design_type.shoe.knee_high_boot",
+        "design_type.shoe.loafer",
+        "design_type.shoe.low_top_sneaker",
+        "design_type.shoe.mary_jane",
+        "design_type.shoe.mid_calf_boot",
+        "design_type.shoe.moccasin",
+        "design_type.shoe.monk_strap_shoe",
+        "design_type.shoe.mule",
+        "design_type.shoe.over_the_knee_boot",
+        "design_type.shoe.oxford_shoe",
+        "design_type.shoe.penny_loafer",
+        "design_type.shoe.performance_runner",
+        "design_type.shoe.pump",
+        "design_type.shoe.rain_boot",
+        "design_type.shoe.retro_runner",
+        "design_type.shoe.riding_boot",
+        "design_type.shoe.shearling_boot",
+        "design_type.shoe.skate_sneaker",
+        "design_type.shoe.slide_sandal",
+        "design_type.shoe.slingback",
+        "design_type.shoe.slouch_boot",
+        "design_type.shoe.sneakerina",
+        "design_type.shoe.sock_boot",
+        "design_type.shoe.sock_sneaker",
+        "design_type.shoe.strappy_sandal",
+        "design_type.shoe.tassel_loafer",
+        "design_type.shoe.trail_runner",
+        "design_type.shoe.western_boot"
+      ],
+      "CP66": [
+        "design_type.headwear.balaclava",
+        "design_type.headwear.baseball_cap",
+        "design_type.headwear.beret",
+        "design_type.headwear.boonie_hat",
+        "design_type.headwear.bucket_hat",
+        "design_type.headwear.cadet_cap",
+        "design_type.headwear.cloche_hat",
+        "design_type.headwear.cowboy_hat",
+        "design_type.headwear.cuffed_beanie",
+        "design_type.headwear.dad_cap",
+        "design_type.headwear.earflap_beanie",
+        "design_type.headwear.fedora",
+        "design_type.headwear.fisherman_cap",
+        "design_type.headwear.five_panel_cap",
+        "design_type.headwear.flat_cap",
+        "design_type.headwear.headscarf",
+        "design_type.headwear.knit_bonnet",
+        "design_type.headwear.mortarboard",
+        "design_type.headwear.newsboy_cap",
+        "design_type.headwear.pillbox_hat",
+        "design_type.headwear.skullcap",
+        "design_type.headwear.trapper_hat",
+        "design_type.headwear.trilby",
+        "design_type.headwear.trucker_cap",
+        "design_type.headwear.uncuffed_beanie",
+        "design_type.headwear.visor",
+        "design_type.headwear.wide_brim_sun_hat",
+        "design_type.headwear.witch_hat"
+      ],
+      "CP77": [
+        "design_type.headwear.balaclava",
+        "design_type.headwear.baseball_cap",
+        "design_type.headwear.beret",
+        "design_type.headwear.boonie_hat",
+        "design_type.headwear.bucket_hat",
+        "design_type.headwear.cadet_cap",
+        "design_type.headwear.cloche_hat",
+        "design_type.headwear.cowboy_hat",
+        "design_type.headwear.cuffed_beanie",
+        "design_type.headwear.dad_cap",
+        "design_type.headwear.earflap_beanie",
+        "design_type.headwear.fedora",
+        "design_type.headwear.fisherman_cap",
+        "design_type.headwear.five_panel_cap",
+        "design_type.headwear.flat_cap",
+        "design_type.headwear.headscarf",
+        "design_type.headwear.knit_bonnet",
+        "design_type.headwear.mortarboard",
+        "design_type.headwear.newsboy_cap",
+        "design_type.headwear.pillbox_hat",
+        "design_type.headwear.skullcap",
+        "design_type.headwear.trapper_hat",
+        "design_type.headwear.trilby",
+        "design_type.headwear.trucker_cap",
+        "design_type.headwear.uncuffed_beanie",
+        "design_type.headwear.visor",
+        "design_type.headwear.wide_brim_sun_hat",
+        "design_type.headwear.witch_hat"
+      ],
+      "CROSS BAG": [
+        "design_type.bag.backpack",
+        "design_type.bag.baguette_bag",
+        "design_type.bag.basket_bag",
+        "design_type.bag.belt_bag",
+        "design_type.bag.bowling_bag",
+        "design_type.bag.bucket_bag",
+        "design_type.bag.camera_bag",
+        "design_type.bag.clutch_bag",
+        "design_type.bag.crescent_bag",
+        "design_type.bag.crossbody_bag",
+        "design_type.bag.doctor_bag",
+        "design_type.bag.drawstring_bag",
+        "design_type.bag.duffle_bag",
+        "design_type.bag.east_west_bag",
+        "design_type.bag.envelope_clutch",
+        "design_type.bag.hobo_bag",
+        "design_type.bag.messenger_bag",
+        "design_type.bag.minaudiere",
+        "design_type.bag.north_south_bag",
+        "design_type.bag.phone_bag",
+        "design_type.bag.saddle_bag",
+        "design_type.bag.satchel_bag",
+        "design_type.bag.shopper_tote",
+        "design_type.bag.shoulder_bag",
+        "design_type.bag.sling_bag",
+        "design_type.bag.top_handle_bag",
+        "design_type.bag.tote_bag",
+        "design_type.bag.trunk_bag",
+        "design_type.bag.vanity_case_bag"
+      ],
+      "CT": [
+        "design_type.coat.balmacaan_coat",
+        "design_type.coat.blanket_coat",
+        "design_type.coat.cape_coat",
+        "design_type.coat.car_coat",
+        "design_type.coat.chesterfield_coat",
+        "design_type.coat.cocoon_coat",
+        "design_type.coat.dress_coat",
+        "design_type.coat.duffle_coat",
+        "design_type.coat.duster_coat",
+        "design_type.coat.field_parka",
+        "design_type.coat.fishtail_parka",
+        "design_type.coat.fur_coat",
+        "design_type.coat.fur_jacket",
+        "design_type.coat.greatcoat",
+        "design_type.coat.kimono",
+        "design_type.coat.mac_coat",
+        "design_type.coat.military_coat",
+        "design_type.coat.opera_coat",
+        "design_type.coat.overcoat",
+        "design_type.coat.parka",
+        "design_type.coat.pea_coat",
+        "design_type.coat.polo_coat",
+        "design_type.coat.puffer_coat",
+        "design_type.coat.raincoat",
+        "design_type.coat.robe",
+        "design_type.coat.shearling_coat",
+        "design_type.coat.swing_coat",
+        "design_type.coat.teddy_bear_coat",
+        "design_type.coat.topcoat",
+        "design_type.coat.trench_coat",
+        "design_type.coat.wrap_coat"
+      ],
+      "DD": [
+        "design_type.dress.academic_gown",
+        "design_type.dress.babydoll_dress",
+        "design_type.dress.blazer_dress",
+        "design_type.dress.blouson_dress",
+        "design_type.dress.bodycon_dress",
+        "design_type.dress.bustier_dress",
+        "design_type.dress.corset_dress",
+        "design_type.dress.drop_waist_dress",
+        "design_type.dress.gown",
+        "design_type.dress.halter_dress",
+        "design_type.dress.jumper_dress",
+        "design_type.dress.kaftan",
+        "design_type.dress.nightgown",
+        "design_type.dress.polo_dress",
+        "design_type.dress.prairie_dress",
+        "design_type.dress.qipao_dress",
+        "design_type.dress.sheath_dress",
+        "design_type.dress.shift_dress",
+        "design_type.dress.shirt_dress",
+        "design_type.dress.skater_dress",
+        "design_type.dress.slip_dress",
+        "design_type.dress.sundress",
+        "design_type.dress.sweater_dress",
+        "design_type.dress.t_shirt_dress",
+        "design_type.dress.tank_dress",
+        "design_type.dress.tea_dress",
+        "design_type.dress.tennis_dress",
+        "design_type.dress.tube_dress",
+        "design_type.dress.tunic_dress",
+        "design_type.dress.wrap_dress"
+      ],
+      "DK": [
+        "design_type.jacket.anorak",
+        "design_type.jacket.barn_jacket",
+        "design_type.jacket.biker_jacket",
+        "design_type.jacket.blazer",
+        "design_type.jacket.blouson_jacket",
+        "design_type.jacket.bolero",
+        "design_type.jacket.bomber_jacket",
+        "design_type.jacket.cafe_racer_jacket",
+        "design_type.jacket.chanel_jacket",
+        "design_type.jacket.chore_jacket",
+        "design_type.jacket.classic_military_jacket",
+        "design_type.jacket.coach_jacket",
+        "design_type.jacket.collarless_tweed_jacket",
+        "design_type.jacket.crop_jacket",
+        "design_type.jacket.double_rider_jacket",
+        "design_type.jacket.field_jacket",
+        "design_type.jacket.flight_jacket",
+        "design_type.jacket.harrington_jacket",
+        "design_type.jacket.hood_zip_up",
+        "design_type.jacket.mao_jacket",
+        "design_type.jacket.nehru_jacket",
+        "design_type.jacket.norfolk_jacket",
+        "design_type.jacket.pea_jacket",
+        "design_type.jacket.puffer_jacket",
+        "design_type.jacket.quilted_liner_jacket",
+        "design_type.jacket.safari_jacket",
+        "design_type.jacket.shell_jacket",
+        "design_type.jacket.shirt_jacket",
+        "design_type.jacket.smoking_jacket",
+        "design_type.jacket.track_jacket",
+        "design_type.jacket.trucker_jacket",
+        "design_type.jacket.tuxedo_jacket",
+        "design_type.jacket.utility_jacket",
+        "design_type.jacket.varsity_jacket",
+        "design_type.jacket.western_jacket",
+        "design_type.jacket.windbreaker",
+        "design_type.jacket.wrap_jacket",
+        "design_type.jacket.zip_front_jacket"
+      ],
+      "DP": [
+        "design_type.pants.barrel_leg_pants",
+        "design_type.pants.camo_pants",
+        "design_type.pants.capri_pants",
+        "design_type.pants.cargo_pants",
+        "design_type.pants.carpenter_pants",
+        "design_type.pants.chino_pants",
+        "design_type.pants.cigarette_pants",
+        "design_type.pants.crop_pants",
+        "design_type.pants.culottes",
+        "design_type.pants.harem_pants",
+        "design_type.pants.hip_huggers_pants",
+        "design_type.pants.jeans",
+        "design_type.pants.jodhpur",
+        "design_type.pants.jogger_pants",
+        "design_type.pants.leggings",
+        "design_type.pants.pajama_pants",
+        "design_type.pants.palazzo_pants",
+        "design_type.pants.paperbag_waist_pants",
+        "design_type.pants.parachute_pants",
+        "design_type.pants.peg_pants",
+        "design_type.pants.pleated_trousers",
+        "design_type.pants.puddle_pants",
+        "design_type.pants.sailor_pants",
+        "design_type.pants.stirrup_pants",
+        "design_type.pants.sweatpants",
+        "design_type.pants.tailored_trousers",
+        "design_type.pants.track_pants"
+      ],
+      "DR": [
+        "design_type.top_shirt.baby_tee",
+        "design_type.top_shirt.bandeau_top",
+        "design_type.top_shirt.baseball_tee",
+        "design_type.top_shirt.blouse",
+        "design_type.top_shirt.bodysuit",
+        "design_type.top_shirt.bowling_shirt",
+        "design_type.top_shirt.bralette",
+        "design_type.top_shirt.bustier_top",
+        "design_type.top_shirt.button_up_shirt",
+        "design_type.top_shirt.camisole",
+        "design_type.top_shirt.camp_collar_shirt",
+        "design_type.top_shirt.classic_t_shirt",
+        "design_type.top_shirt.cold_shoulder_top",
+        "design_type.top_shirt.corset_top",
+        "design_type.top_shirt.crewneck_sweatshirt",
+        "design_type.top_shirt.draped_jersey_top",
+        "design_type.top_shirt.graphic_tee",
+        "design_type.top_shirt.half_zip_sweatshirt",
+        "design_type.top_shirt.halter_top",
+        "design_type.top_shirt.henley_shirt",
+        "design_type.top_shirt.hoodie",
+        "design_type.top_shirt.mockneck_sweatshirt",
+        "design_type.top_shirt.muscle_tee",
+        "design_type.top_shirt.oxford_button_down",
+        "design_type.top_shirt.peasant_top",
+        "design_type.top_shirt.peplum_top",
+        "design_type.top_shirt.polo_shirt",
+        "design_type.top_shirt.raglan_t_shirt",
+        "design_type.top_shirt.ringer_t_shirt",
+        "design_type.top_shirt.rugby_shirt",
+        "design_type.top_shirt.sailor_shirt",
+        "design_type.top_shirt.sleeveless_top",
+        "design_type.top_shirt.smock_top",
+        "design_type.top_shirt.tank_top",
+        "design_type.top_shirt.tie_front_top",
+        "design_type.top_shirt.tube_top",
+        "design_type.top_shirt.tunic_top",
+        "design_type.top_shirt.turtleneck_sweatshirt",
+        "design_type.top_shirt.undershirt",
+        "design_type.top_shirt.utility_shirt",
+        "design_type.top_shirt.v_neck_sweatshirt",
+        "design_type.top_shirt.western_shirt",
+        "design_type.top_shirt.wrap_top"
+      ],
+      "DRESS SHOES": [
+        "design_type.shoe.ankle_boot",
+        "design_type.shoe.ballet_flat",
+        "design_type.shoe.boxing_boot",
+        "design_type.shoe.brogue_shoe",
+        "design_type.shoe.chelsea_boot",
+        "design_type.shoe.clog",
+        "design_type.shoe.combat_boot",
+        "design_type.shoe.court_sneaker",
+        "design_type.shoe.d_orsay_shoe",
+        "design_type.shoe.derby_shoe",
+        "design_type.shoe.engineer_boot",
+        "design_type.shoe.espadrille",
+        "design_type.shoe.fisherman_sandal",
+        "design_type.shoe.flip_flop",
+        "design_type.shoe.fur_boot",
+        "design_type.shoe.gladiator_sandal",
+        "design_type.shoe.high_top_sneaker",
+        "design_type.shoe.horsebit_loafer",
+        "design_type.shoe.knee_high_boot",
+        "design_type.shoe.loafer",
+        "design_type.shoe.low_top_sneaker",
+        "design_type.shoe.mary_jane",
+        "design_type.shoe.mid_calf_boot",
+        "design_type.shoe.moccasin",
+        "design_type.shoe.monk_strap_shoe",
+        "design_type.shoe.mule",
+        "design_type.shoe.over_the_knee_boot",
+        "design_type.shoe.oxford_shoe",
+        "design_type.shoe.penny_loafer",
+        "design_type.shoe.performance_runner",
+        "design_type.shoe.pump",
+        "design_type.shoe.rain_boot",
+        "design_type.shoe.retro_runner",
+        "design_type.shoe.riding_boot",
+        "design_type.shoe.shearling_boot",
+        "design_type.shoe.skate_sneaker",
+        "design_type.shoe.slide_sandal",
+        "design_type.shoe.slingback",
+        "design_type.shoe.slouch_boot",
+        "design_type.shoe.sneakerina",
+        "design_type.shoe.sock_boot",
+        "design_type.shoe.sock_sneaker",
+        "design_type.shoe.strappy_sandal",
+        "design_type.shoe.tassel_loafer",
+        "design_type.shoe.trail_runner",
+        "design_type.shoe.western_boot"
+      ],
+      "DS": [
+        "design_type.skirt.a_line_skirt",
+        "design_type.skirt.accordion_skirt",
+        "design_type.skirt.ball_gown_skirt",
+        "design_type.skirt.bias_cut_skirt",
+        "design_type.skirt.box_pleat_skirt",
+        "design_type.skirt.bubble_skirt",
+        "design_type.skirt.cargo_skirt",
+        "design_type.skirt.column_skirt",
+        "design_type.skirt.dirndl_skirt",
+        "design_type.skirt.fishtail_skirt",
+        "design_type.skirt.flamenco_skirt",
+        "design_type.skirt.godet_skirt",
+        "design_type.skirt.gypsy_skirt",
+        "design_type.skirt.handkerchief_skirt",
+        "design_type.skirt.hobble_skirt",
+        "design_type.skirt.kilt",
+        "design_type.skirt.pleated_skirt",
+        "design_type.skirt.prairie_skirt",
+        "design_type.skirt.rah_rah_skirt",
+        "design_type.skirt.ruffle_skirt",
+        "design_type.skirt.sarong_skirt",
+        "design_type.skirt.sheath_skirt",
+        "design_type.skirt.skater_skirt",
+        "design_type.skirt.slip_skirt",
+        "design_type.skirt.tiered_skirt",
+        "design_type.skirt.tulip_skirt",
+        "design_type.skirt.tutu_skirt",
+        "design_type.skirt.utility_skirt",
+        "design_type.skirt.wrap_skirt"
+      ],
+      "DV": [
+        "design_type.vest.denim_vest",
+        "design_type.vest.fleece_vest",
+        "design_type.vest.longline_vest",
+        "design_type.vest.puffer_vest",
+        "design_type.vest.sweater_vest",
+        "design_type.vest.tailored_waistcoat",
+        "design_type.vest.utility_vest"
+      ],
+      "ETC ACC": [
+        "design_type.eyewear.aviator_sunglasses",
+        "design_type.eyewear.browline_sunglasses",
+        "design_type.eyewear.butterfly_sunglasses",
+        "design_type.eyewear.cat_eye_sunglasses",
+        "design_type.eyewear.optical_glasses",
+        "design_type.eyewear.oval_sunglasses",
+        "design_type.eyewear.rectangular_sunglasses",
+        "design_type.eyewear.rimless_sunglasses",
+        "design_type.eyewear.round_sunglasses",
+        "design_type.eyewear.shield_sunglasses",
+        "design_type.eyewear.wayfarer_sunglasses",
+        "design_type.gloves.arm_warmers",
+        "design_type.gloves.fingerless_gloves",
+        "design_type.gloves.knit_gloves",
+        "design_type.gloves.leather_gloves",
+        "design_type.gloves.mittens",
+        "design_type.gloves.opera_gloves",
+        "design_type.hair_accessory.barrette",
+        "design_type.hair_accessory.claw_clip",
+        "design_type.hair_accessory.fascinator",
+        "design_type.hair_accessory.hair_bow",
+        "design_type.hair_accessory.hair_ribbon",
+        "design_type.hair_accessory.headband",
+        "design_type.hair_accessory.scrunchie",
+        "design_type.hair_accessory.snap_clip",
+        "design_type.hair_accessory.tiara",
+        "design_type.hosiery.ankle_socks",
+        "design_type.hosiery.crew_socks",
+        "design_type.hosiery.fishnet_tights",
+        "design_type.hosiery.knee_high_socks",
+        "design_type.hosiery.leg_warmers",
+        "design_type.hosiery.opaque_tights",
+        "design_type.hosiery.over_the_knee_socks",
+        "design_type.hosiery.sheer_tights",
+        "design_type.hosiery.slouch_socks",
+        "design_type.hosiery.tabi_socks",
+        "design_type.jewellery.band_ring",
+        "design_type.jewellery.bangle_bracelet",
+        "design_type.jewellery.beaded_bracelet",
+        "design_type.jewellery.beaded_necklace",
+        "design_type.jewellery.brooch",
+        "design_type.jewellery.chain_bracelet",
+        "design_type.jewellery.chain_necklace",
+        "design_type.jewellery.charm_bracelet",
+        "design_type.jewellery.charm_necklace",
+        "design_type.jewellery.choker_necklace",
+        "design_type.jewellery.cuff_bracelet",
+        "design_type.jewellery.drop_earrings",
+        "design_type.jewellery.ear_cuff",
+        "design_type.jewellery.eternity_ring",
+        "design_type.jewellery.hoop_earrings",
+        "design_type.jewellery.huggie_earrings",
+        "design_type.jewellery.lariat_necklace",
+        "design_type.jewellery.pearl_necklace",
+        "design_type.jewellery.pendant_necklace",
+        "design_type.jewellery.signet_ring",
+        "design_type.jewellery.stacked_rings",
+        "design_type.jewellery.statement_ring",
+        "design_type.jewellery.stud_earrings",
+        "design_type.jewellery.tennis_bracelet",
+        "design_type.jewellery.wristwatch",
+        "design_type.scarf_belt.blanket_scarf",
+        "design_type.scarf_belt.bow_tie",
+        "design_type.scarf_belt.chain_belt",
+        "design_type.scarf_belt.corset_belt",
+        "design_type.scarf_belt.infinity_scarf",
+        "design_type.scarf_belt.long_scarf",
+        "design_type.scarf_belt.obi_belt",
+        "design_type.scarf_belt.skinny_scarf",
+        "design_type.scarf_belt.square_scarf",
+        "design_type.scarf_belt.stole",
+        "design_type.scarf_belt.waist_belt"
+      ],
+      "ETC BAG": [
+        "design_type.bag.backpack",
+        "design_type.bag.baguette_bag",
+        "design_type.bag.basket_bag",
+        "design_type.bag.belt_bag",
+        "design_type.bag.bowling_bag",
+        "design_type.bag.bucket_bag",
+        "design_type.bag.camera_bag",
+        "design_type.bag.clutch_bag",
+        "design_type.bag.crescent_bag",
+        "design_type.bag.crossbody_bag",
+        "design_type.bag.doctor_bag",
+        "design_type.bag.drawstring_bag",
+        "design_type.bag.duffle_bag",
+        "design_type.bag.east_west_bag",
+        "design_type.bag.envelope_clutch",
+        "design_type.bag.hobo_bag",
+        "design_type.bag.messenger_bag",
+        "design_type.bag.minaudiere",
+        "design_type.bag.north_south_bag",
+        "design_type.bag.phone_bag",
+        "design_type.bag.saddle_bag",
+        "design_type.bag.satchel_bag",
+        "design_type.bag.shopper_tote",
+        "design_type.bag.shoulder_bag",
+        "design_type.bag.sling_bag",
+        "design_type.bag.top_handle_bag",
+        "design_type.bag.tote_bag",
+        "design_type.bag.trunk_bag",
+        "design_type.bag.vanity_case_bag"
+      ],
+      "ETC CAP": [
+        "design_type.headwear.balaclava",
+        "design_type.headwear.baseball_cap",
+        "design_type.headwear.beret",
+        "design_type.headwear.boonie_hat",
+        "design_type.headwear.bucket_hat",
+        "design_type.headwear.cadet_cap",
+        "design_type.headwear.cloche_hat",
+        "design_type.headwear.cowboy_hat",
+        "design_type.headwear.cuffed_beanie",
+        "design_type.headwear.dad_cap",
+        "design_type.headwear.earflap_beanie",
+        "design_type.headwear.fedora",
+        "design_type.headwear.fisherman_cap",
+        "design_type.headwear.five_panel_cap",
+        "design_type.headwear.flat_cap",
+        "design_type.headwear.headscarf",
+        "design_type.headwear.knit_bonnet",
+        "design_type.headwear.mortarboard",
+        "design_type.headwear.newsboy_cap",
+        "design_type.headwear.pillbox_hat",
+        "design_type.headwear.skullcap",
+        "design_type.headwear.trapper_hat",
+        "design_type.headwear.trilby",
+        "design_type.headwear.trucker_cap",
+        "design_type.headwear.uncuffed_beanie",
+        "design_type.headwear.visor",
+        "design_type.headwear.wide_brim_sun_hat",
+        "design_type.headwear.witch_hat"
+      ],
+      "GLOVES": [
+        "design_type.gloves.arm_warmers",
+        "design_type.gloves.fingerless_gloves",
+        "design_type.gloves.knit_gloves",
+        "design_type.gloves.leather_gloves",
+        "design_type.gloves.mittens",
+        "design_type.gloves.opera_gloves"
+      ],
+      "HAT": [
+        "design_type.headwear.balaclava",
+        "design_type.headwear.baseball_cap",
+        "design_type.headwear.beret",
+        "design_type.headwear.boonie_hat",
+        "design_type.headwear.bucket_hat",
+        "design_type.headwear.cadet_cap",
+        "design_type.headwear.cloche_hat",
+        "design_type.headwear.cowboy_hat",
+        "design_type.headwear.cuffed_beanie",
+        "design_type.headwear.dad_cap",
+        "design_type.headwear.earflap_beanie",
+        "design_type.headwear.fedora",
+        "design_type.headwear.fisherman_cap",
+        "design_type.headwear.five_panel_cap",
+        "design_type.headwear.flat_cap",
+        "design_type.headwear.headscarf",
+        "design_type.headwear.knit_bonnet",
+        "design_type.headwear.mortarboard",
+        "design_type.headwear.newsboy_cap",
+        "design_type.headwear.pillbox_hat",
+        "design_type.headwear.skullcap",
+        "design_type.headwear.trapper_hat",
+        "design_type.headwear.trilby",
+        "design_type.headwear.trucker_cap",
+        "design_type.headwear.uncuffed_beanie",
+        "design_type.headwear.visor",
+        "design_type.headwear.wide_brim_sun_hat",
+        "design_type.headwear.witch_hat"
+      ],
+      "HD": [
+        "design_type.top_shirt.baby_tee",
+        "design_type.top_shirt.bandeau_top",
+        "design_type.top_shirt.baseball_tee",
+        "design_type.top_shirt.blouse",
+        "design_type.top_shirt.bodysuit",
+        "design_type.top_shirt.bowling_shirt",
+        "design_type.top_shirt.bralette",
+        "design_type.top_shirt.bustier_top",
+        "design_type.top_shirt.button_up_shirt",
+        "design_type.top_shirt.camisole",
+        "design_type.top_shirt.camp_collar_shirt",
+        "design_type.top_shirt.classic_t_shirt",
+        "design_type.top_shirt.cold_shoulder_top",
+        "design_type.top_shirt.corset_top",
+        "design_type.top_shirt.crewneck_sweatshirt",
+        "design_type.top_shirt.draped_jersey_top",
+        "design_type.top_shirt.graphic_tee",
+        "design_type.top_shirt.half_zip_sweatshirt",
+        "design_type.top_shirt.halter_top",
+        "design_type.top_shirt.henley_shirt",
+        "design_type.top_shirt.hoodie",
+        "design_type.top_shirt.mockneck_sweatshirt",
+        "design_type.top_shirt.muscle_tee",
+        "design_type.top_shirt.oxford_button_down",
+        "design_type.top_shirt.peasant_top",
+        "design_type.top_shirt.peplum_top",
+        "design_type.top_shirt.polo_shirt",
+        "design_type.top_shirt.raglan_t_shirt",
+        "design_type.top_shirt.ringer_t_shirt",
+        "design_type.top_shirt.rugby_shirt",
+        "design_type.top_shirt.sailor_shirt",
+        "design_type.top_shirt.sleeveless_top",
+        "design_type.top_shirt.smock_top",
+        "design_type.top_shirt.tank_top",
+        "design_type.top_shirt.tie_front_top",
+        "design_type.top_shirt.tube_top",
+        "design_type.top_shirt.tunic_top",
+        "design_type.top_shirt.turtleneck_sweatshirt",
+        "design_type.top_shirt.undershirt",
+        "design_type.top_shirt.utility_shirt",
+        "design_type.top_shirt.v_neck_sweatshirt",
+        "design_type.top_shirt.western_shirt",
+        "design_type.top_shirt.wrap_top"
+      ],
+      "HIPSACK": [
+        "design_type.bag.backpack",
+        "design_type.bag.baguette_bag",
+        "design_type.bag.basket_bag",
+        "design_type.bag.belt_bag",
+        "design_type.bag.bowling_bag",
+        "design_type.bag.bucket_bag",
+        "design_type.bag.camera_bag",
+        "design_type.bag.clutch_bag",
+        "design_type.bag.crescent_bag",
+        "design_type.bag.crossbody_bag",
+        "design_type.bag.doctor_bag",
+        "design_type.bag.drawstring_bag",
+        "design_type.bag.duffle_bag",
+        "design_type.bag.east_west_bag",
+        "design_type.bag.envelope_clutch",
+        "design_type.bag.hobo_bag",
+        "design_type.bag.messenger_bag",
+        "design_type.bag.minaudiere",
+        "design_type.bag.north_south_bag",
+        "design_type.bag.phone_bag",
+        "design_type.bag.saddle_bag",
+        "design_type.bag.satchel_bag",
+        "design_type.bag.shopper_tote",
+        "design_type.bag.shoulder_bag",
+        "design_type.bag.sling_bag",
+        "design_type.bag.top_handle_bag",
+        "design_type.bag.tote_bag",
+        "design_type.bag.trunk_bag",
+        "design_type.bag.vanity_case_bag"
+      ],
+      "HOBO BAG": [
+        "design_type.bag.backpack",
+        "design_type.bag.baguette_bag",
+        "design_type.bag.basket_bag",
+        "design_type.bag.belt_bag",
+        "design_type.bag.bowling_bag",
+        "design_type.bag.bucket_bag",
+        "design_type.bag.camera_bag",
+        "design_type.bag.clutch_bag",
+        "design_type.bag.crescent_bag",
+        "design_type.bag.crossbody_bag",
+        "design_type.bag.doctor_bag",
+        "design_type.bag.drawstring_bag",
+        "design_type.bag.duffle_bag",
+        "design_type.bag.east_west_bag",
+        "design_type.bag.envelope_clutch",
+        "design_type.bag.hobo_bag",
+        "design_type.bag.messenger_bag",
+        "design_type.bag.minaudiere",
+        "design_type.bag.north_south_bag",
+        "design_type.bag.phone_bag",
+        "design_type.bag.saddle_bag",
+        "design_type.bag.satchel_bag",
+        "design_type.bag.shopper_tote",
+        "design_type.bag.shoulder_bag",
+        "design_type.bag.sling_bag",
+        "design_type.bag.top_handle_bag",
+        "design_type.bag.tote_bag",
+        "design_type.bag.trunk_bag",
+        "design_type.bag.vanity_case_bag"
+      ],
+      "JEWELLERY": [
+        "design_type.jewellery.band_ring",
+        "design_type.jewellery.bangle_bracelet",
+        "design_type.jewellery.beaded_bracelet",
+        "design_type.jewellery.beaded_necklace",
+        "design_type.jewellery.brooch",
+        "design_type.jewellery.chain_bracelet",
+        "design_type.jewellery.chain_necklace",
+        "design_type.jewellery.charm_bracelet",
+        "design_type.jewellery.charm_necklace",
+        "design_type.jewellery.choker_necklace",
+        "design_type.jewellery.cuff_bracelet",
+        "design_type.jewellery.drop_earrings",
+        "design_type.jewellery.ear_cuff",
+        "design_type.jewellery.eternity_ring",
+        "design_type.jewellery.hoop_earrings",
+        "design_type.jewellery.huggie_earrings",
+        "design_type.jewellery.lariat_necklace",
+        "design_type.jewellery.pearl_necklace",
+        "design_type.jewellery.pendant_necklace",
+        "design_type.jewellery.signet_ring",
+        "design_type.jewellery.stacked_rings",
+        "design_type.jewellery.statement_ring",
+        "design_type.jewellery.stud_earrings",
+        "design_type.jewellery.tennis_bracelet",
+        "design_type.jewellery.wristwatch"
+      ],
+      "JK": [
+        "design_type.jacket.anorak",
+        "design_type.jacket.barn_jacket",
+        "design_type.jacket.biker_jacket",
+        "design_type.jacket.blazer",
+        "design_type.jacket.blouson_jacket",
+        "design_type.jacket.bolero",
+        "design_type.jacket.bomber_jacket",
+        "design_type.jacket.cafe_racer_jacket",
+        "design_type.jacket.chanel_jacket",
+        "design_type.jacket.chore_jacket",
+        "design_type.jacket.classic_military_jacket",
+        "design_type.jacket.coach_jacket",
+        "design_type.jacket.collarless_tweed_jacket",
+        "design_type.jacket.crop_jacket",
+        "design_type.jacket.double_rider_jacket",
+        "design_type.jacket.field_jacket",
+        "design_type.jacket.flight_jacket",
+        "design_type.jacket.harrington_jacket",
+        "design_type.jacket.hood_zip_up",
+        "design_type.jacket.mao_jacket",
+        "design_type.jacket.nehru_jacket",
+        "design_type.jacket.norfolk_jacket",
+        "design_type.jacket.pea_jacket",
+        "design_type.jacket.puffer_jacket",
+        "design_type.jacket.quilted_liner_jacket",
+        "design_type.jacket.safari_jacket",
+        "design_type.jacket.shell_jacket",
+        "design_type.jacket.shirt_jacket",
+        "design_type.jacket.smoking_jacket",
+        "design_type.jacket.track_jacket",
+        "design_type.jacket.trucker_jacket",
+        "design_type.jacket.tuxedo_jacket",
+        "design_type.jacket.utility_jacket",
+        "design_type.jacket.varsity_jacket",
+        "design_type.jacket.western_jacket",
+        "design_type.jacket.windbreaker",
+        "design_type.jacket.wrap_jacket",
+        "design_type.jacket.zip_front_jacket"
+      ],
+      "JP": [
+        "design_type.coat.balmacaan_coat",
+        "design_type.coat.blanket_coat",
+        "design_type.coat.cape_coat",
+        "design_type.coat.car_coat",
+        "design_type.coat.chesterfield_coat",
+        "design_type.coat.cocoon_coat",
+        "design_type.coat.dress_coat",
+        "design_type.coat.duffle_coat",
+        "design_type.coat.duster_coat",
+        "design_type.coat.field_parka",
+        "design_type.coat.fishtail_parka",
+        "design_type.coat.fur_coat",
+        "design_type.coat.fur_jacket",
+        "design_type.coat.greatcoat",
+        "design_type.coat.kimono",
+        "design_type.coat.mac_coat",
+        "design_type.coat.military_coat",
+        "design_type.coat.opera_coat",
+        "design_type.coat.overcoat",
+        "design_type.coat.parka",
+        "design_type.coat.pea_coat",
+        "design_type.coat.polo_coat",
+        "design_type.coat.puffer_coat",
+        "design_type.coat.raincoat",
+        "design_type.coat.robe",
+        "design_type.coat.shearling_coat",
+        "design_type.coat.swing_coat",
+        "design_type.coat.teddy_bear_coat",
+        "design_type.coat.topcoat",
+        "design_type.coat.trench_coat",
+        "design_type.coat.wrap_coat",
+        "design_type.jacket.anorak",
+        "design_type.jacket.barn_jacket",
+        "design_type.jacket.biker_jacket",
+        "design_type.jacket.blazer",
+        "design_type.jacket.blouson_jacket",
+        "design_type.jacket.bolero",
+        "design_type.jacket.bomber_jacket",
+        "design_type.jacket.cafe_racer_jacket",
+        "design_type.jacket.chanel_jacket",
+        "design_type.jacket.chore_jacket",
+        "design_type.jacket.classic_military_jacket",
+        "design_type.jacket.coach_jacket",
+        "design_type.jacket.collarless_tweed_jacket",
+        "design_type.jacket.crop_jacket",
+        "design_type.jacket.double_rider_jacket",
+        "design_type.jacket.field_jacket",
+        "design_type.jacket.flight_jacket",
+        "design_type.jacket.harrington_jacket",
+        "design_type.jacket.hood_zip_up",
+        "design_type.jacket.mao_jacket",
+        "design_type.jacket.nehru_jacket",
+        "design_type.jacket.norfolk_jacket",
+        "design_type.jacket.pea_jacket",
+        "design_type.jacket.puffer_jacket",
+        "design_type.jacket.quilted_liner_jacket",
+        "design_type.jacket.safari_jacket",
+        "design_type.jacket.shell_jacket",
+        "design_type.jacket.shirt_jacket",
+        "design_type.jacket.smoking_jacket",
+        "design_type.jacket.track_jacket",
+        "design_type.jacket.trucker_jacket",
+        "design_type.jacket.tuxedo_jacket",
+        "design_type.jacket.utility_jacket",
+        "design_type.jacket.varsity_jacket",
+        "design_type.jacket.western_jacket",
+        "design_type.jacket.windbreaker",
+        "design_type.jacket.wrap_jacket",
+        "design_type.jacket.zip_front_jacket"
+      ],
+      "KC": [
+        "design_type.cardigan.button_front_cardigan",
+        "design_type.cardigan.coatigan",
+        "design_type.cardigan.cropped_cardigan",
+        "design_type.cardigan.longline_cardigan",
+        "design_type.cardigan.shawl_collar_cardigan",
+        "design_type.cardigan.zip_cardigan"
+      ],
+      "KEYRING": [
+        "design_type.bag_accessory.bag_charm",
+        "design_type.bag_accessory.belt_keychain"
+      ],
+      "KP": [
+        "design_type.sweater.crewneck_sweater",
+        "design_type.sweater.fisherman_sweater",
+        "design_type.sweater.half_zip_sweater",
+        "design_type.sweater.mockneck_sweater",
+        "design_type.sweater.off_shoulder_sweater",
+        "design_type.sweater.polo_sweater",
+        "design_type.sweater.short_sleeve_sweater",
+        "design_type.sweater.turtleneck_sweater",
+        "design_type.sweater.v_neck_sweater"
+      ],
+      "LG": [
+        "design_type.pants.barrel_leg_pants",
+        "design_type.pants.camo_pants",
+        "design_type.pants.capri_pants",
+        "design_type.pants.cargo_pants",
+        "design_type.pants.carpenter_pants",
+        "design_type.pants.chino_pants",
+        "design_type.pants.cigarette_pants",
+        "design_type.pants.crop_pants",
+        "design_type.pants.culottes",
+        "design_type.pants.harem_pants",
+        "design_type.pants.hip_huggers_pants",
+        "design_type.pants.jeans",
+        "design_type.pants.jodhpur",
+        "design_type.pants.jogger_pants",
+        "design_type.pants.leggings",
+        "design_type.pants.pajama_pants",
+        "design_type.pants.palazzo_pants",
+        "design_type.pants.paperbag_waist_pants",
+        "design_type.pants.parachute_pants",
+        "design_type.pants.peg_pants",
+        "design_type.pants.pleated_trousers",
+        "design_type.pants.puddle_pants",
+        "design_type.pants.sailor_pants",
+        "design_type.pants.stirrup_pants",
+        "design_type.pants.sweatpants",
+        "design_type.pants.tailored_trousers",
+        "design_type.pants.track_pants",
+        "design_type.shorts.basketball_shorts",
+        "design_type.shorts.bermuda_shorts",
+        "design_type.shorts.biker_shorts",
+        "design_type.shorts.bloomers",
+        "design_type.shorts.boardshorts",
+        "design_type.shorts.booty_shorts",
+        "design_type.shorts.boxer_shorts",
+        "design_type.shorts.cargo_shorts",
+        "design_type.shorts.chino_shorts",
+        "design_type.shorts.culotte_shorts",
+        "design_type.shorts.dolphin_shorts",
+        "design_type.shorts.hot_pants",
+        "design_type.shorts.lounge_shorts",
+        "design_type.shorts.roll_up_shorts",
+        "design_type.shorts.running_shorts",
+        "design_type.shorts.short_shorts",
+        "design_type.shorts.skort",
+        "design_type.shorts.tailored_shorts",
+        "design_type.shorts.tie_up_shorts",
+        "design_type.shorts.trunks"
+      ],
+      "LINER": [
+        "design_type.shoe.ankle_boot",
+        "design_type.shoe.ballet_flat",
+        "design_type.shoe.boxing_boot",
+        "design_type.shoe.brogue_shoe",
+        "design_type.shoe.chelsea_boot",
+        "design_type.shoe.clog",
+        "design_type.shoe.combat_boot",
+        "design_type.shoe.court_sneaker",
+        "design_type.shoe.d_orsay_shoe",
+        "design_type.shoe.derby_shoe",
+        "design_type.shoe.engineer_boot",
+        "design_type.shoe.espadrille",
+        "design_type.shoe.fisherman_sandal",
+        "design_type.shoe.flip_flop",
+        "design_type.shoe.fur_boot",
+        "design_type.shoe.gladiator_sandal",
+        "design_type.shoe.high_top_sneaker",
+        "design_type.shoe.horsebit_loafer",
+        "design_type.shoe.knee_high_boot",
+        "design_type.shoe.loafer",
+        "design_type.shoe.low_top_sneaker",
+        "design_type.shoe.mary_jane",
+        "design_type.shoe.mid_calf_boot",
+        "design_type.shoe.moccasin",
+        "design_type.shoe.monk_strap_shoe",
+        "design_type.shoe.mule",
+        "design_type.shoe.over_the_knee_boot",
+        "design_type.shoe.oxford_shoe",
+        "design_type.shoe.penny_loafer",
+        "design_type.shoe.performance_runner",
+        "design_type.shoe.pump",
+        "design_type.shoe.rain_boot",
+        "design_type.shoe.retro_runner",
+        "design_type.shoe.riding_boot",
+        "design_type.shoe.shearling_boot",
+        "design_type.shoe.skate_sneaker",
+        "design_type.shoe.slide_sandal",
+        "design_type.shoe.slingback",
+        "design_type.shoe.slouch_boot",
+        "design_type.shoe.sneakerina",
+        "design_type.shoe.sock_boot",
+        "design_type.shoe.sock_sneaker",
+        "design_type.shoe.strappy_sandal",
+        "design_type.shoe.tassel_loafer",
+        "design_type.shoe.trail_runner",
+        "design_type.shoe.western_boot"
+      ],
+      "MASK": [],
+      "MESH CAP": [
+        "design_type.headwear.balaclava",
+        "design_type.headwear.baseball_cap",
+        "design_type.headwear.beret",
+        "design_type.headwear.boonie_hat",
+        "design_type.headwear.bucket_hat",
+        "design_type.headwear.cadet_cap",
+        "design_type.headwear.cloche_hat",
+        "design_type.headwear.cowboy_hat",
+        "design_type.headwear.cuffed_beanie",
+        "design_type.headwear.dad_cap",
+        "design_type.headwear.earflap_beanie",
+        "design_type.headwear.fedora",
+        "design_type.headwear.fisherman_cap",
+        "design_type.headwear.five_panel_cap",
+        "design_type.headwear.flat_cap",
+        "design_type.headwear.headscarf",
+        "design_type.headwear.knit_bonnet",
+        "design_type.headwear.mortarboard",
+        "design_type.headwear.newsboy_cap",
+        "design_type.headwear.pillbox_hat",
+        "design_type.headwear.skullcap",
+        "design_type.headwear.trapper_hat",
+        "design_type.headwear.trilby",
+        "design_type.headwear.trucker_cap",
+        "design_type.headwear.uncuffed_beanie",
+        "design_type.headwear.visor",
+        "design_type.headwear.wide_brim_sun_hat",
+        "design_type.headwear.witch_hat"
+      ],
+      "MT": [
+        "design_type.top_shirt.baby_tee",
+        "design_type.top_shirt.bandeau_top",
+        "design_type.top_shirt.baseball_tee",
+        "design_type.top_shirt.blouse",
+        "design_type.top_shirt.bodysuit",
+        "design_type.top_shirt.bowling_shirt",
+        "design_type.top_shirt.bralette",
+        "design_type.top_shirt.bustier_top",
+        "design_type.top_shirt.button_up_shirt",
+        "design_type.top_shirt.camisole",
+        "design_type.top_shirt.camp_collar_shirt",
+        "design_type.top_shirt.classic_t_shirt",
+        "design_type.top_shirt.cold_shoulder_top",
+        "design_type.top_shirt.corset_top",
+        "design_type.top_shirt.crewneck_sweatshirt",
+        "design_type.top_shirt.draped_jersey_top",
+        "design_type.top_shirt.graphic_tee",
+        "design_type.top_shirt.half_zip_sweatshirt",
+        "design_type.top_shirt.halter_top",
+        "design_type.top_shirt.henley_shirt",
+        "design_type.top_shirt.hoodie",
+        "design_type.top_shirt.mockneck_sweatshirt",
+        "design_type.top_shirt.muscle_tee",
+        "design_type.top_shirt.oxford_button_down",
+        "design_type.top_shirt.peasant_top",
+        "design_type.top_shirt.peplum_top",
+        "design_type.top_shirt.polo_shirt",
+        "design_type.top_shirt.raglan_t_shirt",
+        "design_type.top_shirt.ringer_t_shirt",
+        "design_type.top_shirt.rugby_shirt",
+        "design_type.top_shirt.sailor_shirt",
+        "design_type.top_shirt.sleeveless_top",
+        "design_type.top_shirt.smock_top",
+        "design_type.top_shirt.tank_top",
+        "design_type.top_shirt.tie_front_top",
+        "design_type.top_shirt.tube_top",
+        "design_type.top_shirt.tunic_top",
+        "design_type.top_shirt.turtleneck_sweatshirt",
+        "design_type.top_shirt.undershirt",
+        "design_type.top_shirt.utility_shirt",
+        "design_type.top_shirt.v_neck_sweatshirt",
+        "design_type.top_shirt.western_shirt",
+        "design_type.top_shirt.wrap_top"
+      ],
+      "MUFFLER": [
+        "design_type.scarf_belt.blanket_scarf",
+        "design_type.scarf_belt.bow_tie",
+        "design_type.scarf_belt.chain_belt",
+        "design_type.scarf_belt.corset_belt",
+        "design_type.scarf_belt.infinity_scarf",
+        "design_type.scarf_belt.long_scarf",
+        "design_type.scarf_belt.obi_belt",
+        "design_type.scarf_belt.skinny_scarf",
+        "design_type.scarf_belt.square_scarf",
+        "design_type.scarf_belt.stole",
+        "design_type.scarf_belt.waist_belt"
+      ],
+      "OP": [
+        "design_type.dress.academic_gown",
+        "design_type.dress.babydoll_dress",
+        "design_type.dress.blazer_dress",
+        "design_type.dress.blouson_dress",
+        "design_type.dress.bodycon_dress",
+        "design_type.dress.bustier_dress",
+        "design_type.dress.corset_dress",
+        "design_type.dress.drop_waist_dress",
+        "design_type.dress.gown",
+        "design_type.dress.halter_dress",
+        "design_type.dress.jumper_dress",
+        "design_type.dress.kaftan",
+        "design_type.dress.nightgown",
+        "design_type.dress.polo_dress",
+        "design_type.dress.prairie_dress",
+        "design_type.dress.qipao_dress",
+        "design_type.dress.sheath_dress",
+        "design_type.dress.shift_dress",
+        "design_type.dress.shirt_dress",
+        "design_type.dress.skater_dress",
+        "design_type.dress.slip_dress",
+        "design_type.dress.sundress",
+        "design_type.dress.sweater_dress",
+        "design_type.dress.t_shirt_dress",
+        "design_type.dress.tank_dress",
+        "design_type.dress.tea_dress",
+        "design_type.dress.tennis_dress",
+        "design_type.dress.tube_dress",
+        "design_type.dress.tunic_dress",
+        "design_type.dress.wrap_dress",
+        "design_type.jumpsuit.boiler_suit",
+        "design_type.jumpsuit.catsuit",
+        "design_type.jumpsuit.dungarees",
+        "design_type.jumpsuit.jumpsuit",
+        "design_type.jumpsuit.romper"
+      ],
+      "OUTDOOR": [
+        "design_type.shoe.ankle_boot",
+        "design_type.shoe.ballet_flat",
+        "design_type.shoe.boxing_boot",
+        "design_type.shoe.brogue_shoe",
+        "design_type.shoe.chelsea_boot",
+        "design_type.shoe.clog",
+        "design_type.shoe.combat_boot",
+        "design_type.shoe.court_sneaker",
+        "design_type.shoe.d_orsay_shoe",
+        "design_type.shoe.derby_shoe",
+        "design_type.shoe.engineer_boot",
+        "design_type.shoe.espadrille",
+        "design_type.shoe.fisherman_sandal",
+        "design_type.shoe.flip_flop",
+        "design_type.shoe.fur_boot",
+        "design_type.shoe.gladiator_sandal",
+        "design_type.shoe.high_top_sneaker",
+        "design_type.shoe.horsebit_loafer",
+        "design_type.shoe.knee_high_boot",
+        "design_type.shoe.loafer",
+        "design_type.shoe.low_top_sneaker",
+        "design_type.shoe.mary_jane",
+        "design_type.shoe.mid_calf_boot",
+        "design_type.shoe.moccasin",
+        "design_type.shoe.monk_strap_shoe",
+        "design_type.shoe.mule",
+        "design_type.shoe.over_the_knee_boot",
+        "design_type.shoe.oxford_shoe",
+        "design_type.shoe.penny_loafer",
+        "design_type.shoe.performance_runner",
+        "design_type.shoe.pump",
+        "design_type.shoe.rain_boot",
+        "design_type.shoe.retro_runner",
+        "design_type.shoe.riding_boot",
+        "design_type.shoe.shearling_boot",
+        "design_type.shoe.skate_sneaker",
+        "design_type.shoe.slide_sandal",
+        "design_type.shoe.slingback",
+        "design_type.shoe.slouch_boot",
+        "design_type.shoe.sneakerina",
+        "design_type.shoe.sock_boot",
+        "design_type.shoe.sock_sneaker",
+        "design_type.shoe.strappy_sandal",
+        "design_type.shoe.tassel_loafer",
+        "design_type.shoe.trail_runner",
+        "design_type.shoe.western_boot"
+      ],
+      "POUCH": [],
+      "PQ": [
+        "design_type.top_shirt.baby_tee",
+        "design_type.top_shirt.bandeau_top",
+        "design_type.top_shirt.baseball_tee",
+        "design_type.top_shirt.blouse",
+        "design_type.top_shirt.bodysuit",
+        "design_type.top_shirt.bowling_shirt",
+        "design_type.top_shirt.bralette",
+        "design_type.top_shirt.bustier_top",
+        "design_type.top_shirt.button_up_shirt",
+        "design_type.top_shirt.camisole",
+        "design_type.top_shirt.camp_collar_shirt",
+        "design_type.top_shirt.classic_t_shirt",
+        "design_type.top_shirt.cold_shoulder_top",
+        "design_type.top_shirt.corset_top",
+        "design_type.top_shirt.crewneck_sweatshirt",
+        "design_type.top_shirt.draped_jersey_top",
+        "design_type.top_shirt.graphic_tee",
+        "design_type.top_shirt.half_zip_sweatshirt",
+        "design_type.top_shirt.halter_top",
+        "design_type.top_shirt.henley_shirt",
+        "design_type.top_shirt.hoodie",
+        "design_type.top_shirt.mockneck_sweatshirt",
+        "design_type.top_shirt.muscle_tee",
+        "design_type.top_shirt.oxford_button_down",
+        "design_type.top_shirt.peasant_top",
+        "design_type.top_shirt.peplum_top",
+        "design_type.top_shirt.polo_shirt",
+        "design_type.top_shirt.raglan_t_shirt",
+        "design_type.top_shirt.ringer_t_shirt",
+        "design_type.top_shirt.rugby_shirt",
+        "design_type.top_shirt.sailor_shirt",
+        "design_type.top_shirt.sleeveless_top",
+        "design_type.top_shirt.smock_top",
+        "design_type.top_shirt.tank_top",
+        "design_type.top_shirt.tie_front_top",
+        "design_type.top_shirt.tube_top",
+        "design_type.top_shirt.tunic_top",
+        "design_type.top_shirt.turtleneck_sweatshirt",
+        "design_type.top_shirt.undershirt",
+        "design_type.top_shirt.utility_shirt",
+        "design_type.top_shirt.v_neck_sweatshirt",
+        "design_type.top_shirt.western_shirt",
+        "design_type.top_shirt.wrap_top"
+      ],
+      "PT": [
+        "design_type.pants.barrel_leg_pants",
+        "design_type.pants.camo_pants",
+        "design_type.pants.capri_pants",
+        "design_type.pants.cargo_pants",
+        "design_type.pants.carpenter_pants",
+        "design_type.pants.chino_pants",
+        "design_type.pants.cigarette_pants",
+        "design_type.pants.crop_pants",
+        "design_type.pants.culottes",
+        "design_type.pants.harem_pants",
+        "design_type.pants.hip_huggers_pants",
+        "design_type.pants.jeans",
+        "design_type.pants.jodhpur",
+        "design_type.pants.jogger_pants",
+        "design_type.pants.leggings",
+        "design_type.pants.pajama_pants",
+        "design_type.pants.palazzo_pants",
+        "design_type.pants.paperbag_waist_pants",
+        "design_type.pants.parachute_pants",
+        "design_type.pants.peg_pants",
+        "design_type.pants.pleated_trousers",
+        "design_type.pants.puddle_pants",
+        "design_type.pants.sailor_pants",
+        "design_type.pants.stirrup_pants",
+        "design_type.pants.sweatpants",
+        "design_type.pants.tailored_trousers",
+        "design_type.pants.track_pants"
+      ],
+      "RS": [
+        "design_type.top_shirt.baby_tee",
+        "design_type.top_shirt.bandeau_top",
+        "design_type.top_shirt.baseball_tee",
+        "design_type.top_shirt.blouse",
+        "design_type.top_shirt.bodysuit",
+        "design_type.top_shirt.bowling_shirt",
+        "design_type.top_shirt.bralette",
+        "design_type.top_shirt.bustier_top",
+        "design_type.top_shirt.button_up_shirt",
+        "design_type.top_shirt.camisole",
+        "design_type.top_shirt.camp_collar_shirt",
+        "design_type.top_shirt.classic_t_shirt",
+        "design_type.top_shirt.cold_shoulder_top",
+        "design_type.top_shirt.corset_top",
+        "design_type.top_shirt.crewneck_sweatshirt",
+        "design_type.top_shirt.draped_jersey_top",
+        "design_type.top_shirt.graphic_tee",
+        "design_type.top_shirt.half_zip_sweatshirt",
+        "design_type.top_shirt.halter_top",
+        "design_type.top_shirt.henley_shirt",
+        "design_type.top_shirt.hoodie",
+        "design_type.top_shirt.mockneck_sweatshirt",
+        "design_type.top_shirt.muscle_tee",
+        "design_type.top_shirt.oxford_button_down",
+        "design_type.top_shirt.peasant_top",
+        "design_type.top_shirt.peplum_top",
+        "design_type.top_shirt.polo_shirt",
+        "design_type.top_shirt.raglan_t_shirt",
+        "design_type.top_shirt.ringer_t_shirt",
+        "design_type.top_shirt.rugby_shirt",
+        "design_type.top_shirt.sailor_shirt",
+        "design_type.top_shirt.sleeveless_top",
+        "design_type.top_shirt.smock_top",
+        "design_type.top_shirt.tank_top",
+        "design_type.top_shirt.tie_front_top",
+        "design_type.top_shirt.tube_top",
+        "design_type.top_shirt.tunic_top",
+        "design_type.top_shirt.turtleneck_sweatshirt",
+        "design_type.top_shirt.undershirt",
+        "design_type.top_shirt.utility_shirt",
+        "design_type.top_shirt.v_neck_sweatshirt",
+        "design_type.top_shirt.western_shirt",
+        "design_type.top_shirt.wrap_top"
+      ],
+      "RUNNER": [
+        "design_type.shoe.ankle_boot",
+        "design_type.shoe.ballet_flat",
+        "design_type.shoe.boxing_boot",
+        "design_type.shoe.brogue_shoe",
+        "design_type.shoe.chelsea_boot",
+        "design_type.shoe.clog",
+        "design_type.shoe.combat_boot",
+        "design_type.shoe.court_sneaker",
+        "design_type.shoe.d_orsay_shoe",
+        "design_type.shoe.derby_shoe",
+        "design_type.shoe.engineer_boot",
+        "design_type.shoe.espadrille",
+        "design_type.shoe.fisherman_sandal",
+        "design_type.shoe.flip_flop",
+        "design_type.shoe.fur_boot",
+        "design_type.shoe.gladiator_sandal",
+        "design_type.shoe.high_top_sneaker",
+        "design_type.shoe.horsebit_loafer",
+        "design_type.shoe.knee_high_boot",
+        "design_type.shoe.loafer",
+        "design_type.shoe.low_top_sneaker",
+        "design_type.shoe.mary_jane",
+        "design_type.shoe.mid_calf_boot",
+        "design_type.shoe.moccasin",
+        "design_type.shoe.monk_strap_shoe",
+        "design_type.shoe.mule",
+        "design_type.shoe.over_the_knee_boot",
+        "design_type.shoe.oxford_shoe",
+        "design_type.shoe.penny_loafer",
+        "design_type.shoe.performance_runner",
+        "design_type.shoe.pump",
+        "design_type.shoe.rain_boot",
+        "design_type.shoe.retro_runner",
+        "design_type.shoe.riding_boot",
+        "design_type.shoe.shearling_boot",
+        "design_type.shoe.skate_sneaker",
+        "design_type.shoe.slide_sandal",
+        "design_type.shoe.slingback",
+        "design_type.shoe.slouch_boot",
+        "design_type.shoe.sneakerina",
+        "design_type.shoe.sock_boot",
+        "design_type.shoe.sock_sneaker",
+        "design_type.shoe.strappy_sandal",
+        "design_type.shoe.tassel_loafer",
+        "design_type.shoe.trail_runner",
+        "design_type.shoe.western_boot"
+      ],
+      "SK": [
+        "design_type.skirt.a_line_skirt",
+        "design_type.skirt.accordion_skirt",
+        "design_type.skirt.ball_gown_skirt",
+        "design_type.skirt.bias_cut_skirt",
+        "design_type.skirt.box_pleat_skirt",
+        "design_type.skirt.bubble_skirt",
+        "design_type.skirt.cargo_skirt",
+        "design_type.skirt.column_skirt",
+        "design_type.skirt.dirndl_skirt",
+        "design_type.skirt.fishtail_skirt",
+        "design_type.skirt.flamenco_skirt",
+        "design_type.skirt.godet_skirt",
+        "design_type.skirt.gypsy_skirt",
+        "design_type.skirt.handkerchief_skirt",
+        "design_type.skirt.hobble_skirt",
+        "design_type.skirt.kilt",
+        "design_type.skirt.pleated_skirt",
+        "design_type.skirt.prairie_skirt",
+        "design_type.skirt.rah_rah_skirt",
+        "design_type.skirt.ruffle_skirt",
+        "design_type.skirt.sarong_skirt",
+        "design_type.skirt.sheath_skirt",
+        "design_type.skirt.skater_skirt",
+        "design_type.skirt.slip_skirt",
+        "design_type.skirt.tiered_skirt",
+        "design_type.skirt.tulip_skirt",
+        "design_type.skirt.tutu_skirt",
+        "design_type.skirt.utility_skirt",
+        "design_type.skirt.wrap_skirt"
+      ],
+      "SLING BAG": [
+        "design_type.bag.backpack",
+        "design_type.bag.baguette_bag",
+        "design_type.bag.basket_bag",
+        "design_type.bag.belt_bag",
+        "design_type.bag.bowling_bag",
+        "design_type.bag.bucket_bag",
+        "design_type.bag.camera_bag",
+        "design_type.bag.clutch_bag",
+        "design_type.bag.crescent_bag",
+        "design_type.bag.crossbody_bag",
+        "design_type.bag.doctor_bag",
+        "design_type.bag.drawstring_bag",
+        "design_type.bag.duffle_bag",
+        "design_type.bag.east_west_bag",
+        "design_type.bag.envelope_clutch",
+        "design_type.bag.hobo_bag",
+        "design_type.bag.messenger_bag",
+        "design_type.bag.minaudiere",
+        "design_type.bag.north_south_bag",
+        "design_type.bag.phone_bag",
+        "design_type.bag.saddle_bag",
+        "design_type.bag.satchel_bag",
+        "design_type.bag.shopper_tote",
+        "design_type.bag.shoulder_bag",
+        "design_type.bag.sling_bag",
+        "design_type.bag.top_handle_bag",
+        "design_type.bag.tote_bag",
+        "design_type.bag.trunk_bag",
+        "design_type.bag.vanity_case_bag"
+      ],
+      "SM": [
+        "design_type.shorts.basketball_shorts",
+        "design_type.shorts.bermuda_shorts",
+        "design_type.shorts.biker_shorts",
+        "design_type.shorts.bloomers",
+        "design_type.shorts.boardshorts",
+        "design_type.shorts.booty_shorts",
+        "design_type.shorts.boxer_shorts",
+        "design_type.shorts.cargo_shorts",
+        "design_type.shorts.chino_shorts",
+        "design_type.shorts.culotte_shorts",
+        "design_type.shorts.dolphin_shorts",
+        "design_type.shorts.hot_pants",
+        "design_type.shorts.lounge_shorts",
+        "design_type.shorts.roll_up_shorts",
+        "design_type.shorts.running_shorts",
+        "design_type.shorts.short_shorts",
+        "design_type.shorts.skort",
+        "design_type.shorts.tailored_shorts",
+        "design_type.shorts.tie_up_shorts",
+        "design_type.shorts.trunks"
+      ],
+      "SNAPBACK": [
+        "design_type.headwear.balaclava",
+        "design_type.headwear.baseball_cap",
+        "design_type.headwear.beret",
+        "design_type.headwear.boonie_hat",
+        "design_type.headwear.bucket_hat",
+        "design_type.headwear.cadet_cap",
+        "design_type.headwear.cloche_hat",
+        "design_type.headwear.cowboy_hat",
+        "design_type.headwear.cuffed_beanie",
+        "design_type.headwear.dad_cap",
+        "design_type.headwear.earflap_beanie",
+        "design_type.headwear.fedora",
+        "design_type.headwear.fisherman_cap",
+        "design_type.headwear.five_panel_cap",
+        "design_type.headwear.flat_cap",
+        "design_type.headwear.headscarf",
+        "design_type.headwear.knit_bonnet",
+        "design_type.headwear.mortarboard",
+        "design_type.headwear.newsboy_cap",
+        "design_type.headwear.pillbox_hat",
+        "design_type.headwear.skullcap",
+        "design_type.headwear.trapper_hat",
+        "design_type.headwear.trilby",
+        "design_type.headwear.trucker_cap",
+        "design_type.headwear.uncuffed_beanie",
+        "design_type.headwear.visor",
+        "design_type.headwear.wide_brim_sun_hat",
+        "design_type.headwear.witch_hat"
+      ],
+      "SNEAKERS": [
+        "design_type.shoe.ankle_boot",
+        "design_type.shoe.ballet_flat",
+        "design_type.shoe.boxing_boot",
+        "design_type.shoe.brogue_shoe",
+        "design_type.shoe.chelsea_boot",
+        "design_type.shoe.clog",
+        "design_type.shoe.combat_boot",
+        "design_type.shoe.court_sneaker",
+        "design_type.shoe.d_orsay_shoe",
+        "design_type.shoe.derby_shoe",
+        "design_type.shoe.engineer_boot",
+        "design_type.shoe.espadrille",
+        "design_type.shoe.fisherman_sandal",
+        "design_type.shoe.flip_flop",
+        "design_type.shoe.fur_boot",
+        "design_type.shoe.gladiator_sandal",
+        "design_type.shoe.high_top_sneaker",
+        "design_type.shoe.horsebit_loafer",
+        "design_type.shoe.knee_high_boot",
+        "design_type.shoe.loafer",
+        "design_type.shoe.low_top_sneaker",
+        "design_type.shoe.mary_jane",
+        "design_type.shoe.mid_calf_boot",
+        "design_type.shoe.moccasin",
+        "design_type.shoe.monk_strap_shoe",
+        "design_type.shoe.mule",
+        "design_type.shoe.over_the_knee_boot",
+        "design_type.shoe.oxford_shoe",
+        "design_type.shoe.penny_loafer",
+        "design_type.shoe.performance_runner",
+        "design_type.shoe.pump",
+        "design_type.shoe.rain_boot",
+        "design_type.shoe.retro_runner",
+        "design_type.shoe.riding_boot",
+        "design_type.shoe.shearling_boot",
+        "design_type.shoe.skate_sneaker",
+        "design_type.shoe.slide_sandal",
+        "design_type.shoe.slingback",
+        "design_type.shoe.slouch_boot",
+        "design_type.shoe.sneakerina",
+        "design_type.shoe.sock_boot",
+        "design_type.shoe.sock_sneaker",
+        "design_type.shoe.strappy_sandal",
+        "design_type.shoe.tassel_loafer",
+        "design_type.shoe.trail_runner",
+        "design_type.shoe.western_boot"
+      ],
+      "SOCKS": [
+        "design_type.hosiery.ankle_socks",
+        "design_type.hosiery.crew_socks",
+        "design_type.hosiery.fishnet_tights",
+        "design_type.hosiery.knee_high_socks",
+        "design_type.hosiery.leg_warmers",
+        "design_type.hosiery.opaque_tights",
+        "design_type.hosiery.over_the_knee_socks",
+        "design_type.hosiery.sheer_tights",
+        "design_type.hosiery.slouch_socks",
+        "design_type.hosiery.tabi_socks"
+      ],
+      "SP": [
+        "design_type.shorts.basketball_shorts",
+        "design_type.shorts.bermuda_shorts",
+        "design_type.shorts.biker_shorts",
+        "design_type.shorts.bloomers",
+        "design_type.shorts.boardshorts",
+        "design_type.shorts.booty_shorts",
+        "design_type.shorts.boxer_shorts",
+        "design_type.shorts.cargo_shorts",
+        "design_type.shorts.chino_shorts",
+        "design_type.shorts.culotte_shorts",
+        "design_type.shorts.dolphin_shorts",
+        "design_type.shorts.hot_pants",
+        "design_type.shorts.lounge_shorts",
+        "design_type.shorts.roll_up_shorts",
+        "design_type.shorts.running_shorts",
+        "design_type.shorts.short_shorts",
+        "design_type.shorts.skort",
+        "design_type.shorts.tailored_shorts",
+        "design_type.shorts.tie_up_shorts",
+        "design_type.shorts.trunks"
+      ],
+      "STRUCTURED BALLCAP": [
+        "design_type.headwear.balaclava",
+        "design_type.headwear.baseball_cap",
+        "design_type.headwear.beret",
+        "design_type.headwear.boonie_hat",
+        "design_type.headwear.bucket_hat",
+        "design_type.headwear.cadet_cap",
+        "design_type.headwear.cloche_hat",
+        "design_type.headwear.cowboy_hat",
+        "design_type.headwear.cuffed_beanie",
+        "design_type.headwear.dad_cap",
+        "design_type.headwear.earflap_beanie",
+        "design_type.headwear.fedora",
+        "design_type.headwear.fisherman_cap",
+        "design_type.headwear.five_panel_cap",
+        "design_type.headwear.flat_cap",
+        "design_type.headwear.headscarf",
+        "design_type.headwear.knit_bonnet",
+        "design_type.headwear.mortarboard",
+        "design_type.headwear.newsboy_cap",
+        "design_type.headwear.pillbox_hat",
+        "design_type.headwear.skullcap",
+        "design_type.headwear.trapper_hat",
+        "design_type.headwear.trilby",
+        "design_type.headwear.trucker_cap",
+        "design_type.headwear.uncuffed_beanie",
+        "design_type.headwear.visor",
+        "design_type.headwear.wide_brim_sun_hat",
+        "design_type.headwear.witch_hat"
+      ],
+      "SUMMER SHOES": [
+        "design_type.shoe.ankle_boot",
+        "design_type.shoe.ballet_flat",
+        "design_type.shoe.boxing_boot",
+        "design_type.shoe.brogue_shoe",
+        "design_type.shoe.chelsea_boot",
+        "design_type.shoe.clog",
+        "design_type.shoe.combat_boot",
+        "design_type.shoe.court_sneaker",
+        "design_type.shoe.d_orsay_shoe",
+        "design_type.shoe.derby_shoe",
+        "design_type.shoe.engineer_boot",
+        "design_type.shoe.espadrille",
+        "design_type.shoe.fisherman_sandal",
+        "design_type.shoe.flip_flop",
+        "design_type.shoe.fur_boot",
+        "design_type.shoe.gladiator_sandal",
+        "design_type.shoe.high_top_sneaker",
+        "design_type.shoe.horsebit_loafer",
+        "design_type.shoe.knee_high_boot",
+        "design_type.shoe.loafer",
+        "design_type.shoe.low_top_sneaker",
+        "design_type.shoe.mary_jane",
+        "design_type.shoe.mid_calf_boot",
+        "design_type.shoe.moccasin",
+        "design_type.shoe.monk_strap_shoe",
+        "design_type.shoe.mule",
+        "design_type.shoe.over_the_knee_boot",
+        "design_type.shoe.oxford_shoe",
+        "design_type.shoe.penny_loafer",
+        "design_type.shoe.performance_runner",
+        "design_type.shoe.pump",
+        "design_type.shoe.rain_boot",
+        "design_type.shoe.retro_runner",
+        "design_type.shoe.riding_boot",
+        "design_type.shoe.shearling_boot",
+        "design_type.shoe.skate_sneaker",
+        "design_type.shoe.slide_sandal",
+        "design_type.shoe.slingback",
+        "design_type.shoe.slouch_boot",
+        "design_type.shoe.sneakerina",
+        "design_type.shoe.sock_boot",
+        "design_type.shoe.sock_sneaker",
+        "design_type.shoe.strappy_sandal",
+        "design_type.shoe.tassel_loafer",
+        "design_type.shoe.trail_runner",
+        "design_type.shoe.western_boot"
+      ],
+      "SUN CAP": [
+        "design_type.headwear.balaclava",
+        "design_type.headwear.baseball_cap",
+        "design_type.headwear.beret",
+        "design_type.headwear.boonie_hat",
+        "design_type.headwear.bucket_hat",
+        "design_type.headwear.cadet_cap",
+        "design_type.headwear.cloche_hat",
+        "design_type.headwear.cowboy_hat",
+        "design_type.headwear.cuffed_beanie",
+        "design_type.headwear.dad_cap",
+        "design_type.headwear.earflap_beanie",
+        "design_type.headwear.fedora",
+        "design_type.headwear.fisherman_cap",
+        "design_type.headwear.five_panel_cap",
+        "design_type.headwear.flat_cap",
+        "design_type.headwear.headscarf",
+        "design_type.headwear.knit_bonnet",
+        "design_type.headwear.mortarboard",
+        "design_type.headwear.newsboy_cap",
+        "design_type.headwear.pillbox_hat",
+        "design_type.headwear.skullcap",
+        "design_type.headwear.trapper_hat",
+        "design_type.headwear.trilby",
+        "design_type.headwear.trucker_cap",
+        "design_type.headwear.uncuffed_beanie",
+        "design_type.headwear.visor",
+        "design_type.headwear.wide_brim_sun_hat",
+        "design_type.headwear.witch_hat"
+      ],
+      "SUNGLASS": [
+        "design_type.eyewear.aviator_sunglasses",
+        "design_type.eyewear.browline_sunglasses",
+        "design_type.eyewear.butterfly_sunglasses",
+        "design_type.eyewear.cat_eye_sunglasses",
+        "design_type.eyewear.optical_glasses",
+        "design_type.eyewear.oval_sunglasses",
+        "design_type.eyewear.rectangular_sunglasses",
+        "design_type.eyewear.rimless_sunglasses",
+        "design_type.eyewear.round_sunglasses",
+        "design_type.eyewear.shield_sunglasses",
+        "design_type.eyewear.wayfarer_sunglasses"
+      ],
+      "SW": [
+        "design_type.shorts.basketball_shorts",
+        "design_type.shorts.biker_shorts",
+        "design_type.shorts.boardshorts",
+        "design_type.shorts.boxer_shorts",
+        "design_type.shorts.chino_shorts",
+        "design_type.shorts.dolphin_shorts",
+        "design_type.shorts.hot_pants",
+        "design_type.shorts.running_shorts",
+        "design_type.shorts.tailored_shorts",
+        "design_type.shorts.trunks",
+        "design_type.swimwear.bandeau_bikini",
+        "design_type.swimwear.cutout_swimsuit",
+        "design_type.swimwear.halter_bikini",
+        "design_type.swimwear.high_waist_bikini",
+        "design_type.swimwear.one_piece_swimsuit",
+        "design_type.swimwear.plunge_swimsuit",
+        "design_type.swimwear.rash_guard",
+        "design_type.swimwear.tankini",
+        "design_type.swimwear.triangle_bikini",
+        "design_type.swimwear.underwire_bikini"
+      ],
+      "TK": [
+        "design_type.top_shirt.baby_tee",
+        "design_type.top_shirt.bandeau_top",
+        "design_type.top_shirt.baseball_tee",
+        "design_type.top_shirt.blouse",
+        "design_type.top_shirt.bodysuit",
+        "design_type.top_shirt.bowling_shirt",
+        "design_type.top_shirt.bralette",
+        "design_type.top_shirt.bustier_top",
+        "design_type.top_shirt.button_up_shirt",
+        "design_type.top_shirt.camisole",
+        "design_type.top_shirt.camp_collar_shirt",
+        "design_type.top_shirt.classic_t_shirt",
+        "design_type.top_shirt.cold_shoulder_top",
+        "design_type.top_shirt.corset_top",
+        "design_type.top_shirt.crewneck_sweatshirt",
+        "design_type.top_shirt.draped_jersey_top",
+        "design_type.top_shirt.graphic_tee",
+        "design_type.top_shirt.half_zip_sweatshirt",
+        "design_type.top_shirt.halter_top",
+        "design_type.top_shirt.henley_shirt",
+        "design_type.top_shirt.hoodie",
+        "design_type.top_shirt.mockneck_sweatshirt",
+        "design_type.top_shirt.muscle_tee",
+        "design_type.top_shirt.oxford_button_down",
+        "design_type.top_shirt.peasant_top",
+        "design_type.top_shirt.peplum_top",
+        "design_type.top_shirt.polo_shirt",
+        "design_type.top_shirt.raglan_t_shirt",
+        "design_type.top_shirt.ringer_t_shirt",
+        "design_type.top_shirt.rugby_shirt",
+        "design_type.top_shirt.sailor_shirt",
+        "design_type.top_shirt.sleeveless_top",
+        "design_type.top_shirt.smock_top",
+        "design_type.top_shirt.tank_top",
+        "design_type.top_shirt.tie_front_top",
+        "design_type.top_shirt.tube_top",
+        "design_type.top_shirt.tunic_top",
+        "design_type.top_shirt.turtleneck_sweatshirt",
+        "design_type.top_shirt.undershirt",
+        "design_type.top_shirt.utility_shirt",
+        "design_type.top_shirt.v_neck_sweatshirt",
+        "design_type.top_shirt.western_shirt",
+        "design_type.top_shirt.wrap_top"
+      ],
+      "TO": [
+        "design_type.top_shirt.baby_tee",
+        "design_type.top_shirt.bandeau_top",
+        "design_type.top_shirt.baseball_tee",
+        "design_type.top_shirt.blouse",
+        "design_type.top_shirt.bodysuit",
+        "design_type.top_shirt.bowling_shirt",
+        "design_type.top_shirt.bralette",
+        "design_type.top_shirt.bustier_top",
+        "design_type.top_shirt.button_up_shirt",
+        "design_type.top_shirt.camisole",
+        "design_type.top_shirt.camp_collar_shirt",
+        "design_type.top_shirt.classic_t_shirt",
+        "design_type.top_shirt.cold_shoulder_top",
+        "design_type.top_shirt.corset_top",
+        "design_type.top_shirt.crewneck_sweatshirt",
+        "design_type.top_shirt.draped_jersey_top",
+        "design_type.top_shirt.graphic_tee",
+        "design_type.top_shirt.half_zip_sweatshirt",
+        "design_type.top_shirt.halter_top",
+        "design_type.top_shirt.henley_shirt",
+        "design_type.top_shirt.hoodie",
+        "design_type.top_shirt.mockneck_sweatshirt",
+        "design_type.top_shirt.muscle_tee",
+        "design_type.top_shirt.oxford_button_down",
+        "design_type.top_shirt.peasant_top",
+        "design_type.top_shirt.peplum_top",
+        "design_type.top_shirt.polo_shirt",
+        "design_type.top_shirt.raglan_t_shirt",
+        "design_type.top_shirt.ringer_t_shirt",
+        "design_type.top_shirt.rugby_shirt",
+        "design_type.top_shirt.sailor_shirt",
+        "design_type.top_shirt.sleeveless_top",
+        "design_type.top_shirt.smock_top",
+        "design_type.top_shirt.tank_top",
+        "design_type.top_shirt.tie_front_top",
+        "design_type.top_shirt.tube_top",
+        "design_type.top_shirt.tunic_top",
+        "design_type.top_shirt.turtleneck_sweatshirt",
+        "design_type.top_shirt.undershirt",
+        "design_type.top_shirt.utility_shirt",
+        "design_type.top_shirt.v_neck_sweatshirt",
+        "design_type.top_shirt.western_shirt",
+        "design_type.top_shirt.wrap_top"
+      ],
+      "TOTE BAG": [
+        "design_type.bag.backpack",
+        "design_type.bag.baguette_bag",
+        "design_type.bag.basket_bag",
+        "design_type.bag.belt_bag",
+        "design_type.bag.bowling_bag",
+        "design_type.bag.bucket_bag",
+        "design_type.bag.camera_bag",
+        "design_type.bag.clutch_bag",
+        "design_type.bag.crescent_bag",
+        "design_type.bag.crossbody_bag",
+        "design_type.bag.doctor_bag",
+        "design_type.bag.drawstring_bag",
+        "design_type.bag.duffle_bag",
+        "design_type.bag.east_west_bag",
+        "design_type.bag.envelope_clutch",
+        "design_type.bag.hobo_bag",
+        "design_type.bag.messenger_bag",
+        "design_type.bag.minaudiere",
+        "design_type.bag.north_south_bag",
+        "design_type.bag.phone_bag",
+        "design_type.bag.saddle_bag",
+        "design_type.bag.satchel_bag",
+        "design_type.bag.shopper_tote",
+        "design_type.bag.shoulder_bag",
+        "design_type.bag.sling_bag",
+        "design_type.bag.top_handle_bag",
+        "design_type.bag.tote_bag",
+        "design_type.bag.trunk_bag",
+        "design_type.bag.vanity_case_bag"
+      ],
+      "TP": [
+        "design_type.pants.barrel_leg_pants",
+        "design_type.pants.camo_pants",
+        "design_type.pants.capri_pants",
+        "design_type.pants.cargo_pants",
+        "design_type.pants.carpenter_pants",
+        "design_type.pants.chino_pants",
+        "design_type.pants.cigarette_pants",
+        "design_type.pants.crop_pants",
+        "design_type.pants.culottes",
+        "design_type.pants.harem_pants",
+        "design_type.pants.hip_huggers_pants",
+        "design_type.pants.jeans",
+        "design_type.pants.jodhpur",
+        "design_type.pants.jogger_pants",
+        "design_type.pants.leggings",
+        "design_type.pants.pajama_pants",
+        "design_type.pants.palazzo_pants",
+        "design_type.pants.paperbag_waist_pants",
+        "design_type.pants.parachute_pants",
+        "design_type.pants.peg_pants",
+        "design_type.pants.pleated_trousers",
+        "design_type.pants.puddle_pants",
+        "design_type.pants.sailor_pants",
+        "design_type.pants.stirrup_pants",
+        "design_type.pants.sweatpants",
+        "design_type.pants.tailored_trousers",
+        "design_type.pants.track_pants"
+      ],
+      "TR": [
+        "design_type.jacket.anorak",
+        "design_type.jacket.barn_jacket",
+        "design_type.jacket.biker_jacket",
+        "design_type.jacket.blazer",
+        "design_type.jacket.blouson_jacket",
+        "design_type.jacket.bolero",
+        "design_type.jacket.bomber_jacket",
+        "design_type.jacket.cafe_racer_jacket",
+        "design_type.jacket.chanel_jacket",
+        "design_type.jacket.chore_jacket",
+        "design_type.jacket.classic_military_jacket",
+        "design_type.jacket.coach_jacket",
+        "design_type.jacket.collarless_tweed_jacket",
+        "design_type.jacket.crop_jacket",
+        "design_type.jacket.double_rider_jacket",
+        "design_type.jacket.field_jacket",
+        "design_type.jacket.flight_jacket",
+        "design_type.jacket.harrington_jacket",
+        "design_type.jacket.hood_zip_up",
+        "design_type.jacket.mao_jacket",
+        "design_type.jacket.nehru_jacket",
+        "design_type.jacket.norfolk_jacket",
+        "design_type.jacket.pea_jacket",
+        "design_type.jacket.puffer_jacket",
+        "design_type.jacket.quilted_liner_jacket",
+        "design_type.jacket.safari_jacket",
+        "design_type.jacket.shell_jacket",
+        "design_type.jacket.shirt_jacket",
+        "design_type.jacket.smoking_jacket",
+        "design_type.jacket.track_jacket",
+        "design_type.jacket.trucker_jacket",
+        "design_type.jacket.tuxedo_jacket",
+        "design_type.jacket.utility_jacket",
+        "design_type.jacket.varsity_jacket",
+        "design_type.jacket.western_jacket",
+        "design_type.jacket.windbreaker",
+        "design_type.jacket.wrap_jacket",
+        "design_type.jacket.zip_front_jacket"
+      ],
+      "TS": [
+        "design_type.top_shirt.baby_tee",
+        "design_type.top_shirt.bandeau_top",
+        "design_type.top_shirt.baseball_tee",
+        "design_type.top_shirt.blouse",
+        "design_type.top_shirt.bodysuit",
+        "design_type.top_shirt.bowling_shirt",
+        "design_type.top_shirt.bralette",
+        "design_type.top_shirt.bustier_top",
+        "design_type.top_shirt.button_up_shirt",
+        "design_type.top_shirt.camisole",
+        "design_type.top_shirt.camp_collar_shirt",
+        "design_type.top_shirt.classic_t_shirt",
+        "design_type.top_shirt.cold_shoulder_top",
+        "design_type.top_shirt.corset_top",
+        "design_type.top_shirt.crewneck_sweatshirt",
+        "design_type.top_shirt.draped_jersey_top",
+        "design_type.top_shirt.graphic_tee",
+        "design_type.top_shirt.half_zip_sweatshirt",
+        "design_type.top_shirt.halter_top",
+        "design_type.top_shirt.henley_shirt",
+        "design_type.top_shirt.hoodie",
+        "design_type.top_shirt.mockneck_sweatshirt",
+        "design_type.top_shirt.muscle_tee",
+        "design_type.top_shirt.oxford_button_down",
+        "design_type.top_shirt.peasant_top",
+        "design_type.top_shirt.peplum_top",
+        "design_type.top_shirt.polo_shirt",
+        "design_type.top_shirt.raglan_t_shirt",
+        "design_type.top_shirt.ringer_t_shirt",
+        "design_type.top_shirt.rugby_shirt",
+        "design_type.top_shirt.sailor_shirt",
+        "design_type.top_shirt.sleeveless_top",
+        "design_type.top_shirt.smock_top",
+        "design_type.top_shirt.tank_top",
+        "design_type.top_shirt.tie_front_top",
+        "design_type.top_shirt.tube_top",
+        "design_type.top_shirt.tunic_top",
+        "design_type.top_shirt.turtleneck_sweatshirt",
+        "design_type.top_shirt.undershirt",
+        "design_type.top_shirt.utility_shirt",
+        "design_type.top_shirt.v_neck_sweatshirt",
+        "design_type.top_shirt.western_shirt",
+        "design_type.top_shirt.wrap_top"
+      ],
+      "UNSTRUCTURED BALLCAP": [
+        "design_type.headwear.balaclava",
+        "design_type.headwear.baseball_cap",
+        "design_type.headwear.beret",
+        "design_type.headwear.boonie_hat",
+        "design_type.headwear.bucket_hat",
+        "design_type.headwear.cadet_cap",
+        "design_type.headwear.cloche_hat",
+        "design_type.headwear.cowboy_hat",
+        "design_type.headwear.cuffed_beanie",
+        "design_type.headwear.dad_cap",
+        "design_type.headwear.earflap_beanie",
+        "design_type.headwear.fedora",
+        "design_type.headwear.fisherman_cap",
+        "design_type.headwear.five_panel_cap",
+        "design_type.headwear.flat_cap",
+        "design_type.headwear.headscarf",
+        "design_type.headwear.knit_bonnet",
+        "design_type.headwear.mortarboard",
+        "design_type.headwear.newsboy_cap",
+        "design_type.headwear.pillbox_hat",
+        "design_type.headwear.skullcap",
+        "design_type.headwear.trapper_hat",
+        "design_type.headwear.trilby",
+        "design_type.headwear.trucker_cap",
+        "design_type.headwear.uncuffed_beanie",
+        "design_type.headwear.visor",
+        "design_type.headwear.wide_brim_sun_hat",
+        "design_type.headwear.witch_hat"
+      ],
+      "VT": [
+        "design_type.vest.denim_vest",
+        "design_type.vest.fleece_vest",
+        "design_type.vest.longline_vest",
+        "design_type.vest.puffer_vest",
+        "design_type.vest.sweater_vest",
+        "design_type.vest.tailored_waistcoat",
+        "design_type.vest.utility_vest"
+      ],
+      "WINTER CAP": [
+        "design_type.headwear.balaclava",
+        "design_type.headwear.baseball_cap",
+        "design_type.headwear.beret",
+        "design_type.headwear.boonie_hat",
+        "design_type.headwear.bucket_hat",
+        "design_type.headwear.cadet_cap",
+        "design_type.headwear.cloche_hat",
+        "design_type.headwear.cowboy_hat",
+        "design_type.headwear.cuffed_beanie",
+        "design_type.headwear.dad_cap",
+        "design_type.headwear.earflap_beanie",
+        "design_type.headwear.fedora",
+        "design_type.headwear.fisherman_cap",
+        "design_type.headwear.five_panel_cap",
+        "design_type.headwear.flat_cap",
+        "design_type.headwear.headscarf",
+        "design_type.headwear.knit_bonnet",
+        "design_type.headwear.mortarboard",
+        "design_type.headwear.newsboy_cap",
+        "design_type.headwear.pillbox_hat",
+        "design_type.headwear.skullcap",
+        "design_type.headwear.trapper_hat",
+        "design_type.headwear.trilby",
+        "design_type.headwear.trucker_cap",
+        "design_type.headwear.uncuffed_beanie",
+        "design_type.headwear.visor",
+        "design_type.headwear.wide_brim_sun_hat",
+        "design_type.headwear.witch_hat"
+      ],
+      "WINTER SHOES": [
+        "design_type.shoe.ankle_boot",
+        "design_type.shoe.ballet_flat",
+        "design_type.shoe.boxing_boot",
+        "design_type.shoe.brogue_shoe",
+        "design_type.shoe.chelsea_boot",
+        "design_type.shoe.clog",
+        "design_type.shoe.combat_boot",
+        "design_type.shoe.court_sneaker",
+        "design_type.shoe.d_orsay_shoe",
+        "design_type.shoe.derby_shoe",
+        "design_type.shoe.engineer_boot",
+        "design_type.shoe.espadrille",
+        "design_type.shoe.fisherman_sandal",
+        "design_type.shoe.flip_flop",
+        "design_type.shoe.fur_boot",
+        "design_type.shoe.gladiator_sandal",
+        "design_type.shoe.high_top_sneaker",
+        "design_type.shoe.horsebit_loafer",
+        "design_type.shoe.knee_high_boot",
+        "design_type.shoe.loafer",
+        "design_type.shoe.low_top_sneaker",
+        "design_type.shoe.mary_jane",
+        "design_type.shoe.mid_calf_boot",
+        "design_type.shoe.moccasin",
+        "design_type.shoe.monk_strap_shoe",
+        "design_type.shoe.mule",
+        "design_type.shoe.over_the_knee_boot",
+        "design_type.shoe.oxford_shoe",
+        "design_type.shoe.penny_loafer",
+        "design_type.shoe.performance_runner",
+        "design_type.shoe.pump",
+        "design_type.shoe.rain_boot",
+        "design_type.shoe.retro_runner",
+        "design_type.shoe.riding_boot",
+        "design_type.shoe.shearling_boot",
+        "design_type.shoe.skate_sneaker",
+        "design_type.shoe.slide_sandal",
+        "design_type.shoe.slingback",
+        "design_type.shoe.slouch_boot",
+        "design_type.shoe.sneakerina",
+        "design_type.shoe.sock_boot",
+        "design_type.shoe.sock_sneaker",
+        "design_type.shoe.strappy_sandal",
+        "design_type.shoe.tassel_loafer",
+        "design_type.shoe.trail_runner",
+        "design_type.shoe.western_boot"
+      ],
+      "WJ": [
+        "design_type.coat.balmacaan_coat",
+        "design_type.coat.blanket_coat",
+        "design_type.coat.cape_coat",
+        "design_type.coat.car_coat",
+        "design_type.coat.chesterfield_coat",
+        "design_type.coat.cocoon_coat",
+        "design_type.coat.dress_coat",
+        "design_type.coat.duffle_coat",
+        "design_type.coat.duster_coat",
+        "design_type.coat.field_parka",
+        "design_type.coat.fishtail_parka",
+        "design_type.coat.fur_coat",
+        "design_type.coat.fur_jacket",
+        "design_type.coat.greatcoat",
+        "design_type.coat.kimono",
+        "design_type.coat.mac_coat",
+        "design_type.coat.military_coat",
+        "design_type.coat.opera_coat",
+        "design_type.coat.overcoat",
+        "design_type.coat.parka",
+        "design_type.coat.pea_coat",
+        "design_type.coat.polo_coat",
+        "design_type.coat.puffer_coat",
+        "design_type.coat.raincoat",
+        "design_type.coat.robe",
+        "design_type.coat.shearling_coat",
+        "design_type.coat.swing_coat",
+        "design_type.coat.teddy_bear_coat",
+        "design_type.coat.topcoat",
+        "design_type.coat.trench_coat",
+        "design_type.coat.wrap_coat",
+        "design_type.jacket.anorak",
+        "design_type.jacket.barn_jacket",
+        "design_type.jacket.biker_jacket",
+        "design_type.jacket.blazer",
+        "design_type.jacket.blouson_jacket",
+        "design_type.jacket.bolero",
+        "design_type.jacket.bomber_jacket",
+        "design_type.jacket.cafe_racer_jacket",
+        "design_type.jacket.chanel_jacket",
+        "design_type.jacket.chore_jacket",
+        "design_type.jacket.classic_military_jacket",
+        "design_type.jacket.coach_jacket",
+        "design_type.jacket.collarless_tweed_jacket",
+        "design_type.jacket.crop_jacket",
+        "design_type.jacket.double_rider_jacket",
+        "design_type.jacket.field_jacket",
+        "design_type.jacket.flight_jacket",
+        "design_type.jacket.harrington_jacket",
+        "design_type.jacket.hood_zip_up",
+        "design_type.jacket.mao_jacket",
+        "design_type.jacket.nehru_jacket",
+        "design_type.jacket.norfolk_jacket",
+        "design_type.jacket.pea_jacket",
+        "design_type.jacket.puffer_jacket",
+        "design_type.jacket.quilted_liner_jacket",
+        "design_type.jacket.safari_jacket",
+        "design_type.jacket.shell_jacket",
+        "design_type.jacket.shirt_jacket",
+        "design_type.jacket.smoking_jacket",
+        "design_type.jacket.track_jacket",
+        "design_type.jacket.trucker_jacket",
+        "design_type.jacket.tuxedo_jacket",
+        "design_type.jacket.utility_jacket",
+        "design_type.jacket.varsity_jacket",
+        "design_type.jacket.western_jacket",
+        "design_type.jacket.windbreaker",
+        "design_type.jacket.wrap_jacket",
+        "design_type.jacket.zip_front_jacket"
+      ],
+      "WP": [
+        "design_type.pants.barrel_leg_pants",
+        "design_type.pants.camo_pants",
+        "design_type.pants.capri_pants",
+        "design_type.pants.cargo_pants",
+        "design_type.pants.carpenter_pants",
+        "design_type.pants.chino_pants",
+        "design_type.pants.cigarette_pants",
+        "design_type.pants.crop_pants",
+        "design_type.pants.culottes",
+        "design_type.pants.harem_pants",
+        "design_type.pants.hip_huggers_pants",
+        "design_type.pants.jeans",
+        "design_type.pants.jodhpur",
+        "design_type.pants.jogger_pants",
+        "design_type.pants.leggings",
+        "design_type.pants.pajama_pants",
+        "design_type.pants.palazzo_pants",
+        "design_type.pants.paperbag_waist_pants",
+        "design_type.pants.parachute_pants",
+        "design_type.pants.peg_pants",
+        "design_type.pants.pleated_trousers",
+        "design_type.pants.puddle_pants",
+        "design_type.pants.sailor_pants",
+        "design_type.pants.stirrup_pants",
+        "design_type.pants.sweatpants",
+        "design_type.pants.tailored_trousers",
+        "design_type.pants.track_pants"
+      ],
+      "WS": [
+        "design_type.top_shirt.baby_tee",
+        "design_type.top_shirt.bandeau_top",
+        "design_type.top_shirt.baseball_tee",
+        "design_type.top_shirt.blouse",
+        "design_type.top_shirt.bodysuit",
+        "design_type.top_shirt.bowling_shirt",
+        "design_type.top_shirt.bralette",
+        "design_type.top_shirt.bustier_top",
+        "design_type.top_shirt.button_up_shirt",
+        "design_type.top_shirt.camisole",
+        "design_type.top_shirt.camp_collar_shirt",
+        "design_type.top_shirt.classic_t_shirt",
+        "design_type.top_shirt.cold_shoulder_top",
+        "design_type.top_shirt.corset_top",
+        "design_type.top_shirt.crewneck_sweatshirt",
+        "design_type.top_shirt.draped_jersey_top",
+        "design_type.top_shirt.graphic_tee",
+        "design_type.top_shirt.half_zip_sweatshirt",
+        "design_type.top_shirt.halter_top",
+        "design_type.top_shirt.henley_shirt",
+        "design_type.top_shirt.hoodie",
+        "design_type.top_shirt.mockneck_sweatshirt",
+        "design_type.top_shirt.muscle_tee",
+        "design_type.top_shirt.oxford_button_down",
+        "design_type.top_shirt.peasant_top",
+        "design_type.top_shirt.peplum_top",
+        "design_type.top_shirt.polo_shirt",
+        "design_type.top_shirt.raglan_t_shirt",
+        "design_type.top_shirt.ringer_t_shirt",
+        "design_type.top_shirt.rugby_shirt",
+        "design_type.top_shirt.sailor_shirt",
+        "design_type.top_shirt.sleeveless_top",
+        "design_type.top_shirt.smock_top",
+        "design_type.top_shirt.tank_top",
+        "design_type.top_shirt.tie_front_top",
+        "design_type.top_shirt.tube_top",
+        "design_type.top_shirt.tunic_top",
+        "design_type.top_shirt.turtleneck_sweatshirt",
+        "design_type.top_shirt.undershirt",
+        "design_type.top_shirt.utility_shirt",
+        "design_type.top_shirt.v_neck_sweatshirt",
+        "design_type.top_shirt.western_shirt",
+        "design_type.top_shirt.wrap_top"
+      ]
+    },
+    "note": "아이템마다 Trend 후보 Design Type만 행으로 만든다(item_terms). 묶음은 온톨로지 family 안의 기획 단위. 아우터는 v1·v2와 같은 6묶음(outer.*). 관측 전 초안 — 판정에서 나오면 observed 갱신·재검토."
+  },
+  "ontology_contract": {
+    "path": "Trend_dashboard/data/taxonomy/fashion_design_ontology.json",
+    "ontology_sha256": "7f5f9069b07b3ce839db23dbbbb52a41d3db46ce03c660bdbaa7eeea63c696cf",
+    "candidates_sha256": {
+      "ARM COVER": "520b1130c863a4c2f32ca859dc1229d3b873d54baa452189eb5a82dd0da40c81",
+      "BACKPACK": "6feeee4c1cbc0597124909d0ad8b54a564b3064a1ba61a1d7db25424a0ac6524",
+      "BEANIE": "d931aeb6ed06dbd7286ed9716cf4f74f72dd4189b054910ee902ec12bf9b7b37",
+      "BERET": "d931aeb6ed06dbd7286ed9716cf4f74f72dd4189b054910ee902ec12bf9b7b37",
+      "BOSTON BAG": "6feeee4c1cbc0597124909d0ad8b54a564b3064a1ba61a1d7db25424a0ac6524",
+      "BS": "4474edae06ed3d207563be679b69767d022b28eec99c32df3a3045f08072ca76",
+      "BUCKET BAG": "6feeee4c1cbc0597124909d0ad8b54a564b3064a1ba61a1d7db25424a0ac6524",
+      "CHUNKY": "75a718d58fb2b02840eebfa2e7b671884898d602602f9d3d77b3e6bd31b52934",
+      "CP66": "d931aeb6ed06dbd7286ed9716cf4f74f72dd4189b054910ee902ec12bf9b7b37",
+      "CP77": "d931aeb6ed06dbd7286ed9716cf4f74f72dd4189b054910ee902ec12bf9b7b37",
+      "CROSS BAG": "6feeee4c1cbc0597124909d0ad8b54a564b3064a1ba61a1d7db25424a0ac6524",
+      "CT": "a626cd449411ffa1c508ec6a3e214af7a54ca11c5b22b70a2ec7187707f242f3",
+      "DD": "81332b9210617741c2020e5ba4148511db172febfc3fbeb06fc04b130270f93f",
+      "DK": "fbcaf3a9d0cfe6c582bb8c63c39539c1dc13a90fbd2c98cda2eaa8958a1e786b",
+      "DP": "c0c725c1227d051f96a7d189126d28c62bc1a08800b2cfbea2e61fd823ef3ccb",
+      "DR": "4474edae06ed3d207563be679b69767d022b28eec99c32df3a3045f08072ca76",
+      "DRESS SHOES": "75a718d58fb2b02840eebfa2e7b671884898d602602f9d3d77b3e6bd31b52934",
+      "DS": "fe5c52ca0eafaba29121d4d1bc2ca6777a2e0de559cc3fbea60f3fb9a87e74f4",
+      "DV": "eeffaba66a7433927ed1741306bb237c8679b7254f24e3ce03fe9059e48d279e",
+      "ETC ACC": "6cc48630fa30cb92216c9ff2b6c53bf85e160e1b4b7efd113ad0b9eb256a36f2",
+      "ETC BAG": "6feeee4c1cbc0597124909d0ad8b54a564b3064a1ba61a1d7db25424a0ac6524",
+      "ETC CAP": "d931aeb6ed06dbd7286ed9716cf4f74f72dd4189b054910ee902ec12bf9b7b37",
+      "GLOVES": "520b1130c863a4c2f32ca859dc1229d3b873d54baa452189eb5a82dd0da40c81",
+      "HAT": "d931aeb6ed06dbd7286ed9716cf4f74f72dd4189b054910ee902ec12bf9b7b37",
+      "HD": "4474edae06ed3d207563be679b69767d022b28eec99c32df3a3045f08072ca76",
+      "HIPSACK": "6feeee4c1cbc0597124909d0ad8b54a564b3064a1ba61a1d7db25424a0ac6524",
+      "HOBO BAG": "6feeee4c1cbc0597124909d0ad8b54a564b3064a1ba61a1d7db25424a0ac6524",
+      "JEWELLERY": "1878d5622ac531a92bfa6abd11a25e5fff587289d6e7b865ee5d33141821d718",
+      "JK": "fbcaf3a9d0cfe6c582bb8c63c39539c1dc13a90fbd2c98cda2eaa8958a1e786b",
+      "JP": "56bb7f779a94ca7f6431f9a1a814ba60efc4f32dc3f37f7ab06719d65f87df63",
+      "KC": "e413147af9f465483c902869a56ebfed41035a12b2d93144bfb34a437bc88aa8",
+      "KEYRING": "c9078add54608aa36051324ba0ace71f5c89387783a7e1c7ee4eeadc52ad6753",
+      "KP": "2790c12c499908afcce62d7f4b69f6f539f871208d69a00d19e4f91a41450661",
+      "LG": "9f80aa968c64ea36246bbe9eb5aa8a7f87c725c46d218225e3b0b75430d35b12",
+      "LINER": "75a718d58fb2b02840eebfa2e7b671884898d602602f9d3d77b3e6bd31b52934",
+      "MASK": "9f4a69a5371237546819ae2c80c808ad8768979720581a73863c8e55f566cede",
+      "MESH CAP": "d931aeb6ed06dbd7286ed9716cf4f74f72dd4189b054910ee902ec12bf9b7b37",
+      "MT": "4474edae06ed3d207563be679b69767d022b28eec99c32df3a3045f08072ca76",
+      "MUFFLER": "204f0364b55d74a8a3d61a9bec1a65456eb8fc6f28074e245bdaa8699a588bff",
+      "OP": "bb7e7cd95d93bf5732ec744ecaaf0732c7d6657ce2f2f4bc71775d701b656ee1",
+      "OUTDOOR": "75a718d58fb2b02840eebfa2e7b671884898d602602f9d3d77b3e6bd31b52934",
+      "POUCH": "9f4a69a5371237546819ae2c80c808ad8768979720581a73863c8e55f566cede",
+      "PQ": "4474edae06ed3d207563be679b69767d022b28eec99c32df3a3045f08072ca76",
+      "PT": "c0c725c1227d051f96a7d189126d28c62bc1a08800b2cfbea2e61fd823ef3ccb",
+      "RS": "4474edae06ed3d207563be679b69767d022b28eec99c32df3a3045f08072ca76",
+      "RUNNER": "75a718d58fb2b02840eebfa2e7b671884898d602602f9d3d77b3e6bd31b52934",
+      "SK": "fe5c52ca0eafaba29121d4d1bc2ca6777a2e0de559cc3fbea60f3fb9a87e74f4",
+      "SLING BAG": "6feeee4c1cbc0597124909d0ad8b54a564b3064a1ba61a1d7db25424a0ac6524",
+      "SM": "c8a512e3b7ccc23e363077746fb09f941d41d26cce353f7077d4bd149d1f54f7",
+      "SNAPBACK": "d931aeb6ed06dbd7286ed9716cf4f74f72dd4189b054910ee902ec12bf9b7b37",
+      "SNEAKERS": "75a718d58fb2b02840eebfa2e7b671884898d602602f9d3d77b3e6bd31b52934",
+      "SOCKS": "214129fa701e86957a121483fa6e7a88aa5cc5cd833bdd361672cc4658159175",
+      "SP": "c8a512e3b7ccc23e363077746fb09f941d41d26cce353f7077d4bd149d1f54f7",
+      "STRUCTURED BALLCAP": "d931aeb6ed06dbd7286ed9716cf4f74f72dd4189b054910ee902ec12bf9b7b37",
+      "SUMMER SHOES": "75a718d58fb2b02840eebfa2e7b671884898d602602f9d3d77b3e6bd31b52934",
+      "SUN CAP": "d931aeb6ed06dbd7286ed9716cf4f74f72dd4189b054910ee902ec12bf9b7b37",
+      "SUNGLASS": "46ad7bcb2a2aaa72935fb4d128a7051f1d9e890292494499fcbaa2921dfd687d",
+      "SW": "07abd34558ae5994876f746092395c8888bbeae9ec8ac8771c36545cec7f6065",
+      "TK": "4474edae06ed3d207563be679b69767d022b28eec99c32df3a3045f08072ca76",
+      "TO": "4474edae06ed3d207563be679b69767d022b28eec99c32df3a3045f08072ca76",
+      "TOTE BAG": "6feeee4c1cbc0597124909d0ad8b54a564b3064a1ba61a1d7db25424a0ac6524",
+      "TP": "c0c725c1227d051f96a7d189126d28c62bc1a08800b2cfbea2e61fd823ef3ccb",
+      "TR": "367d2185a28149930e377cb3e0f531f3e901a848a87223bff710d89aba978aff",
+      "TS": "4474edae06ed3d207563be679b69767d022b28eec99c32df3a3045f08072ca76",
+      "UNSTRUCTURED BALLCAP": "d931aeb6ed06dbd7286ed9716cf4f74f72dd4189b054910ee902ec12bf9b7b37",
+      "VT": "eeffaba66a7433927ed1741306bb237c8679b7254f24e3ce03fe9059e48d279e",
+      "WINTER CAP": "d931aeb6ed06dbd7286ed9716cf4f74f72dd4189b054910ee902ec12bf9b7b37",
+      "WINTER SHOES": "75a718d58fb2b02840eebfa2e7b671884898d602602f9d3d77b3e6bd31b52934",
+      "WJ": "56bb7f779a94ca7f6431f9a1a814ba60efc4f32dc3f37f7ab06719d65f87df63",
+      "WP": "c0c725c1227d051f96a7d189126d28c62bc1a08800b2cfbea2e61fd823ef3ccb",
+      "WS": "4474edae06ed3d207563be679b69767d022b28eec99c32df3a3045f08072ca76"
+    }
+  },
+  "decisions": [
+    "2026-12-01 사용자: 패딩 재킷과 롱패딩은 온톨로지 구성(jacket/coat 계열)대로 분리, 경량 퀼팅 라이너는 패딩 재킷",
+    "2026-12-01 사용자: 하네스로 사람 손 없이 진행 — 모든 아이템 묶음표를 미리 배정",
+    "허브 집계·공개 관문은 묶음 수준, 세부 Design Type은 참고용"
+  ],
+  "groups": [
+    {
+      "group_key": "bag.backpack",
+      "label_ko": "백팩",
+      "label_en": "Backpack",
+      "description": "양어깨 가방.",
+      "term_count": 2
+    },
+    {
+      "group_key": "bag.belt",
+      "label_ko": "힙색",
+      "label_en": "Belt bag",
+      "description": "허리·가슴 벨트 가방.",
+      "term_count": 1
+    },
+    {
+      "group_key": "bag.cross",
+      "label_ko": "크로스·메신저",
+      "label_en": "Crossbody",
+      "description": "몸에 걸치는 가방.",
+      "term_count": 6
+    },
+    {
+      "group_key": "bag.formal",
+      "label_ko": "핸드백·클러치",
+      "label_en": "Handbag / clutch",
+      "description": "탑핸들·클러치.",
+      "term_count": 6
+    },
+    {
+      "group_key": "bag.shoulder",
+      "label_ko": "숄더·호보",
+      "label_en": "Shoulder / hobo",
+      "description": "어깨에 메는 가방.",
+      "term_count": 5
+    },
+    {
+      "group_key": "bag.tote",
+      "label_ko": "토트·쇼퍼",
+      "label_en": "Tote",
+      "description": "손잡이 두 개의 열린 가방.",
+      "term_count": 5
+    },
+    {
+      "group_key": "bag.travel",
+      "label_ko": "보스턴·더플",
+      "label_en": "Boston / duffle",
+      "description": "여행·짐 가방.",
+      "term_count": 4
+    },
+    {
+      "group_key": "bag_accessory.charm",
+      "label_ko": "키링·참",
+      "label_en": "Charm",
+      "description": "가방 장식.",
+      "term_count": 2
+    },
+    {
+      "group_key": "cardigan.cardigan",
+      "label_ko": "가디건",
+      "label_en": "Cardigan",
+      "description": "앞여밈 니트.",
+      "term_count": 4
+    },
+    {
+      "group_key": "cardigan.long",
+      "label_ko": "롱 가디건",
+      "label_en": "Long cardigan",
+      "description": "엉덩이 아래로 긴 니트 아우터.",
+      "term_count": 2
+    },
+    {
+      "group_key": "dress.casual",
+      "label_ko": "캐주얼 원피스",
+      "label_en": "Casual dress",
+      "description": "티·폴로·셔츠·니트형 원피스.",
+      "term_count": 10
+    },
+    {
+      "group_key": "dress.fitted",
+      "label_ko": "밀착·슬립 원피스",
+      "label_en": "Fitted / slip dress",
+      "description": "몸에 붙거나 슬립형.",
+      "term_count": 10
+    },
+    {
+      "group_key": "dress.flare",
+      "label_ko": "플레어 원피스",
+      "label_en": "Flare dress",
+      "description": "허리 아래로 퍼지는 원피스.",
+      "term_count": 8
+    },
+    {
+      "group_key": "dress.formal",
+      "label_ko": "정장·드레스",
+      "label_en": "Formal",
+      "description": "블레이저 원피스·가운.",
+      "term_count": 4
+    },
+    {
+      "group_key": "eyewear.aviator",
+      "label_ko": "보잉",
+      "label_en": "Aviator",
+      "description": "에비에이터.",
+      "term_count": 1
+    },
+    {
+      "group_key": "eyewear.cat_eye",
+      "label_ko": "캣아이·버터플라이",
+      "label_en": "Cat-eye",
+      "description": "위로 올라간 프레임.",
+      "term_count": 2
+    },
+    {
+      "group_key": "eyewear.optical",
+      "label_ko": "안경",
+      "label_en": "Optical",
+      "description": "도수·패션 안경.",
+      "term_count": 1
+    },
+    {
+      "group_key": "eyewear.round",
+      "label_ko": "둥근형",
+      "label_en": "Round",
+      "description": "라운드·오벌·무테.",
+      "term_count": 3
+    },
+    {
+      "group_key": "eyewear.square",
+      "label_ko": "각진형",
+      "label_en": "Square",
+      "description": "사각·웨이페어러·브로우·쉴드.",
+      "term_count": 4
+    },
+    {
+      "group_key": "gloves.arm",
+      "label_ko": "팔토시",
+      "label_en": "Arm warmer",
+      "description": "팔토시.",
+      "term_count": 1
+    },
+    {
+      "group_key": "gloves.gloves",
+      "label_ko": "장갑",
+      "label_en": "Gloves",
+      "description": "장갑·벙어리장갑.",
+      "term_count": 5
+    },
+    {
+      "group_key": "hair_accessory.band",
+      "label_ko": "머리띠·끈",
+      "label_en": "Band",
+      "description": "머리띠·곱창·리본.",
+      "term_count": 4
+    },
+    {
+      "group_key": "hair_accessory.clip",
+      "label_ko": "핀·집게",
+      "label_en": "Clip",
+      "description": "핀·집게.",
+      "term_count": 3
+    },
+    {
+      "group_key": "hair_accessory.formal",
+      "label_ko": "장식",
+      "label_en": "Formal",
+      "description": "파시네이터·티아라.",
+      "term_count": 2
+    },
+    {
+      "group_key": "headwear.ballcap",
+      "label_ko": "볼캡",
+      "label_en": "Ball cap",
+      "description": "챙이 앞으로 나온 패널 캡.",
+      "term_count": 4
+    },
+    {
+      "group_key": "headwear.beanie",
+      "label_ko": "비니",
+      "label_en": "Beanie",
+      "description": "머리에 붙는 니트·저지 모자.",
+      "term_count": 4
+    },
+    {
+      "group_key": "headwear.beret_flat",
+      "label_ko": "베레·헌팅캡",
+      "label_en": "Beret / flat cap",
+      "description": "베레, 헌팅·뉴스보이, 피셔맨, 캐뎃 캡.",
+      "term_count": 5
+    },
+    {
+      "group_key": "headwear.bucket_sun",
+      "label_ko": "버킷·썬햇",
+      "label_en": "Bucket / sun hat",
+      "description": "둘레 챙이 있는 캐주얼 햇과 썬캡.",
+      "term_count": 4
+    },
+    {
+      "group_key": "headwear.dress_hat",
+      "label_ko": "정장 모자",
+      "label_en": "Dress hat",
+      "description": "페도라·트릴비·카우보이 등 형태 잡힌 모자.",
+      "term_count": 5
+    },
+    {
+      "group_key": "headwear.other",
+      "label_ko": "기타",
+      "label_en": "Other",
+      "description": "특수 모자.",
+      "term_count": 3
+    },
+    {
+      "group_key": "headwear.winter",
+      "label_ko": "방한모",
+      "label_en": "Winter hat",
+      "description": "귀덮개·얼굴 덮개가 있는 방한 모자.",
+      "term_count": 3
+    },
+    {
+      "group_key": "hosiery.socks",
+      "label_ko": "양말",
+      "label_en": "Socks",
+      "description": "양말.",
+      "term_count": 6
+    },
+    {
+      "group_key": "hosiery.tights",
+      "label_ko": "타이츠",
+      "label_en": "Tights",
+      "description": "타이츠.",
+      "term_count": 3
+    },
+    {
+      "group_key": "hosiery.warmer",
+      "label_ko": "레그워머",
+      "label_en": "Leg warmer",
+      "description": "레그워머.",
+      "term_count": 1
+    },
+    {
+      "group_key": "jewellery.bracelet",
+      "label_ko": "팔찌",
+      "label_en": "Bracelet",
+      "description": "팔찌.",
+      "term_count": 6
+    },
+    {
+      "group_key": "jewellery.earring",
+      "label_ko": "귀걸이",
+      "label_en": "Earring",
+      "description": "귀걸이.",
+      "term_count": 5
+    },
+    {
+      "group_key": "jewellery.necklace",
+      "label_ko": "목걸이",
+      "label_en": "Necklace",
+      "description": "목걸이.",
+      "term_count": 7
+    },
+    {
+      "group_key": "jewellery.other",
+      "label_ko": "브로치·시계",
+      "label_en": "Brooch / watch",
+      "description": "브로치·손목시계.",
+      "term_count": 2
+    },
+    {
+      "group_key": "jewellery.ring",
+      "label_ko": "반지",
+      "label_en": "Ring",
+      "description": "반지.",
+      "term_count": 5
+    },
+    {
+      "group_key": "jumpsuit.jumpsuit",
+      "label_ko": "점프수트",
+      "label_en": "Jumpsuit",
+      "description": "상하 연결 옷.",
+      "term_count": 4
+    },
+    {
+      "group_key": "jumpsuit.overall",
+      "label_ko": "멜빵",
+      "label_en": "Overall",
+      "description": "멜빵 바지·원피스.",
+      "term_count": 2
+    },
+    {
+      "group_key": "outer.coat_shape",
+      "label_ko": "코트형",
+      "label_en": "Tailored coat shape",
+      "description": "칼라·라펠·단추 여밈 등 코트 구조. 충전재는 상품명·아이템 코드로 판단(맥·발마칸·카·오버·트렌치·더플 등).",
+      "term_count": 23
+    },
+    {
+      "group_key": "outer.jacket_shape",
+      "label_ko": "재킷형",
+      "label_en": "Casual jacket shape",
+      "description": "봄버·블루종·유틸리티·쉘·집업 등 패딩 칸이 드러나지 않는 짧은 재킷 구조.",
+      "term_count": 28
+    },
+    {
+      "group_key": "outer.other",
+      "label_ko": "기타",
+      "label_en": "Other",
+      "description": "정장·특수 구조. DJ에서 거의 나오지 않음, 관측되면 묶음 재검토.",
+      "term_count": 11
+    },
+    {
+      "group_key": "outer.padded_coat",
+      "label_ko": "롱패딩",
+      "label_en": "Padded long coat",
+      "description": "칸이 나뉜 패딩 몸판의 긴 코트. 온톨로지 coat 계열 puffer_coat.",
+      "term_count": 1
+    },
+    {
+      "group_key": "outer.padded_jacket",
+      "label_ko": "패딩 재킷",
+      "label_en": "Padded jacket",
+      "description": "짧은 패딩 재킷. 경량 퀼팅 라이너 포함(사용자 결정 12/1).",
+      "term_count": 2
+    },
+    {
+      "group_key": "outer.parka",
+      "label_ko": "파카·야상",
+      "label_en": "Parka / field coat",
+      "description": "후드·유틸리티 디테일의 파카, 피쉬테일, 밀리터리 코트. 겉감이 매끈한 충전 아우터 포함.",
+      "term_count": 4
+    },
+    {
+      "group_key": "pants.cargo",
+      "label_ko": "카고·워크",
+      "label_en": "Cargo / work",
+      "description": "카고·카펜터·카모·파라슈트.",
+      "term_count": 4
+    },
+    {
+      "group_key": "pants.crop",
+      "label_ko": "크롭",
+      "label_en": "Cropped",
+      "description": "짧은 기장·로우라이즈 바지.",
+      "term_count": 3
+    },
+    {
+      "group_key": "pants.denim",
+      "label_ko": "데님",
+      "label_en": "Jeans",
+      "description": "데님 팬츠.",
+      "term_count": 1
+    },
+    {
+      "group_key": "pants.fitted",
+      "label_ko": "레깅스·밀착",
+      "label_en": "Leggings / fitted",
+      "description": "다리에 붙는 바지.",
+      "term_count": 3
+    },
+    {
+      "group_key": "pants.jogger",
+      "label_ko": "조거·트레이닝",
+      "label_en": "Jogger / track",
+      "description": "밴딩 스포츠·라운지 팬츠.",
+      "term_count": 4
+    },
+    {
+      "group_key": "pants.slacks",
+      "label_ko": "슬랙스·치노",
+      "label_en": "Trousers / chino",
+      "description": "테일러드 바지.",
+      "term_count": 5
+    },
+    {
+      "group_key": "pants.wide",
+      "label_ko": "와이드",
+      "label_en": "Wide leg",
+      "description": "통이 넓은 바지.",
+      "term_count": 7
+    },
+    {
+      "group_key": "scarf_belt.belt",
+      "label_ko": "벨트",
+      "label_en": "Belt",
+      "description": "벨트.",
+      "term_count": 4
+    },
+    {
+      "group_key": "scarf_belt.scarf",
+      "label_ko": "머플러·스카프",
+      "label_en": "Scarf",
+      "description": "목에 두르는 것.",
+      "term_count": 6
+    },
+    {
+      "group_key": "scarf_belt.tie",
+      "label_ko": "타이",
+      "label_en": "Tie",
+      "description": "보타이.",
+      "term_count": 1
+    },
+    {
+      "group_key": "shoe.boot",
+      "label_ko": "부츠",
+      "label_en": "Boot",
+      "description": "앵클~니하이 부츠.",
+      "term_count": 13
+    },
+    {
+      "group_key": "shoe.dress",
+      "label_ko": "구두·로퍼",
+      "label_en": "Dress shoe / loafer",
+      "description": "옥스퍼드·더비·로퍼.",
+      "term_count": 9
+    },
+    {
+      "group_key": "shoe.flat_heel",
+      "label_ko": "플랫·힐",
+      "label_en": "Flat / heel",
+      "description": "발레·메리제인·펌프.",
+      "term_count": 5
+    },
+    {
+      "group_key": "shoe.runner",
+      "label_ko": "러닝화",
+      "label_en": "Runner",
+      "description": "퍼포먼스·레트로·트레일.",
+      "term_count": 3
+    },
+    {
+      "group_key": "shoe.sandal",
+      "label_ko": "샌들·슬리퍼",
+      "label_en": "Sandal / slide",
+      "description": "샌들·슬라이드·뮬·클로그.",
+      "term_count": 8
+    },
+    {
+      "group_key": "shoe.sneaker",
+      "label_ko": "스니커즈",
+      "label_en": "Sneaker",
+      "description": "코트·로우·하이·스케이트.",
+      "term_count": 6
+    },
+    {
+      "group_key": "shoe.winter",
+      "label_ko": "방한화",
+      "label_en": "Winter boot",
+      "description": "퍼·시어링 부츠.",
+      "term_count": 2
+    },
+    {
+      "group_key": "shorts.casual",
+      "label_ko": "캐주얼 반바지",
+      "label_en": "Casual shorts",
+      "description": "버뮤다·카고·치노 등.",
+      "term_count": 6
+    },
+    {
+      "group_key": "shorts.lounge",
+      "label_ko": "라운지·속옷형",
+      "label_en": "Lounge shorts",
+      "description": "라운지·박서·트렁크.",
+      "term_count": 4
+    },
+    {
+      "group_key": "shorts.short",
+      "label_ko": "숏팬츠",
+      "label_en": "Short shorts",
+      "description": "아주 짧은 반바지·스코트.",
+      "term_count": 4
+    },
+    {
+      "group_key": "shorts.sport",
+      "label_ko": "운동 반바지",
+      "label_en": "Sport shorts",
+      "description": "농구·러닝·바이커·보드.",
+      "term_count": 5
+    },
+    {
+      "group_key": "shorts.tailored",
+      "label_ko": "슬랙스 반바지",
+      "label_en": "Tailored shorts",
+      "description": "테일러드 반바지.",
+      "term_count": 1
+    },
+    {
+      "group_key": "skirt.flare",
+      "label_ko": "A라인·플레어",
+      "label_en": "A-line / flare",
+      "description": "아래로 퍼지는 스커트.",
+      "term_count": 6
+    },
+    {
+      "group_key": "skirt.pleat",
+      "label_ko": "플리츠",
+      "label_en": "Pleated",
+      "description": "주름 스커트.",
+      "term_count": 4
+    },
+    {
+      "group_key": "skirt.straight",
+      "label_ko": "스트레이트·슬립",
+      "label_en": "Straight / slip",
+      "description": "몸을 따라 떨어지는 스커트.",
+      "term_count": 5
+    },
+    {
+      "group_key": "skirt.utility",
+      "label_ko": "카고·랩",
+      "label_en": "Cargo / wrap",
+      "description": "카고·유틸리티·랩·사롱.",
+      "term_count": 4
+    },
+    {
+      "group_key": "skirt.volume",
+      "label_ko": "티어드·볼륨",
+      "label_en": "Tiered / volume",
+      "description": "단·러플·볼륨 스커트.",
+      "term_count": 10
+    },
+    {
+      "group_key": "sweater.collar",
+      "label_ko": "카라·하프집 니트",
+      "label_en": "Collar / half-zip sweater",
+      "description": "칼라나 지퍼 여밈 니트.",
+      "term_count": 2
+    },
+    {
+      "group_key": "sweater.crew",
+      "label_ko": "라운드·브이 니트",
+      "label_en": "Crew / V sweater",
+      "description": "목이 열린 풀오버 니트.",
+      "term_count": 5
+    },
+    {
+      "group_key": "sweater.high_neck",
+      "label_ko": "터틀·목폴라 니트",
+      "label_en": "High-neck sweater",
+      "description": "목을 감싸는 니트.",
+      "term_count": 2
+    },
+    {
+      "group_key": "swimwear.bikini",
+      "label_ko": "비키니",
+      "label_en": "Bikini",
+      "description": "투피스 수영복.",
+      "term_count": 6
+    },
+    {
+      "group_key": "swimwear.one_piece",
+      "label_ko": "원피스 수영복",
+      "label_en": "One-piece",
+      "description": "원피스 수영복.",
+      "term_count": 3
+    },
+    {
+      "group_key": "swimwear.rash_guard",
+      "label_ko": "래시가드",
+      "label_en": "Rash guard",
+      "description": "래시가드.",
+      "term_count": 1
+    },
+    {
+      "group_key": "top_shirt.blouse",
+      "label_ko": "블라우스·패션 상의",
+      "label_en": "Blouse / fashion top",
+      "description": "블라우스와 디자인 상의.",
+      "term_count": 10
+    },
+    {
+      "group_key": "top_shirt.hoodie",
+      "label_ko": "후드",
+      "label_en": "Hoodie",
+      "description": "후드 풀오버.",
+      "term_count": 1
+    },
+    {
+      "group_key": "top_shirt.polo",
+      "label_ko": "카라 티",
+      "label_en": "Polo / rugby",
+      "description": "니트 칼라 풀오버.",
+      "term_count": 2
+    },
+    {
+      "group_key": "top_shirt.shirt",
+      "label_ko": "셔츠",
+      "label_en": "Shirt",
+      "description": "우븐 칼라·단추 셔츠.",
+      "term_count": 7
+    },
+    {
+      "group_key": "top_shirt.sleeveless",
+      "label_ko": "민소매",
+      "label_en": "Sleeveless",
+      "description": "탱크·캐미솔·튜브 등.",
+      "term_count": 9
+    },
+    {
+      "group_key": "top_shirt.sweatshirt",
+      "label_ko": "맨투맨",
+      "label_en": "Sweatshirt",
+      "description": "스웨트 소재 풀오버(하프집 포함).",
+      "term_count": 5
+    },
+    {
+      "group_key": "top_shirt.tee",
+      "label_ko": "티셔츠",
+      "label_en": "T-shirt",
+      "description": "저지 티셔츠류(헨리 포함).",
+      "term_count": 9
+    },
+    {
+      "group_key": "vest.fleece",
+      "label_ko": "플리스 조끼",
+      "label_en": "Fleece vest",
+      "description": "플리스 조끼.",
+      "term_count": 1
+    },
+    {
+      "group_key": "vest.knit",
+      "label_ko": "니트 조끼",
+      "label_en": "Sweater vest",
+      "description": "니트 조끼.",
+      "term_count": 1
+    },
+    {
+      "group_key": "vest.padded",
+      "label_ko": "패딩 조끼",
+      "label_en": "Puffer vest",
+      "description": "패딩 칸이 있는 조끼.",
+      "term_count": 1
+    },
+    {
+      "group_key": "vest.tailored",
+      "label_ko": "정장·롱 조끼",
+      "label_en": "Tailored / long vest",
+      "description": "웨이스트코트와 롱 조끼.",
+      "term_count": 2
+    },
+    {
+      "group_key": "vest.utility",
+      "label_ko": "유틸리티·데님 조끼",
+      "label_en": "Utility / denim vest",
+      "description": "포켓 중심 조끼와 데님 조끼.",
+      "term_count": 2
+    }
+  ],
+  "terms": [
+    {
+      "term_key": "design_type.bag.backpack",
+      "term_label": "Backpack",
+      "group_key": "bag.backpack",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.bag.baguette_bag",
+      "term_label": "Baguette Bag",
+      "group_key": "bag.shoulder",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.bag.basket_bag",
+      "term_label": "Basket Bag",
+      "group_key": "bag.tote",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.bag.belt_bag",
+      "term_label": "Belt Bag",
+      "group_key": "bag.belt",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.bag.bowling_bag",
+      "term_label": "Bowling Bag",
+      "group_key": "bag.travel",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.bag.bucket_bag",
+      "term_label": "Bucket Bag",
+      "group_key": "bag.shoulder",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.bag.camera_bag",
+      "term_label": "Camera Bag",
+      "group_key": "bag.cross",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.bag.clutch_bag",
+      "term_label": "Clutch",
+      "group_key": "bag.formal",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.bag.crescent_bag",
+      "term_label": "Crescent Bag",
+      "group_key": "bag.shoulder",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.bag.crossbody_bag",
+      "term_label": "Crossbody Bag",
+      "group_key": "bag.cross",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.bag.doctor_bag",
+      "term_label": "Doctor Bag",
+      "group_key": "bag.travel",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.bag.drawstring_bag",
+      "term_label": "Drawstring Bag",
+      "group_key": "bag.backpack",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.bag.duffle_bag",
+      "term_label": "Duffle Bag",
+      "group_key": "bag.travel",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.bag.east_west_bag",
+      "term_label": "East-west Bag",
+      "group_key": "bag.tote",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.bag.envelope_clutch",
+      "term_label": "Envelope Clutch",
+      "group_key": "bag.formal",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.bag.hobo_bag",
+      "term_label": "Hobo Bag",
+      "group_key": "bag.shoulder",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.bag.messenger_bag",
+      "term_label": "Messenger Bag",
+      "group_key": "bag.cross",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.bag.minaudiere",
+      "term_label": "Minaudiere",
+      "group_key": "bag.formal",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.bag.north_south_bag",
+      "term_label": "North-south Bag",
+      "group_key": "bag.tote",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.bag.phone_bag",
+      "term_label": "Phone Bag",
+      "group_key": "bag.cross",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.bag.saddle_bag",
+      "term_label": "Saddle Bag",
+      "group_key": "bag.cross",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.bag.satchel_bag",
+      "term_label": "Satchel Bag",
+      "group_key": "bag.formal",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.bag.shopper_tote",
+      "term_label": "Shopper Tote",
+      "group_key": "bag.tote",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.bag.shoulder_bag",
+      "term_label": "Shoulder Bag",
+      "group_key": "bag.shoulder",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.bag.sling_bag",
+      "term_label": "Sling Bag",
+      "group_key": "bag.cross",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.bag.top_handle_bag",
+      "term_label": "Top-handle Bag",
+      "group_key": "bag.formal",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.bag.tote_bag",
+      "term_label": "Tote Bag",
+      "group_key": "bag.tote",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.bag.trunk_bag",
+      "term_label": "Trunk Bag",
+      "group_key": "bag.travel",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.bag.vanity_case_bag",
+      "term_label": "Vanity Case Bag",
+      "group_key": "bag.formal",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.bag_accessory.bag_charm",
+      "term_label": "Bag Charm",
+      "group_key": "bag_accessory.charm",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.bag_accessory.belt_keychain",
+      "term_label": "Belt Keychain",
+      "group_key": "bag_accessory.charm",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.cardigan.button_front_cardigan",
+      "term_label": "Button-front Cardigan",
+      "group_key": "cardigan.cardigan",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.cardigan.coatigan",
+      "term_label": "Coatigan",
+      "group_key": "cardigan.long",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.cardigan.cropped_cardigan",
+      "term_label": "Cropped Cardigan",
+      "group_key": "cardigan.cardigan",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.cardigan.longline_cardigan",
+      "term_label": "Longline Cardigan",
+      "group_key": "cardigan.long",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.cardigan.shawl_collar_cardigan",
+      "term_label": "Shawl-collar Cardigan",
+      "group_key": "cardigan.cardigan",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.cardigan.zip_cardigan",
+      "term_label": "Zip Cardigan",
+      "group_key": "cardigan.cardigan",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.coat.balmacaan_coat",
+      "term_label": "Balmacaan Coat",
+      "group_key": "outer.coat_shape",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.coat.blanket_coat",
+      "term_label": "blanket coat",
+      "group_key": "outer.coat_shape",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.coat.cape_coat",
+      "term_label": "Cape Coat",
+      "group_key": "outer.coat_shape",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.coat.car_coat",
+      "term_label": "Car Coat",
+      "group_key": "outer.coat_shape",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.coat.chesterfield_coat",
+      "term_label": "Chesterfield Coat",
+      "group_key": "outer.coat_shape",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.coat.cocoon_coat",
+      "term_label": "Cocoon Coat",
+      "group_key": "outer.coat_shape",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.coat.dress_coat",
+      "term_label": "dress coat",
+      "group_key": "outer.coat_shape",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.coat.duffle_coat",
+      "term_label": "duffle coat",
+      "group_key": "outer.coat_shape",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.coat.duster_coat",
+      "term_label": "duster coat",
+      "group_key": "outer.coat_shape",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.coat.field_parka",
+      "term_label": "Field Parka",
+      "group_key": "outer.parka",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.coat.fishtail_parka",
+      "term_label": "Fishtail Parka",
+      "group_key": "outer.parka",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.coat.fur_coat",
+      "term_label": "Fur Coat",
+      "group_key": "outer.coat_shape",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.coat.fur_jacket",
+      "term_label": "Fur Jacket",
+      "group_key": "outer.jacket_shape",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.coat.greatcoat",
+      "term_label": "Greatcoat",
+      "group_key": "outer.coat_shape",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.coat.kimono",
+      "term_label": "kimono",
+      "group_key": "outer.other",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.coat.mac_coat",
+      "term_label": "Mac Coat",
+      "group_key": "outer.coat_shape",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.coat.military_coat",
+      "term_label": "military coat",
+      "group_key": "outer.parka",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.coat.opera_coat",
+      "term_label": "Opera Coat",
+      "group_key": "outer.coat_shape",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.coat.overcoat",
+      "term_label": "Overcoat",
+      "group_key": "outer.coat_shape",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.coat.parka",
+      "term_label": "parka",
+      "group_key": "outer.parka",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.coat.pea_coat",
+      "term_label": "pea coat",
+      "group_key": "outer.coat_shape",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.coat.polo_coat",
+      "term_label": "Polo Coat",
+      "group_key": "outer.coat_shape",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.coat.puffer_coat",
+      "term_label": "puffer coat",
+      "group_key": "outer.padded_coat",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.coat.raincoat",
+      "term_label": "raincoat",
+      "group_key": "outer.coat_shape",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.coat.robe",
+      "term_label": "robe",
+      "group_key": "outer.other",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.coat.shearling_coat",
+      "term_label": "shearling coat",
+      "group_key": "outer.coat_shape",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.coat.swing_coat",
+      "term_label": "swing coat",
+      "group_key": "outer.coat_shape",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.coat.teddy_bear_coat",
+      "term_label": "teddy bear coat",
+      "group_key": "outer.coat_shape",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.coat.topcoat",
+      "term_label": "Topcoat",
+      "group_key": "outer.coat_shape",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.coat.trench_coat",
+      "term_label": "trench coat",
+      "group_key": "outer.coat_shape",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.coat.wrap_coat",
+      "term_label": "wrap coat",
+      "group_key": "outer.coat_shape",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.dress.academic_gown",
+      "term_label": "Academic Gown",
+      "group_key": "dress.formal",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.dress.babydoll_dress",
+      "term_label": "Babydoll Dress",
+      "group_key": "dress.flare",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.dress.blazer_dress",
+      "term_label": "Blazer Dress",
+      "group_key": "dress.formal",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.dress.blouson_dress",
+      "term_label": "blouson dress",
+      "group_key": "dress.flare",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.dress.bodycon_dress",
+      "term_label": "bodycon dress",
+      "group_key": "dress.fitted",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.dress.bustier_dress",
+      "term_label": "Bustier Dress",
+      "group_key": "dress.fitted",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.dress.corset_dress",
+      "term_label": "Corset Dress",
+      "group_key": "dress.fitted",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.dress.drop_waist_dress",
+      "term_label": "Drop-waist Dress",
+      "group_key": "dress.flare",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.dress.gown",
+      "term_label": "gown",
+      "group_key": "dress.formal",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.dress.halter_dress",
+      "term_label": "halter dress",
+      "group_key": "dress.fitted",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.dress.jumper_dress",
+      "term_label": "jumper dress",
+      "group_key": "dress.casual",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.dress.kaftan",
+      "term_label": "kaftan",
+      "group_key": "dress.casual",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.dress.nightgown",
+      "term_label": "nightgown",
+      "group_key": "dress.formal",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.dress.polo_dress",
+      "term_label": "Polo Dress",
+      "group_key": "dress.casual",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.dress.prairie_dress",
+      "term_label": "Prairie Dress",
+      "group_key": "dress.flare",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.dress.qipao_dress",
+      "term_label": "Qipao / Cheongsam",
+      "group_key": "dress.fitted",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.dress.sheath_dress",
+      "term_label": "sheath dress",
+      "group_key": "dress.fitted",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.dress.shift_dress",
+      "term_label": "shift dress",
+      "group_key": "dress.flare",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.dress.shirt_dress",
+      "term_label": "shirt dress",
+      "group_key": "dress.casual",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.dress.skater_dress",
+      "term_label": "skater dress",
+      "group_key": "dress.flare",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.dress.slip_dress",
+      "term_label": "slip dress",
+      "group_key": "dress.fitted",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.dress.sundress",
+      "term_label": "sundress",
+      "group_key": "dress.casual",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.dress.sweater_dress",
+      "term_label": "sweater dress",
+      "group_key": "dress.casual",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.dress.t_shirt_dress",
+      "term_label": "T-shirt Dress",
+      "group_key": "dress.casual",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.dress.tank_dress",
+      "term_label": "Tank Dress",
+      "group_key": "dress.casual",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.dress.tea_dress",
+      "term_label": "tea dress",
+      "group_key": "dress.flare",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.dress.tennis_dress",
+      "term_label": "Tennis Dress",
+      "group_key": "dress.casual",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.dress.tube_dress",
+      "term_label": "Tube Dress",
+      "group_key": "dress.fitted",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.dress.tunic_dress",
+      "term_label": "tunic dress",
+      "group_key": "dress.casual",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.dress.wrap_dress",
+      "term_label": "wrap dress",
+      "group_key": "dress.flare",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.eyewear.aviator_sunglasses",
+      "term_label": "Aviator Sunglasses",
+      "group_key": "eyewear.aviator",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.eyewear.browline_sunglasses",
+      "term_label": "Browline Sunglasses",
+      "group_key": "eyewear.square",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.eyewear.butterfly_sunglasses",
+      "term_label": "Butterfly Sunglasses",
+      "group_key": "eyewear.cat_eye",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.eyewear.cat_eye_sunglasses",
+      "term_label": "Cat-eye Sunglasses",
+      "group_key": "eyewear.cat_eye",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.eyewear.optical_glasses",
+      "term_label": "Optical Glasses",
+      "group_key": "eyewear.optical",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.eyewear.oval_sunglasses",
+      "term_label": "Oval Sunglasses",
+      "group_key": "eyewear.round",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.eyewear.rectangular_sunglasses",
+      "term_label": "Rectangular Sunglasses",
+      "group_key": "eyewear.square",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.eyewear.rimless_sunglasses",
+      "term_label": "Rimless Sunglasses",
+      "group_key": "eyewear.round",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.eyewear.round_sunglasses",
+      "term_label": "Round Sunglasses",
+      "group_key": "eyewear.round",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.eyewear.shield_sunglasses",
+      "term_label": "Shield Sunglasses",
+      "group_key": "eyewear.square",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.eyewear.wayfarer_sunglasses",
+      "term_label": "Wayfarer Sunglasses",
+      "group_key": "eyewear.square",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.gloves.arm_warmers",
+      "term_label": "Arm Warmers",
+      "group_key": "gloves.arm",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.gloves.fingerless_gloves",
+      "term_label": "Fingerless Gloves",
+      "group_key": "gloves.gloves",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.gloves.knit_gloves",
+      "term_label": "Knit Gloves",
+      "group_key": "gloves.gloves",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.gloves.leather_gloves",
+      "term_label": "Leather Gloves",
+      "group_key": "gloves.gloves",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.gloves.mittens",
+      "term_label": "Mittens",
+      "group_key": "gloves.gloves",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.gloves.opera_gloves",
+      "term_label": "Opera Gloves",
+      "group_key": "gloves.gloves",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.hair_accessory.barrette",
+      "term_label": "Barrette",
+      "group_key": "hair_accessory.clip",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.hair_accessory.claw_clip",
+      "term_label": "Claw Clip",
+      "group_key": "hair_accessory.clip",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.hair_accessory.fascinator",
+      "term_label": "Fascinator",
+      "group_key": "hair_accessory.formal",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.hair_accessory.hair_bow",
+      "term_label": "Hair Bow",
+      "group_key": "hair_accessory.band",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.hair_accessory.hair_ribbon",
+      "term_label": "Hair Ribbon",
+      "group_key": "hair_accessory.band",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.hair_accessory.headband",
+      "term_label": "Headband",
+      "group_key": "hair_accessory.band",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.hair_accessory.scrunchie",
+      "term_label": "Scrunchie",
+      "group_key": "hair_accessory.band",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.hair_accessory.snap_clip",
+      "term_label": "Snap Hair Clip",
+      "group_key": "hair_accessory.clip",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.hair_accessory.tiara",
+      "term_label": "Tiara",
+      "group_key": "hair_accessory.formal",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.headwear.balaclava",
+      "term_label": "Balaclava",
+      "group_key": "headwear.winter",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.headwear.baseball_cap",
+      "term_label": "Baseball Cap",
+      "group_key": "headwear.ballcap",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.headwear.beret",
+      "term_label": "Beret",
+      "group_key": "headwear.beret_flat",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.headwear.boonie_hat",
+      "term_label": "Boonie Hat",
+      "group_key": "headwear.bucket_sun",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.headwear.bucket_hat",
+      "term_label": "Bucket Hat",
+      "group_key": "headwear.bucket_sun",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.headwear.cadet_cap",
+      "term_label": "Cadet Cap",
+      "group_key": "headwear.beret_flat",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.headwear.cloche_hat",
+      "term_label": "Cloche Hat",
+      "group_key": "headwear.dress_hat",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.headwear.cowboy_hat",
+      "term_label": "Cowboy Hat",
+      "group_key": "headwear.dress_hat",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.headwear.cuffed_beanie",
+      "term_label": "Cuffed Beanie",
+      "group_key": "headwear.beanie",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.headwear.dad_cap",
+      "term_label": "Dad Cap",
+      "group_key": "headwear.ballcap",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.headwear.earflap_beanie",
+      "term_label": "Earflap Beanie",
+      "group_key": "headwear.winter",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.headwear.fedora",
+      "term_label": "Fedora",
+      "group_key": "headwear.dress_hat",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.headwear.fisherman_cap",
+      "term_label": "Fisherman Cap",
+      "group_key": "headwear.beret_flat",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.headwear.five_panel_cap",
+      "term_label": "Five-panel Cap",
+      "group_key": "headwear.ballcap",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.headwear.flat_cap",
+      "term_label": "Flat Cap",
+      "group_key": "headwear.beret_flat",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.headwear.headscarf",
+      "term_label": "Headscarf",
+      "group_key": "headwear.other",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.headwear.knit_bonnet",
+      "term_label": "Knit Bonnet",
+      "group_key": "headwear.beanie",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.headwear.mortarboard",
+      "term_label": "Mortarboard",
+      "group_key": "headwear.other",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.headwear.newsboy_cap",
+      "term_label": "Newsboy Cap",
+      "group_key": "headwear.beret_flat",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.headwear.pillbox_hat",
+      "term_label": "Pillbox Hat",
+      "group_key": "headwear.dress_hat",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.headwear.skullcap",
+      "term_label": "Skullcap",
+      "group_key": "headwear.beanie",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.headwear.trapper_hat",
+      "term_label": "Trapper Hat",
+      "group_key": "headwear.winter",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.headwear.trilby",
+      "term_label": "Trilby",
+      "group_key": "headwear.dress_hat",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.headwear.trucker_cap",
+      "term_label": "Trucker Cap",
+      "group_key": "headwear.ballcap",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.headwear.uncuffed_beanie",
+      "term_label": "Uncuffed Beanie",
+      "group_key": "headwear.beanie",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.headwear.visor",
+      "term_label": "Visor",
+      "group_key": "headwear.bucket_sun",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.headwear.wide_brim_sun_hat",
+      "term_label": "Wide-brim Sun Hat",
+      "group_key": "headwear.bucket_sun",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.headwear.witch_hat",
+      "term_label": "Witch Hat",
+      "group_key": "headwear.other",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.hosiery.ankle_socks",
+      "term_label": "Ankle Socks",
+      "group_key": "hosiery.socks",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.hosiery.crew_socks",
+      "term_label": "Crew Socks",
+      "group_key": "hosiery.socks",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.hosiery.fishnet_tights",
+      "term_label": "Fishnet Tights",
+      "group_key": "hosiery.tights",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.hosiery.knee_high_socks",
+      "term_label": "Knee-high Socks",
+      "group_key": "hosiery.socks",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.hosiery.leg_warmers",
+      "term_label": "Leg Warmers",
+      "group_key": "hosiery.warmer",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.hosiery.opaque_tights",
+      "term_label": "Opaque Tights",
+      "group_key": "hosiery.tights",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.hosiery.over_the_knee_socks",
+      "term_label": "Over-the-knee Socks",
+      "group_key": "hosiery.socks",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.hosiery.sheer_tights",
+      "term_label": "Sheer Tights",
+      "group_key": "hosiery.tights",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.hosiery.slouch_socks",
+      "term_label": "Slouch Socks",
+      "group_key": "hosiery.socks",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.hosiery.tabi_socks",
+      "term_label": "Tabi Socks",
+      "group_key": "hosiery.socks",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.jacket.anorak",
+      "term_label": "anorak",
+      "group_key": "outer.jacket_shape",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.jacket.barn_jacket",
+      "term_label": "Barn Jacket",
+      "group_key": "outer.jacket_shape",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.jacket.biker_jacket",
+      "term_label": "biker jacket",
+      "group_key": "outer.jacket_shape",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.jacket.blazer",
+      "term_label": "blazer",
+      "group_key": "outer.other",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.jacket.blouson_jacket",
+      "term_label": "Blouson Jacket",
+      "group_key": "outer.jacket_shape",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.jacket.bolero",
+      "term_label": "bolero",
+      "group_key": "outer.other",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.jacket.bomber_jacket",
+      "term_label": "bomber jacket",
+      "group_key": "outer.jacket_shape",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.jacket.cafe_racer_jacket",
+      "term_label": "Cafe Racer Jacket",
+      "group_key": "outer.jacket_shape",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.jacket.chanel_jacket",
+      "term_label": "chanel jacket",
+      "group_key": "outer.other",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.jacket.chore_jacket",
+      "term_label": "Chore Jacket",
+      "group_key": "outer.jacket_shape",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.jacket.classic_military_jacket",
+      "term_label": "classic military jacket",
+      "group_key": "outer.jacket_shape",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.jacket.coach_jacket",
+      "term_label": "Coach Jacket",
+      "group_key": "outer.jacket_shape",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.jacket.collarless_tweed_jacket",
+      "term_label": "Collarless Tweed Jacket",
+      "group_key": "outer.other",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.jacket.crop_jacket",
+      "term_label": "crop jacket",
+      "group_key": "outer.jacket_shape",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.jacket.double_rider_jacket",
+      "term_label": "Double Rider Jacket",
+      "group_key": "outer.jacket_shape",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.jacket.field_jacket",
+      "term_label": "Field Jacket",
+      "group_key": "outer.jacket_shape",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.jacket.flight_jacket",
+      "term_label": "Flight Jacket",
+      "group_key": "outer.jacket_shape",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.jacket.harrington_jacket",
+      "term_label": "Harrington Jacket",
+      "group_key": "outer.jacket_shape",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.jacket.hood_zip_up",
+      "term_label": "Hood Zip-up",
+      "group_key": "outer.jacket_shape",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.jacket.mao_jacket",
+      "term_label": "mao jacket",
+      "group_key": "outer.other",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.jacket.nehru_jacket",
+      "term_label": "nehru jacket",
+      "group_key": "outer.other",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.jacket.norfolk_jacket",
+      "term_label": "norfolk jacket",
+      "group_key": "outer.other",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.jacket.pea_jacket",
+      "term_label": "pea jacket",
+      "group_key": "outer.jacket_shape",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.jacket.puffer_jacket",
+      "term_label": "puffer jacket",
+      "group_key": "outer.padded_jacket",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.jacket.quilted_liner_jacket",
+      "term_label": "Quilted Liner Jacket",
+      "group_key": "outer.padded_jacket",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.jacket.safari_jacket",
+      "term_label": "safari jacket",
+      "group_key": "outer.jacket_shape",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.jacket.shell_jacket",
+      "term_label": "Shell Jacket",
+      "group_key": "outer.jacket_shape",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.jacket.shirt_jacket",
+      "term_label": "Shirt Jacket",
+      "group_key": "outer.jacket_shape",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.jacket.smoking_jacket",
+      "term_label": "Smoking Jacket",
+      "group_key": "outer.other",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.jacket.track_jacket",
+      "term_label": "track jacket",
+      "group_key": "outer.jacket_shape",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.jacket.trucker_jacket",
+      "term_label": "trucker jacket",
+      "group_key": "outer.jacket_shape",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.jacket.tuxedo_jacket",
+      "term_label": "tuxedo jacket",
+      "group_key": "outer.other",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.jacket.utility_jacket",
+      "term_label": "Utility Jacket",
+      "group_key": "outer.jacket_shape",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.jacket.varsity_jacket",
+      "term_label": "varsity jacket",
+      "group_key": "outer.jacket_shape",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.jacket.western_jacket",
+      "term_label": "Western Jacket",
+      "group_key": "outer.jacket_shape",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.jacket.windbreaker",
+      "term_label": "windbreaker",
+      "group_key": "outer.jacket_shape",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.jacket.wrap_jacket",
+      "term_label": "Wrap Jacket",
+      "group_key": "outer.jacket_shape",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.jacket.zip_front_jacket",
+      "term_label": "Zip-front Jacket",
+      "group_key": "outer.jacket_shape",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.jewellery.band_ring",
+      "term_label": "Band Ring",
+      "group_key": "jewellery.ring",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.jewellery.bangle_bracelet",
+      "term_label": "Bangle",
+      "group_key": "jewellery.bracelet",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.jewellery.beaded_bracelet",
+      "term_label": "Beaded Bracelet",
+      "group_key": "jewellery.bracelet",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.jewellery.beaded_necklace",
+      "term_label": "Beaded Necklace",
+      "group_key": "jewellery.necklace",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.jewellery.brooch",
+      "term_label": "Brooch",
+      "group_key": "jewellery.other",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.jewellery.chain_bracelet",
+      "term_label": "Chain Bracelet",
+      "group_key": "jewellery.bracelet",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.jewellery.chain_necklace",
+      "term_label": "Chain Necklace",
+      "group_key": "jewellery.necklace",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.jewellery.charm_bracelet",
+      "term_label": "Charm Bracelet",
+      "group_key": "jewellery.bracelet",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.jewellery.charm_necklace",
+      "term_label": "Charm Necklace",
+      "group_key": "jewellery.necklace",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.jewellery.choker_necklace",
+      "term_label": "Choker",
+      "group_key": "jewellery.necklace",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.jewellery.cuff_bracelet",
+      "term_label": "Cuff Bracelet",
+      "group_key": "jewellery.bracelet",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.jewellery.drop_earrings",
+      "term_label": "Drop Earrings",
+      "group_key": "jewellery.earring",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.jewellery.ear_cuff",
+      "term_label": "Ear Cuff",
+      "group_key": "jewellery.earring",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.jewellery.eternity_ring",
+      "term_label": "Eternity Ring",
+      "group_key": "jewellery.ring",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.jewellery.hoop_earrings",
+      "term_label": "Hoop Earrings",
+      "group_key": "jewellery.earring",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.jewellery.huggie_earrings",
+      "term_label": "Huggie Earrings",
+      "group_key": "jewellery.earring",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.jewellery.lariat_necklace",
+      "term_label": "Lariat Necklace",
+      "group_key": "jewellery.necklace",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.jewellery.pearl_necklace",
+      "term_label": "Pearl Necklace",
+      "group_key": "jewellery.necklace",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.jewellery.pendant_necklace",
+      "term_label": "Pendant Necklace",
+      "group_key": "jewellery.necklace",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.jewellery.signet_ring",
+      "term_label": "Signet Ring",
+      "group_key": "jewellery.ring",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.jewellery.stacked_rings",
+      "term_label": "Stacked Rings",
+      "group_key": "jewellery.ring",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.jewellery.statement_ring",
+      "term_label": "Statement Ring",
+      "group_key": "jewellery.ring",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.jewellery.stud_earrings",
+      "term_label": "Stud Earrings",
+      "group_key": "jewellery.earring",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.jewellery.tennis_bracelet",
+      "term_label": "Tennis Bracelet",
+      "group_key": "jewellery.bracelet",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.jewellery.wristwatch",
+      "term_label": "Wristwatch",
+      "group_key": "jewellery.other",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.jumpsuit.boiler_suit",
+      "term_label": "Boiler Suit",
+      "group_key": "jumpsuit.jumpsuit",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.jumpsuit.catsuit",
+      "term_label": "Catsuit",
+      "group_key": "jumpsuit.jumpsuit",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.jumpsuit.dungarees",
+      "term_label": "Dungarees / Overalls",
+      "group_key": "jumpsuit.overall",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.jumpsuit.jumpsuit",
+      "term_label": "Jumpsuit",
+      "group_key": "jumpsuit.jumpsuit",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.jumpsuit.romper",
+      "term_label": "Romper / Playsuit",
+      "group_key": "jumpsuit.jumpsuit",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.pants.barrel_leg_pants",
+      "term_label": "Barrel-leg Pants",
+      "group_key": "pants.wide",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.pants.camo_pants",
+      "term_label": "camo pants",
+      "group_key": "pants.cargo",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.pants.capri_pants",
+      "term_label": "capri pants",
+      "group_key": "pants.crop",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.pants.cargo_pants",
+      "term_label": "cargo pants",
+      "group_key": "pants.cargo",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.pants.carpenter_pants",
+      "term_label": "Carpenter Pants",
+      "group_key": "pants.cargo",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.pants.chino_pants",
+      "term_label": "Chino Pants",
+      "group_key": "pants.slacks",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.pants.cigarette_pants",
+      "term_label": "Cigarette Pants",
+      "group_key": "pants.slacks",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.pants.crop_pants",
+      "term_label": "crop pants",
+      "group_key": "pants.crop",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.pants.culottes",
+      "term_label": "culottes",
+      "group_key": "pants.wide",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.pants.harem_pants",
+      "term_label": "harem pants",
+      "group_key": "pants.wide",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.pants.hip_huggers_pants",
+      "term_label": "hip-huggers pants",
+      "group_key": "pants.crop",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.pants.jeans",
+      "term_label": "jeans",
+      "group_key": "pants.denim",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.pants.jodhpur",
+      "term_label": "jodhpur",
+      "group_key": "pants.fitted",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.pants.jogger_pants",
+      "term_label": "Jogger Pants",
+      "group_key": "pants.jogger",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.pants.leggings",
+      "term_label": "leggings",
+      "group_key": "pants.fitted",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.pants.pajama_pants",
+      "term_label": "Pajama Pants",
+      "group_key": "pants.jogger",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.pants.palazzo_pants",
+      "term_label": "Palazzo Pants",
+      "group_key": "pants.wide",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.pants.paperbag_waist_pants",
+      "term_label": "Paperbag-waist Pants",
+      "group_key": "pants.wide",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.pants.parachute_pants",
+      "term_label": "Parachute Pants",
+      "group_key": "pants.cargo",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.pants.peg_pants",
+      "term_label": "peg pants",
+      "group_key": "pants.slacks",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.pants.pleated_trousers",
+      "term_label": "Pleated Trousers",
+      "group_key": "pants.slacks",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.pants.puddle_pants",
+      "term_label": "Puddle Pants",
+      "group_key": "pants.wide",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.pants.sailor_pants",
+      "term_label": "sailor pants",
+      "group_key": "pants.wide",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.pants.stirrup_pants",
+      "term_label": "Stirrup Pants",
+      "group_key": "pants.fitted",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.pants.sweatpants",
+      "term_label": "sweatpants",
+      "group_key": "pants.jogger",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.pants.tailored_trousers",
+      "term_label": "Tailored Trousers",
+      "group_key": "pants.slacks",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.pants.track_pants",
+      "term_label": "track pants",
+      "group_key": "pants.jogger",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.scarf_belt.blanket_scarf",
+      "term_label": "Blanket Scarf",
+      "group_key": "scarf_belt.scarf",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.scarf_belt.bow_tie",
+      "term_label": "Bow Tie",
+      "group_key": "scarf_belt.tie",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.scarf_belt.chain_belt",
+      "term_label": "Chain Belt",
+      "group_key": "scarf_belt.belt",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.scarf_belt.corset_belt",
+      "term_label": "Corset Belt",
+      "group_key": "scarf_belt.belt",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.scarf_belt.infinity_scarf",
+      "term_label": "Infinity Scarf",
+      "group_key": "scarf_belt.scarf",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.scarf_belt.long_scarf",
+      "term_label": "Long Scarf",
+      "group_key": "scarf_belt.scarf",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.scarf_belt.obi_belt",
+      "term_label": "Obi Belt",
+      "group_key": "scarf_belt.belt",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.scarf_belt.skinny_scarf",
+      "term_label": "Skinny Scarf",
+      "group_key": "scarf_belt.scarf",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.scarf_belt.square_scarf",
+      "term_label": "Square Scarf",
+      "group_key": "scarf_belt.scarf",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.scarf_belt.stole",
+      "term_label": "Stole",
+      "group_key": "scarf_belt.scarf",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.scarf_belt.waist_belt",
+      "term_label": "Waist Belt",
+      "group_key": "scarf_belt.belt",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.shoe.ankle_boot",
+      "term_label": "Ankle Boot",
+      "group_key": "shoe.boot",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.shoe.ballet_flat",
+      "term_label": "Ballet Flat",
+      "group_key": "shoe.flat_heel",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.shoe.boxing_boot",
+      "term_label": "Boxing Boot",
+      "group_key": "shoe.boot",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.shoe.brogue_shoe",
+      "term_label": "Brogue Shoe",
+      "group_key": "shoe.dress",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.shoe.chelsea_boot",
+      "term_label": "Chelsea Boot",
+      "group_key": "shoe.boot",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.shoe.clog",
+      "term_label": "Clog",
+      "group_key": "shoe.sandal",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.shoe.combat_boot",
+      "term_label": "Combat Boot",
+      "group_key": "shoe.boot",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.shoe.court_sneaker",
+      "term_label": "Court Sneaker",
+      "group_key": "shoe.sneaker",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.shoe.d_orsay_shoe",
+      "term_label": "D'Orsay Shoe",
+      "group_key": "shoe.flat_heel",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.shoe.derby_shoe",
+      "term_label": "Derby Shoe",
+      "group_key": "shoe.dress",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.shoe.engineer_boot",
+      "term_label": "Engineer Boot",
+      "group_key": "shoe.boot",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.shoe.espadrille",
+      "term_label": "Espadrille",
+      "group_key": "shoe.sandal",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.shoe.fisherman_sandal",
+      "term_label": "Fisherman Sandal",
+      "group_key": "shoe.sandal",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.shoe.flip_flop",
+      "term_label": "Flip-flop",
+      "group_key": "shoe.sandal",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.shoe.fur_boot",
+      "term_label": "Fur Boot",
+      "group_key": "shoe.winter",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.shoe.gladiator_sandal",
+      "term_label": "Gladiator Sandal",
+      "group_key": "shoe.sandal",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.shoe.high_top_sneaker",
+      "term_label": "High-top Sneaker",
+      "group_key": "shoe.sneaker",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.shoe.horsebit_loafer",
+      "term_label": "Horsebit Loafer",
+      "group_key": "shoe.dress",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.shoe.knee_high_boot",
+      "term_label": "Knee-high Boot",
+      "group_key": "shoe.boot",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.shoe.loafer",
+      "term_label": "Loafer",
+      "group_key": "shoe.dress",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.shoe.low_top_sneaker",
+      "term_label": "Low-top Sneaker",
+      "group_key": "shoe.sneaker",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.shoe.mary_jane",
+      "term_label": "Mary Jane",
+      "group_key": "shoe.flat_heel",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.shoe.mid_calf_boot",
+      "term_label": "Mid Calf Boot",
+      "group_key": "shoe.boot",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.shoe.moccasin",
+      "term_label": "Moccasin",
+      "group_key": "shoe.dress",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.shoe.monk_strap_shoe",
+      "term_label": "Monk-strap Shoe",
+      "group_key": "shoe.dress",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.shoe.mule",
+      "term_label": "Mule",
+      "group_key": "shoe.sandal",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.shoe.over_the_knee_boot",
+      "term_label": "Over-the-knee Boot",
+      "group_key": "shoe.boot",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.shoe.oxford_shoe",
+      "term_label": "Oxford Shoe",
+      "group_key": "shoe.dress",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.shoe.penny_loafer",
+      "term_label": "Penny Loafer",
+      "group_key": "shoe.dress",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.shoe.performance_runner",
+      "term_label": "Performance Runner",
+      "group_key": "shoe.runner",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.shoe.pump",
+      "term_label": "Pump",
+      "group_key": "shoe.flat_heel",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.shoe.rain_boot",
+      "term_label": "Rain Boot",
+      "group_key": "shoe.boot",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.shoe.retro_runner",
+      "term_label": "Retro Runner",
+      "group_key": "shoe.runner",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.shoe.riding_boot",
+      "term_label": "Riding Boot",
+      "group_key": "shoe.boot",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.shoe.shearling_boot",
+      "term_label": "Shearling Boot",
+      "group_key": "shoe.winter",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.shoe.skate_sneaker",
+      "term_label": "Skate Sneaker",
+      "group_key": "shoe.sneaker",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.shoe.slide_sandal",
+      "term_label": "Slide",
+      "group_key": "shoe.sandal",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.shoe.slingback",
+      "term_label": "Slingback",
+      "group_key": "shoe.flat_heel",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.shoe.slouch_boot",
+      "term_label": "Slouch Boot",
+      "group_key": "shoe.boot",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.shoe.sneakerina",
+      "term_label": "Sneakerina",
+      "group_key": "shoe.sneaker",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.shoe.sock_boot",
+      "term_label": "Sock Boot",
+      "group_key": "shoe.boot",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.shoe.sock_sneaker",
+      "term_label": "Sock Sneaker",
+      "group_key": "shoe.sneaker",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.shoe.strappy_sandal",
+      "term_label": "Strappy Sandal",
+      "group_key": "shoe.sandal",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.shoe.tassel_loafer",
+      "term_label": "Tassel Loafer",
+      "group_key": "shoe.dress",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.shoe.trail_runner",
+      "term_label": "Trail Runner",
+      "group_key": "shoe.runner",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.shoe.western_boot",
+      "term_label": "Western Boot",
+      "group_key": "shoe.boot",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.shorts.basketball_shorts",
+      "term_label": "Basketball Shorts",
+      "group_key": "shorts.sport",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.shorts.bermuda_shorts",
+      "term_label": "bermuda shorts",
+      "group_key": "shorts.casual",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.shorts.biker_shorts",
+      "term_label": "Biker Shorts",
+      "group_key": "shorts.sport",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.shorts.bloomers",
+      "term_label": "bloomers",
+      "group_key": "shorts.lounge",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.shorts.boardshorts",
+      "term_label": "boardshorts",
+      "group_key": "shorts.sport",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.shorts.booty_shorts",
+      "term_label": "booty shorts",
+      "group_key": "shorts.short",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.shorts.boxer_shorts",
+      "term_label": "Boxer Shorts",
+      "group_key": "shorts.lounge",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.shorts.cargo_shorts",
+      "term_label": "cargo shorts",
+      "group_key": "shorts.casual",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.shorts.chino_shorts",
+      "term_label": "Chino Shorts",
+      "group_key": "shorts.casual",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.shorts.culotte_shorts",
+      "term_label": "culotte shorts",
+      "group_key": "shorts.casual",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.shorts.dolphin_shorts",
+      "term_label": "Dolphin Shorts",
+      "group_key": "shorts.sport",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.shorts.hot_pants",
+      "term_label": "Hot Pants",
+      "group_key": "shorts.short",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.shorts.lounge_shorts",
+      "term_label": "lounge shorts",
+      "group_key": "shorts.lounge",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.shorts.roll_up_shorts",
+      "term_label": "roll-up shorts",
+      "group_key": "shorts.casual",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.shorts.running_shorts",
+      "term_label": "Running Shorts",
+      "group_key": "shorts.sport",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.shorts.short_shorts",
+      "term_label": "short shorts",
+      "group_key": "shorts.short",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.shorts.skort",
+      "term_label": "skort",
+      "group_key": "shorts.short",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.shorts.tailored_shorts",
+      "term_label": "Tailored Shorts",
+      "group_key": "shorts.tailored",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.shorts.tie_up_shorts",
+      "term_label": "tie-up shorts",
+      "group_key": "shorts.casual",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.shorts.trunks",
+      "term_label": "trunks",
+      "group_key": "shorts.lounge",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.skirt.a_line_skirt",
+      "term_label": "A Line Skirt",
+      "group_key": "skirt.flare",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.skirt.accordion_skirt",
+      "term_label": "accordion skirt",
+      "group_key": "skirt.pleat",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.skirt.ball_gown_skirt",
+      "term_label": "ball gown skirt",
+      "group_key": "skirt.volume",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.skirt.bias_cut_skirt",
+      "term_label": "Bias-cut Skirt",
+      "group_key": "skirt.straight",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.skirt.box_pleat_skirt",
+      "term_label": "Box Pleat Skirt",
+      "group_key": "skirt.pleat",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.skirt.bubble_skirt",
+      "term_label": "Bubble Skirt",
+      "group_key": "skirt.volume",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.skirt.cargo_skirt",
+      "term_label": "cargo skirt",
+      "group_key": "skirt.utility",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.skirt.column_skirt",
+      "term_label": "Column Skirt",
+      "group_key": "skirt.straight",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.skirt.dirndl_skirt",
+      "term_label": "dirndl skirt",
+      "group_key": "skirt.volume",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.skirt.fishtail_skirt",
+      "term_label": "Fishtail Skirt",
+      "group_key": "skirt.flare",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.skirt.flamenco_skirt",
+      "term_label": "flamenco skirt",
+      "group_key": "skirt.flare",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.skirt.godet_skirt",
+      "term_label": "godet skirt",
+      "group_key": "skirt.flare",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.skirt.gypsy_skirt",
+      "term_label": "gypsy skirt",
+      "group_key": "skirt.volume",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.skirt.handkerchief_skirt",
+      "term_label": "Handkerchief Skirt",
+      "group_key": "skirt.volume",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.skirt.hobble_skirt",
+      "term_label": "hobble skirt",
+      "group_key": "skirt.straight",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.skirt.kilt",
+      "term_label": "kilt",
+      "group_key": "skirt.pleat",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.skirt.pleated_skirt",
+      "term_label": "Pleated Skirt",
+      "group_key": "skirt.pleat",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.skirt.prairie_skirt",
+      "term_label": "prairie skirt",
+      "group_key": "skirt.volume",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.skirt.rah_rah_skirt",
+      "term_label": "rah-rah skirt",
+      "group_key": "skirt.volume",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.skirt.ruffle_skirt",
+      "term_label": "Ruffle Skirt",
+      "group_key": "skirt.volume",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.skirt.sarong_skirt",
+      "term_label": "sarong skirt",
+      "group_key": "skirt.utility",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.skirt.sheath_skirt",
+      "term_label": "sheath skirt",
+      "group_key": "skirt.straight",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.skirt.skater_skirt",
+      "term_label": "skater skirt",
+      "group_key": "skirt.flare",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.skirt.slip_skirt",
+      "term_label": "Slip Skirt",
+      "group_key": "skirt.straight",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.skirt.tiered_skirt",
+      "term_label": "Tiered Skirt",
+      "group_key": "skirt.volume",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.skirt.tulip_skirt",
+      "term_label": "tulip skirt",
+      "group_key": "skirt.flare",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.skirt.tutu_skirt",
+      "term_label": "tutu skirt",
+      "group_key": "skirt.volume",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.skirt.utility_skirt",
+      "term_label": "Utility Skirt",
+      "group_key": "skirt.utility",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.skirt.wrap_skirt",
+      "term_label": "wrap skirt",
+      "group_key": "skirt.utility",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.sweater.crewneck_sweater",
+      "term_label": "Crewneck Sweater",
+      "group_key": "sweater.crew",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.sweater.fisherman_sweater",
+      "term_label": "Fisherman Sweater",
+      "group_key": "sweater.crew",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.sweater.half_zip_sweater",
+      "term_label": "Half-zip Sweater",
+      "group_key": "sweater.collar",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.sweater.mockneck_sweater",
+      "term_label": "Mock-neck Sweater",
+      "group_key": "sweater.high_neck",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.sweater.off_shoulder_sweater",
+      "term_label": "Off Shoulder Sweater",
+      "group_key": "sweater.crew",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.sweater.polo_sweater",
+      "term_label": "Polo Sweater",
+      "group_key": "sweater.collar",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.sweater.short_sleeve_sweater",
+      "term_label": "Short-sleeve Sweater",
+      "group_key": "sweater.crew",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.sweater.turtleneck_sweater",
+      "term_label": "Turtleneck Sweater",
+      "group_key": "sweater.high_neck",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.sweater.v_neck_sweater",
+      "term_label": "V-neck Sweater",
+      "group_key": "sweater.crew",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.swimwear.bandeau_bikini",
+      "term_label": "Bandeau Bikini",
+      "group_key": "swimwear.bikini",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.swimwear.cutout_swimsuit",
+      "term_label": "Cutout Swimsuit",
+      "group_key": "swimwear.one_piece",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.swimwear.halter_bikini",
+      "term_label": "Halter Bikini",
+      "group_key": "swimwear.bikini",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.swimwear.high_waist_bikini",
+      "term_label": "High-waist Bikini",
+      "group_key": "swimwear.bikini",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.swimwear.one_piece_swimsuit",
+      "term_label": "One-piece Swimsuit",
+      "group_key": "swimwear.one_piece",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.swimwear.plunge_swimsuit",
+      "term_label": "Plunge Swimsuit",
+      "group_key": "swimwear.one_piece",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.swimwear.rash_guard",
+      "term_label": "Rash Guard",
+      "group_key": "swimwear.rash_guard",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.swimwear.tankini",
+      "term_label": "Tankini",
+      "group_key": "swimwear.bikini",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.swimwear.triangle_bikini",
+      "term_label": "Triangle Bikini",
+      "group_key": "swimwear.bikini",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.swimwear.underwire_bikini",
+      "term_label": "Underwire Bikini",
+      "group_key": "swimwear.bikini",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.top_shirt.baby_tee",
+      "term_label": "Baby Tee",
+      "group_key": "top_shirt.tee",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.top_shirt.bandeau_top",
+      "term_label": "Bandeau Top",
+      "group_key": "top_shirt.sleeveless",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.top_shirt.baseball_tee",
+      "term_label": "Baseball Tee",
+      "group_key": "top_shirt.tee",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.top_shirt.blouse",
+      "term_label": "Blouse",
+      "group_key": "top_shirt.blouse",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.top_shirt.bodysuit",
+      "term_label": "Bodysuit",
+      "group_key": "top_shirt.blouse",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.top_shirt.bowling_shirt",
+      "term_label": "Bowling Shirt",
+      "group_key": "top_shirt.shirt",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.top_shirt.bralette",
+      "term_label": "Bralette",
+      "group_key": "top_shirt.sleeveless",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.top_shirt.bustier_top",
+      "term_label": "Bustier Top",
+      "group_key": "top_shirt.sleeveless",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.top_shirt.button_up_shirt",
+      "term_label": "Button-up Shirt",
+      "group_key": "top_shirt.shirt",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.top_shirt.camisole",
+      "term_label": "camisole",
+      "group_key": "top_shirt.sleeveless",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.top_shirt.camp_collar_shirt",
+      "term_label": "Camp-collar Shirt",
+      "group_key": "top_shirt.shirt",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.top_shirt.classic_t_shirt",
+      "term_label": "classic t-shirt",
+      "group_key": "top_shirt.tee",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.top_shirt.cold_shoulder_top",
+      "term_label": "Cold-shoulder Top",
+      "group_key": "top_shirt.blouse",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.top_shirt.corset_top",
+      "term_label": "Corset Top",
+      "group_key": "top_shirt.sleeveless",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.top_shirt.crewneck_sweatshirt",
+      "term_label": "Crewneck Sweatshirt",
+      "group_key": "top_shirt.sweatshirt",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.top_shirt.draped_jersey_top",
+      "term_label": "Draped Jersey Top",
+      "group_key": "top_shirt.blouse",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.top_shirt.graphic_tee",
+      "term_label": "Graphic Tee",
+      "group_key": "top_shirt.tee",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.top_shirt.half_zip_sweatshirt",
+      "term_label": "Half Zip Sweatshirt",
+      "group_key": "top_shirt.sweatshirt",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.top_shirt.halter_top",
+      "term_label": "halter top",
+      "group_key": "top_shirt.sleeveless",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.top_shirt.henley_shirt",
+      "term_label": "henley shirt",
+      "group_key": "top_shirt.tee",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.top_shirt.hoodie",
+      "term_label": "hoodie",
+      "group_key": "top_shirt.hoodie",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.top_shirt.mockneck_sweatshirt",
+      "term_label": "Mock-Neck Sweatshirt",
+      "group_key": "top_shirt.sweatshirt",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.top_shirt.muscle_tee",
+      "term_label": "Muscle Tee",
+      "group_key": "top_shirt.tee",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.top_shirt.oxford_button_down",
+      "term_label": "Oxford Button-down Shirt",
+      "group_key": "top_shirt.shirt",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.top_shirt.peasant_top",
+      "term_label": "peasant top",
+      "group_key": "top_shirt.blouse",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.top_shirt.peplum_top",
+      "term_label": "Peplum Top",
+      "group_key": "top_shirt.blouse",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.top_shirt.polo_shirt",
+      "term_label": "polo shirt",
+      "group_key": "top_shirt.polo",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.top_shirt.raglan_t_shirt",
+      "term_label": "raglan t-shirt",
+      "group_key": "top_shirt.tee",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.top_shirt.ringer_t_shirt",
+      "term_label": "ringer t-shirt",
+      "group_key": "top_shirt.tee",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.top_shirt.rugby_shirt",
+      "term_label": "rugby shirt",
+      "group_key": "top_shirt.polo",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.top_shirt.sailor_shirt",
+      "term_label": "sailor shirt",
+      "group_key": "top_shirt.shirt",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.top_shirt.sleeveless_top",
+      "term_label": "Sleeveless Top",
+      "group_key": "top_shirt.sleeveless",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.top_shirt.smock_top",
+      "term_label": "smock top",
+      "group_key": "top_shirt.blouse",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.top_shirt.tank_top",
+      "term_label": "tank top",
+      "group_key": "top_shirt.sleeveless",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.top_shirt.tie_front_top",
+      "term_label": "Tie-front Top",
+      "group_key": "top_shirt.blouse",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.top_shirt.tube_top",
+      "term_label": "tube top",
+      "group_key": "top_shirt.sleeveless",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.top_shirt.tunic_top",
+      "term_label": "tunic top",
+      "group_key": "top_shirt.blouse",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.top_shirt.turtleneck_sweatshirt",
+      "term_label": "Turtleneck Sweatshirt",
+      "group_key": "top_shirt.sweatshirt",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.top_shirt.undershirt",
+      "term_label": "undershirt",
+      "group_key": "top_shirt.tee",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.top_shirt.utility_shirt",
+      "term_label": "Utility Shirt",
+      "group_key": "top_shirt.shirt",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.top_shirt.v_neck_sweatshirt",
+      "term_label": "V-Neck Sweatshirt",
+      "group_key": "top_shirt.sweatshirt",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.top_shirt.western_shirt",
+      "term_label": "Western Shirt",
+      "group_key": "top_shirt.shirt",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.top_shirt.wrap_top",
+      "term_label": "Wrap Top",
+      "group_key": "top_shirt.blouse",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.vest.denim_vest",
+      "term_label": "Denim Vest",
+      "group_key": "vest.utility",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.vest.fleece_vest",
+      "term_label": "Fleece Vest",
+      "group_key": "vest.fleece",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.vest.longline_vest",
+      "term_label": "Longline Vest",
+      "group_key": "vest.tailored",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.vest.puffer_vest",
+      "term_label": "Puffer Vest",
+      "group_key": "vest.padded",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.vest.sweater_vest",
+      "term_label": "Sweater Vest",
+      "group_key": "vest.knit",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.vest.tailored_waistcoat",
+      "term_label": "Tailored Waistcoat",
+      "group_key": "vest.tailored",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.vest.utility_vest",
+      "term_label": "Utility Vest",
+      "group_key": "vest.utility",
+      "observed": false
+    }
+  ]
+}

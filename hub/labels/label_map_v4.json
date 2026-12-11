@@ -1,0 +1,4101 @@
+{
+ "label_map_id": "tmd_label_map_v4",
+ "version": 4,
+ "revision": "4.0 (2026-12-07: Brand 경쟁사 라벨 정렬 — TMD_REQUEST 2-2)",
+ "created": "2026-12-07",
+ "scope": {
+  "item_codes": [
+   "BEANIE",
+   "CHUNKY",
+   "DD",
+   "DJ",
+   "DK",
+   "DR",
+   "DRESS SHOES",
+   "DS",
+   "DV",
+   "ETC ACC",
+   "ETC BAG",
+   "ETC CAP",
+   "FD",
+   "GLOVES",
+   "HAT",
+   "JEWELLERY",
+   "JP",
+   "KEYRING",
+   "KP",
+   "LINER",
+   "MASK",
+   "MT",
+   "MUFFLER",
+   "OP",
+   "OUTDOOR",
+   "PD",
+   "POUCH",
+   "PT",
+   "RUNNER",
+   "SK",
+   "SLING BAG",
+   "SM",
+   "SNEAKERS",
+   "SOCKS",
+   "SP",
+   "SUMMER SHOES",
+   "SUN CAP",
+   "SUNGLASS",
+   "SW",
+   "TK",
+   "TO",
+   "TP",
+   "TS",
+   "UNSTRUCTURED BALLCAP",
+   "VT",
+   "WINTER CAP",
+   "WINTER SHOES",
+   "WP",
+   "WS"
+  ],
+  "axis": "design_type",
+  "item_terms": null,
+  "note": "용어마다 items 에 적힌 아이템에만 행을 만든다(v1~v3 과 겹치는 조합 없음). observed=TRUE(Brand 판정에서 관측)."
+ },
+ "source": "brand_alignment_20261207\\brand_unmapped_pairs.csv",
+ "decisions": [
+  "2026-12-07 허브: 이미 다른 아이템에 묶인 용어는 같은 GROUP_KEY, 아니면 같은 family 의 기존 묶음, 어디에도 안 맞으면 새 묶음",
+  "2026-12-07 허브: 품목 코드 BN→BEANIE(Brand D82), CP 1행 Brand 정정, SHOULDER BAG→HOBO BAG(숄더·호보 묶음, 새 코드 만들지 않음)",
+  "2026-12-07 허브: DJ 는 v1 dj.* 묶음 체계를 따른다",
+  "2026-12-07 허브: Brand 요청 조합 (WINTER CAP, earflap_cap) → headwear.winter (귀덮개 비니·트래퍼와 같은 묶음)",
+  "2026-12-07 허브: Brand 요청 조합 (BEANIE, brimmed_beanie) → headwear.beanie (BRAND_RESPONSE_3 3-1)",
+  "2026-12-07 허브: Trend 계약(live·v1)과 Brand 확장의 허용 조합 전부를 미리 배정(observed=false). 순서 ① v1~v3 같은 용어 ② RULES ③ family 판단·대체·상위 용어. 안 맞는 조합은 unassigned (BRAND_RESPONSE_3 3-2)"
+ ],
+ "prefill_sources": {
+  "live": {
+   "path": "Trend_dashboard\\data\\taxonomy\\fashion_design_ontology.json",
+   "sha256": "cbc931c430379df8e6975d57afd126d93b39367b32d86e63f62aa9d1b99f525e"
+  },
+  "v1": {
+   "path": "Musinsa_rank\\data\\trend_contract_v1\\fashion_design_ontology.json",
+   "sha256": "db0a252edad68efb69492a0d0744f0a1d8925cf9ccf75638eb526893ed65e7a9"
+  },
+  "brand": {
+   "path": "Brand_crawling\\data\\rules\\brand_extension_terms_export.json",
+   "sha256": "c00582dc63cf2c1f2e3e5a90a00c6d2b35d91b10a73e1e3e219c1405dda6aac4"
+  }
+ },
+ "groups": [
+  {
+   "group_key": "apparel_set.set",
+   "label_ko": "셋업",
+   "label_en": "Set",
+   "description": "상하의를 한 상품으로 파는 셋업(트랙수트·라운지 셋·정장).",
+   "new_in_v4": true,
+   "term_count": 6
+  },
+  {
+   "group_key": "bag.backpack",
+   "label_ko": "백팩",
+   "label_en": "Backpack",
+   "description": "양어깨 가방.",
+   "new_in_v4": false,
+   "term_count": 1
+  },
+  {
+   "group_key": "bag.belt",
+   "label_ko": "힙색",
+   "label_en": "Belt bag",
+   "description": "허리·가슴 벨트 가방.",
+   "new_in_v4": false,
+   "term_count": 1
+  },
+  {
+   "group_key": "bag.formal",
+   "label_ko": "핸드백·클러치",
+   "label_en": "Handbag / clutch",
+   "description": "탑핸들·클러치.",
+   "new_in_v4": false,
+   "term_count": 2
+  },
+  {
+   "group_key": "bag.pouch",
+   "label_ko": "파우치·케이스",
+   "label_en": "Pouch / case",
+   "description": "파우치·클립 파우치·여행 정리 파우치·노트북 슬리브·하드 케이스.",
+   "new_in_v4": true,
+   "term_count": 11
+  },
+  {
+   "group_key": "bag.sport",
+   "label_ko": "운동 가방",
+   "label_en": "Sport bag",
+   "description": "골프백·라켓백·요가매트 가방·러닝 하이드레이션 베스트·신발 가방·보틀 캐리어.",
+   "new_in_v4": true,
+   "term_count": 7
+  },
+  {
+   "group_key": "bag.travel",
+   "label_ko": "보스턴·더플",
+   "label_en": "Boston / duffle",
+   "description": "여행·짐 가방.",
+   "new_in_v4": false,
+   "term_count": 4
+  },
+  {
+   "group_key": "bag_accessory.charm",
+   "label_ko": "키링·참",
+   "label_en": "Charm",
+   "description": "가방 장식.",
+   "new_in_v4": false,
+   "term_count": 3
+  },
+  {
+   "group_key": "bag_accessory.strap",
+   "label_ko": "가방 스트랩·부품",
+   "label_en": "Bag strap / hardware",
+   "description": "따로 파는 가방 스트랩과 어깨 패드·체인·고리 같은 가방 부품(사용자 결정 12/11).",
+   "new_in_v4": true,
+   "term_count": 2
+  },
+  {
+   "group_key": "dj.jacket_shape",
+   "label_ko": "재킷형",
+   "label_en": "Casual jacket shape",
+   "description": "봄버·블루종·유틸리티·쉘·집업 등 패딩 칸이 드러나지 않는 짧은 재킷 구조.",
+   "new_in_v4": false,
+   "term_count": 1
+  },
+  {
+   "group_key": "dj.padded_jacket",
+   "label_ko": "패딩 재킷",
+   "label_en": "Padded jacket",
+   "description": "짧은 패딩 재킷. 경량 퀼팅 라이너 포함(사용자 결정 12/1).",
+   "new_in_v4": false,
+   "term_count": 1
+  },
+  {
+   "group_key": "dress.casual",
+   "label_ko": "캐주얼 원피스",
+   "label_en": "Casual dress",
+   "description": "티·폴로·셔츠·니트형 원피스.",
+   "new_in_v4": false,
+   "term_count": 6
+  },
+  {
+   "group_key": "dress.fitted",
+   "label_ko": "밀착·슬립 원피스",
+   "label_en": "Fitted / slip dress",
+   "description": "몸에 붙거나 슬립형.",
+   "new_in_v4": false,
+   "term_count": 1
+  },
+  {
+   "group_key": "dress.formal",
+   "label_ko": "정장·드레스",
+   "label_en": "Formal",
+   "description": "블레이저 원피스·가운.",
+   "new_in_v4": false,
+   "term_count": 2
+  },
+  {
+   "group_key": "eyewear.sport",
+   "label_ko": "고글·랩형",
+   "label_en": "Wraparound",
+   "description": "얼굴을 감싸는 스포츠 랩형 선글라스.",
+   "new_in_v4": true,
+   "term_count": 1
+  },
+  {
+   "group_key": "eyewear.square",
+   "label_ko": "각진형",
+   "label_en": "Square",
+   "description": "사각·웨이페어러·브로우·쉴드.",
+   "new_in_v4": false,
+   "term_count": 2
+  },
+  {
+   "group_key": "gloves.arm",
+   "label_ko": "팔토시",
+   "label_en": "Arm warmer",
+   "description": "팔토시.",
+   "new_in_v4": false,
+   "term_count": 1
+  },
+  {
+   "group_key": "gloves.gloves",
+   "label_ko": "장갑",
+   "label_en": "Gloves",
+   "description": "장갑·벙어리장갑.",
+   "new_in_v4": false,
+   "term_count": 3
+  },
+  {
+   "group_key": "hair_accessory.band",
+   "label_ko": "머리띠·끈",
+   "label_en": "Band",
+   "description": "머리띠·곱창·리본.",
+   "new_in_v4": false,
+   "term_count": 1
+  },
+  {
+   "group_key": "hair_accessory.clip",
+   "label_ko": "핀·집게",
+   "label_en": "Clip",
+   "description": "핀·집게.",
+   "new_in_v4": false,
+   "term_count": 2
+  },
+  {
+   "group_key": "headwear.ballcap",
+   "label_ko": "볼캡",
+   "label_en": "Ball cap",
+   "description": "챙이 앞으로 나온 패널 캡.",
+   "new_in_v4": false,
+   "term_count": 3
+  },
+  {
+   "group_key": "headwear.beanie",
+   "label_ko": "비니",
+   "label_en": "Beanie",
+   "description": "머리에 붙는 니트·저지 모자.",
+   "new_in_v4": false,
+   "term_count": 1
+  },
+  {
+   "group_key": "headwear.bucket_sun",
+   "label_ko": "버킷·썬햇",
+   "label_en": "Bucket / sun hat",
+   "description": "둘레 챙이 있는 캐주얼 햇과 썬캡.",
+   "new_in_v4": false,
+   "term_count": 2
+  },
+  {
+   "group_key": "headwear.dress_hat",
+   "label_ko": "정장 모자",
+   "label_en": "Dress hat",
+   "description": "페도라·트릴비·카우보이 등 형태 잡힌 모자.",
+   "new_in_v4": false,
+   "term_count": 1
+  },
+  {
+   "group_key": "headwear.other",
+   "label_ko": "기타",
+   "label_en": "Other",
+   "description": "특수 모자.",
+   "new_in_v4": false,
+   "term_count": 1
+  },
+  {
+   "group_key": "headwear.winter",
+   "label_ko": "방한모",
+   "label_en": "Winter hat",
+   "description": "귀덮개·얼굴 덮개가 있는 방한 모자.",
+   "new_in_v4": false,
+   "term_count": 5
+  },
+  {
+   "group_key": "hosiery.socks",
+   "label_ko": "양말",
+   "label_en": "Socks",
+   "description": "양말.",
+   "new_in_v4": false,
+   "term_count": 2
+  },
+  {
+   "group_key": "jewellery.bracelet",
+   "label_ko": "팔찌",
+   "label_en": "Bracelet",
+   "description": "팔찌.",
+   "new_in_v4": false,
+   "term_count": 4
+  },
+  {
+   "group_key": "jewellery.other",
+   "label_ko": "브로치·시계",
+   "label_en": "Brooch / watch",
+   "description": "브로치·손목시계.",
+   "new_in_v4": false,
+   "term_count": 4
+  },
+  {
+   "group_key": "jumpsuit.overall",
+   "label_ko": "멜빵",
+   "label_en": "Overall",
+   "description": "멜빵 바지·원피스.",
+   "new_in_v4": false,
+   "term_count": 1
+  },
+  {
+   "group_key": "lifestyle.drinkware",
+   "label_ko": "보틀·텀블러",
+   "label_en": "Drinkware",
+   "description": "물병·텀블러·접이식 컵·소프트 플라스크.",
+   "new_in_v4": true,
+   "term_count": 4
+  },
+  {
+   "group_key": "lifestyle.goods",
+   "label_ko": "생활 잡화",
+   "label_en": "Lifestyle goods",
+   "description": "향수·핸드크림·립밤·캔들·타월·담요·쿠션·우산·노트·잡지·반려동물 용품·여행 소품 등.",
+   "new_in_v4": true,
+   "term_count": 27
+  },
+  {
+   "group_key": "mask.face",
+   "label_ko": "마스크",
+   "label_en": "Face mask",
+   "description": "얼굴 마스크.",
+   "new_in_v4": true,
+   "term_count": 1
+  },
+  {
+   "group_key": "outer.jacket_shape",
+   "label_ko": "재킷형",
+   "label_en": "Casual jacket shape",
+   "description": "봄버·블루종·유틸리티·쉘·집업 등 패딩 칸이 드러나지 않는 짧은 재킷 구조.",
+   "new_in_v4": false,
+   "term_count": 4
+  },
+  {
+   "group_key": "outer.padded_jacket",
+   "label_ko": "패딩 재킷",
+   "label_en": "Padded jacket",
+   "description": "짧은 패딩 재킷. 경량 퀼팅 라이너 포함(사용자 결정 12/1).",
+   "new_in_v4": false,
+   "term_count": 1
+  },
+  {
+   "group_key": "pants.cargo",
+   "label_ko": "카고·워크",
+   "label_en": "Cargo / work",
+   "description": "카고·카펜터·카모·파라슈트.",
+   "new_in_v4": false,
+   "term_count": 4
+  },
+  {
+   "group_key": "pants.jogger",
+   "label_ko": "조거·트레이닝",
+   "label_en": "Jogger / track",
+   "description": "밴딩 스포츠·라운지 팬츠.",
+   "new_in_v4": false,
+   "term_count": 1
+  },
+  {
+   "group_key": "pants.slacks",
+   "label_ko": "슬랙스·치노",
+   "label_en": "Trousers / chino",
+   "description": "테일러드 바지.",
+   "new_in_v4": false,
+   "term_count": 1
+  },
+  {
+   "group_key": "pants.wide",
+   "label_ko": "와이드",
+   "label_en": "Wide leg",
+   "description": "통이 넓은 바지.",
+   "new_in_v4": false,
+   "term_count": 2
+  },
+  {
+   "group_key": "scarf_belt.belt",
+   "label_ko": "벨트",
+   "label_en": "Belt",
+   "description": "벨트.",
+   "new_in_v4": false,
+   "term_count": 2
+  },
+  {
+   "group_key": "scarf_belt.scarf",
+   "label_ko": "머플러·스카프",
+   "label_en": "Scarf",
+   "description": "목에 두르는 것.",
+   "new_in_v4": false,
+   "term_count": 10
+  },
+  {
+   "group_key": "scarf_belt.tie",
+   "label_ko": "타이",
+   "label_en": "Tie",
+   "description": "보타이.",
+   "new_in_v4": false,
+   "term_count": 3
+  },
+  {
+   "group_key": "shoe.accessory",
+   "label_ko": "신발 액세서리",
+   "label_en": "Shoe accessory",
+   "description": "신발끈·신발끈 참·깔창·골프화 스파이크.",
+   "new_in_v4": true,
+   "term_count": 4
+  },
+  {
+   "group_key": "shoe.boot",
+   "label_ko": "부츠",
+   "label_en": "Boot",
+   "description": "앵클~니하이 부츠.",
+   "new_in_v4": false,
+   "term_count": 3
+  },
+  {
+   "group_key": "shoe.dress",
+   "label_ko": "구두·로퍼",
+   "label_en": "Dress shoe / loafer",
+   "description": "옥스퍼드·더비·로퍼.",
+   "new_in_v4": false,
+   "term_count": 2
+  },
+  {
+   "group_key": "shoe.hiking",
+   "label_ko": "등산·트레일화",
+   "label_en": "Hiking shoe / boot",
+   "description": "등산화·하이킹 부츠.",
+   "new_in_v4": true,
+   "term_count": 4
+  },
+  {
+   "group_key": "shoe.runner",
+   "label_ko": "러닝화",
+   "label_en": "Runner",
+   "description": "퍼포먼스·레트로·트레일.",
+   "new_in_v4": false,
+   "term_count": 2
+  },
+  {
+   "group_key": "shoe.sandal",
+   "label_ko": "샌들·슬리퍼",
+   "label_en": "Sandal / slide",
+   "description": "샌들·슬라이드·뮬·클로그.",
+   "new_in_v4": false,
+   "term_count": 6
+  },
+  {
+   "group_key": "shoe.sneaker",
+   "label_ko": "스니커즈",
+   "label_en": "Sneaker",
+   "description": "코트·로우·하이·스케이트.",
+   "new_in_v4": false,
+   "term_count": 6
+  },
+  {
+   "group_key": "shoe.sport",
+   "label_ko": "종목 전용화",
+   "label_en": "Sport-specific shoe",
+   "description": "골프·축구·풋살·육상 스파이크·야구 터프·복싱·사이클·역도·클라이밍·배구 등 종목 전용 신발.",
+   "new_in_v4": true,
+   "term_count": 12
+  },
+  {
+   "group_key": "shoe.winter",
+   "label_ko": "방한화",
+   "label_en": "Winter boot",
+   "description": "퍼·시어링 부츠.",
+   "new_in_v4": false,
+   "term_count": 5
+  },
+  {
+   "group_key": "shorts.short",
+   "label_ko": "숏팬츠",
+   "label_en": "Short shorts",
+   "description": "아주 짧은 반바지·스코트.",
+   "new_in_v4": false,
+   "term_count": 1
+  },
+  {
+   "group_key": "shorts.sport",
+   "label_ko": "운동 반바지",
+   "label_en": "Sport shorts",
+   "description": "농구·러닝·바이커·보드.",
+   "new_in_v4": false,
+   "term_count": 3
+  },
+  {
+   "group_key": "skirt.straight",
+   "label_ko": "스트레이트·슬립",
+   "label_en": "Straight / slip",
+   "description": "몸을 따라 떨어지는 스커트.",
+   "new_in_v4": false,
+   "term_count": 2
+  },
+  {
+   "group_key": "small_leather.wallet",
+   "label_ko": "지갑·카드지갑",
+   "label_en": "Wallet / card holder",
+   "description": "지갑·카드지갑·동전지갑·여권 지갑·소형 가죽 케이스.",
+   "new_in_v4": true,
+   "term_count": 6
+  },
+  {
+   "group_key": "sport.equipment",
+   "label_ko": "운동 용품",
+   "label_en": "Sports equipment",
+   "description": "공·매트·보호대·밴드·등산 스틱·수영 용품 등 운동 도구.",
+   "new_in_v4": true,
+   "term_count": 40
+  },
+  {
+   "group_key": "sweater.collar",
+   "label_ko": "카라·하프집 니트",
+   "label_en": "Collar / half-zip sweater",
+   "description": "칼라나 지퍼 여밈 니트.",
+   "new_in_v4": false,
+   "term_count": 2
+  },
+  {
+   "group_key": "sweater.crew",
+   "label_ko": "라운드·브이 니트",
+   "label_en": "Crew / V sweater",
+   "description": "목이 열린 풀오버 니트.",
+   "new_in_v4": false,
+   "term_count": 1
+  },
+  {
+   "group_key": "swimwear.bikini",
+   "label_ko": "비키니",
+   "label_en": "Bikini",
+   "description": "투피스 수영복.",
+   "new_in_v4": false,
+   "term_count": 4
+  },
+  {
+   "group_key": "swimwear.rash_guard",
+   "label_ko": "래시가드",
+   "label_en": "Rash guard",
+   "description": "래시가드.",
+   "new_in_v4": false,
+   "term_count": 3
+  },
+  {
+   "group_key": "swimwear.swim_shorts",
+   "label_ko": "수영 반바지",
+   "label_en": "Swim shorts",
+   "description": "수영 반바지·재머.",
+   "new_in_v4": true,
+   "term_count": 2
+  },
+  {
+   "group_key": "tech.phone",
+   "label_ko": "폰·디지털 액세서리",
+   "label_en": "Phone / tech accessory",
+   "description": "폰 케이스·그립·스트랩·암밴드·태블릿 케이스·무선 충전기.",
+   "new_in_v4": true,
+   "term_count": 6
+  },
+  {
+   "group_key": "top_shirt.blouse",
+   "label_ko": "블라우스·패션 상의",
+   "label_en": "Blouse / fashion top",
+   "description": "블라우스와 디자인 상의.",
+   "new_in_v4": false,
+   "term_count": 1
+  },
+  {
+   "group_key": "top_shirt.hoodie",
+   "label_ko": "후드",
+   "label_en": "Hoodie",
+   "description": "후드 풀오버.",
+   "new_in_v4": false,
+   "term_count": 2
+  },
+  {
+   "group_key": "top_shirt.jersey",
+   "label_ko": "유니폼 저지",
+   "label_en": "Sports jersey",
+   "description": "축구·야구·하키·미식축구 유니폼형 저지.",
+   "new_in_v4": true,
+   "term_count": 7
+  },
+  {
+   "group_key": "top_shirt.shirt",
+   "label_ko": "셔츠",
+   "label_en": "Shirt",
+   "description": "우븐 칼라·단추 셔츠.",
+   "new_in_v4": false,
+   "term_count": 3
+  },
+  {
+   "group_key": "top_shirt.sleeveless",
+   "label_ko": "민소매",
+   "label_en": "Sleeveless",
+   "description": "탱크·캐미솔·튜브 등.",
+   "new_in_v4": false,
+   "term_count": 4
+  },
+  {
+   "group_key": "top_shirt.sweatshirt",
+   "label_ko": "맨투맨",
+   "label_en": "Sweatshirt",
+   "description": "스웨트 소재 풀오버(하프집 포함).",
+   "new_in_v4": false,
+   "term_count": 6
+  },
+  {
+   "group_key": "top_shirt.tee",
+   "label_ko": "티셔츠",
+   "label_en": "T-shirt",
+   "description": "저지 티셔츠류(헨리 포함).",
+   "new_in_v4": false,
+   "term_count": 5
+  },
+  {
+   "group_key": "underwear.underwear",
+   "label_ko": "속옷",
+   "label_en": "Underwear",
+   "description": "브리프·박서·니플 커버.",
+   "new_in_v4": true,
+   "term_count": 3
+  },
+  {
+   "group_key": "vest.knit",
+   "label_ko": "니트 조끼",
+   "label_en": "Sweater vest",
+   "description": "니트 조끼.",
+   "new_in_v4": false,
+   "term_count": 1
+  },
+  {
+   "group_key": "vest.padded",
+   "label_ko": "패딩 조끼",
+   "label_en": "Puffer vest",
+   "description": "패딩 칸이 있는 조끼.",
+   "new_in_v4": false,
+   "term_count": 1
+  },
+  {
+   "group_key": "vest.utility",
+   "label_ko": "유틸리티·데님 조끼",
+   "label_en": "Utility / denim vest",
+   "description": "포켓 중심 조끼와 데님 조끼.",
+   "new_in_v4": false,
+   "term_count": 5
+  }
+ ],
+ "terms": [
+  {
+   "term_key": "design_type.apparel_set.activewear_set",
+   "term_label": "Activewear Set",
+   "group_key": "apparel_set.set",
+   "observed": true,
+   "items": [
+    "ETC ACC"
+   ],
+   "brand_rows": 7,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.apparel_set.coordinated_top_skirt_set",
+   "term_label": "Coordinated Top and Skirt Set",
+   "group_key": "apparel_set.set",
+   "observed": true,
+   "items": [
+    "ETC ACC"
+   ],
+   "brand_rows": 5,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.apparel_set.loungewear_set",
+   "term_label": "Loungewear Set",
+   "group_key": "apparel_set.set",
+   "observed": true,
+   "items": [
+    "ETC ACC"
+   ],
+   "brand_rows": 14,
+   "brand_new_rows": 3
+  },
+  {
+   "term_key": "design_type.apparel_set.tailored_suit",
+   "term_label": "Tailored Suit",
+   "group_key": "apparel_set.set",
+   "observed": true,
+   "items": [
+    "ETC ACC"
+   ],
+   "brand_rows": 4,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.apparel_set.tracksuit",
+   "term_label": "Tracksuit",
+   "group_key": "apparel_set.set",
+   "observed": true,
+   "items": [
+    "ETC ACC"
+   ],
+   "brand_rows": 4,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.apparel_set.two_piece_dress_set",
+   "term_label": "Two Piece Dress Set",
+   "group_key": "apparel_set.set",
+   "observed": true,
+   "items": [
+    "ETC ACC"
+   ],
+   "brand_rows": 2,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.bag.attached_flap_pouch",
+   "term_label": "Loop-Attached Flap Pouch",
+   "group_key": "bag.pouch",
+   "observed": true,
+   "items": [
+    "POUCH"
+   ],
+   "brand_rows": 3,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.bag.briefcase",
+   "term_label": "Briefcase",
+   "group_key": "bag.formal",
+   "observed": true,
+   "items": [
+    "ETC BAG"
+   ],
+   "brand_rows": 1,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.bag.clip_on_pouch",
+   "term_label": "Clip-on Pouch",
+   "group_key": "bag.pouch",
+   "observed": true,
+   "items": [
+    "POUCH"
+   ],
+   "brand_rows": 67,
+   "brand_new_rows": 7
+  },
+  {
+   "term_key": "design_type.bag.device_sleeve",
+   "term_label": "Device Sleeve",
+   "group_key": "bag.pouch",
+   "observed": true,
+   "items": [
+    "ETC BAG"
+   ],
+   "brand_rows": 5,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.bag.golf_bag",
+   "term_label": "Golf Bag",
+   "group_key": "bag.sport",
+   "observed": true,
+   "items": [
+    "ETC BAG"
+   ],
+   "brand_rows": 1,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.bag.hard_case",
+   "term_label": "Hard Case",
+   "group_key": "bag.pouch",
+   "observed": true,
+   "items": [
+    "ETC BAG"
+   ],
+   "brand_rows": 1,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.bag.laptop_sleeve",
+   "term_label": "Laptop Sleeve",
+   "group_key": "bag.pouch",
+   "observed": true,
+   "items": [
+    "POUCH"
+   ],
+   "brand_rows": 5,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.bag.novelty_bag",
+   "term_label": "Novelty Bag",
+   "group_key": "bag.formal",
+   "observed": true,
+   "items": [
+    "ETC BAG"
+   ],
+   "brand_rows": 2,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.bag.packing_cube",
+   "term_label": "Packing Cube",
+   "group_key": "bag.pouch",
+   "observed": true,
+   "items": [
+    "POUCH"
+   ],
+   "brand_rows": 4,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.bag.packing_organizer_set",
+   "term_label": "Packing Organizer Set",
+   "group_key": "bag.pouch",
+   "observed": true,
+   "items": [
+    "POUCH"
+   ],
+   "brand_rows": 2,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.bag.pet_carrier",
+   "term_label": "Pet Carrier Bag",
+   "group_key": "bag.travel",
+   "observed": true,
+   "items": [
+    "ETC BAG"
+   ],
+   "brand_rows": 5,
+   "brand_new_rows": 3
+  },
+  {
+   "term_key": "design_type.bag.pole_quiver",
+   "term_label": "Pole Quiver",
+   "group_key": "bag.sport",
+   "observed": true,
+   "items": [
+    "ETC BAG"
+   ],
+   "brand_rows": 5,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.bag.racket_bag",
+   "term_label": "Racket Bag",
+   "group_key": "bag.sport",
+   "observed": true,
+   "items": [
+    "ETC BAG"
+   ],
+   "brand_rows": 2,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.bag.roll_top_bag",
+   "term_label": "Roll-top Bag",
+   "group_key": "bag.backpack",
+   "observed": true,
+   "items": [
+    "ETC BAG"
+   ],
+   "brand_rows": 11,
+   "brand_new_rows": 1
+  },
+  {
+   "term_key": "design_type.bag.running_hydration_vest",
+   "term_label": "Running Hydration Vest",
+   "group_key": "bag.sport",
+   "observed": true,
+   "items": [
+    "ETC BAG"
+   ],
+   "brand_rows": 76,
+   "brand_new_rows": 6
+  },
+  {
+   "term_key": "design_type.bag.shoebox_bag",
+   "term_label": "Shoebox Bag",
+   "group_key": "bag.sport",
+   "observed": true,
+   "items": [
+    "ETC BAG"
+   ],
+   "brand_rows": 7,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.bag.small_drawstring_pouch",
+   "term_label": "Small Drawstring Pouch",
+   "group_key": "bag.pouch",
+   "observed": true,
+   "items": [
+    "ETC ACC",
+    "POUCH"
+   ],
+   "brand_rows": 10,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.bag.small_pouch",
+   "term_label": "Small Pouch",
+   "group_key": "bag.pouch",
+   "observed": true,
+   "items": [
+    "POUCH"
+   ],
+   "brand_rows": 2,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.bag.small_zip_pouch",
+   "term_label": "Small Zip Pouch",
+   "group_key": "bag.pouch",
+   "observed": true,
+   "items": [
+    "POUCH"
+   ],
+   "brand_rows": 147,
+   "brand_new_rows": 16
+  },
+  {
+   "term_key": "design_type.bag.soft_cooler_bag",
+   "term_label": "Soft Cooler Bag",
+   "group_key": "bag.travel",
+   "observed": true,
+   "items": [
+    "ETC BAG"
+   ],
+   "brand_rows": 3,
+   "brand_new_rows": 1
+  },
+  {
+   "term_key": "design_type.bag.suitcase",
+   "term_label": "Suitcase",
+   "group_key": "bag.travel",
+   "observed": true,
+   "items": [
+    "ETC BAG"
+   ],
+   "brand_rows": 19,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.bag.toiletry_bag",
+   "term_label": "Toiletry Bag",
+   "group_key": "bag.pouch",
+   "observed": true,
+   "items": [
+    "POUCH"
+   ],
+   "brand_rows": 10,
+   "brand_new_rows": 4
+  },
+  {
+   "term_key": "design_type.bag.water_bottle_carrier",
+   "term_label": "Water Bottle Carrier",
+   "group_key": "bag.sport",
+   "observed": true,
+   "items": [
+    "ETC BAG"
+   ],
+   "brand_rows": 3,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.bag.yoga_mat_bag",
+   "term_label": "Yoga Mat Bag",
+   "group_key": "bag.sport",
+   "observed": true,
+   "items": [
+    "ETC BAG"
+   ],
+   "brand_rows": 1,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.bag_accessory.bag_charm",
+   "term_label": "Bag Charm",
+   "group_key": "bag_accessory.charm",
+   "observed": true,
+   "items": [
+    "ETC ACC"
+   ],
+   "brand_rows": 270,
+   "brand_new_rows": 10
+  },
+  {
+   "term_key": "design_type.bag_accessory.cord_slider_ornament",
+   "term_label": "Cord Slider Ornament",
+   "group_key": "bag_accessory.charm",
+   "observed": true,
+   "items": [
+    "ETC ACC"
+   ],
+   "brand_rows": 9,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.bag_accessory.detachable_bag_strap",
+   "term_label": "Detachable Bag Strap",
+   "group_key": "bag_accessory.strap",
+   "observed": true,
+   "items": [
+    "ETC ACC"
+   ],
+   "brand_rows": 38,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.catalog_accessory.ankle_support",
+   "term_label": "Ankle Support",
+   "group_key": "sport.equipment",
+   "observed": true,
+   "items": [
+    "ETC ACC"
+   ],
+   "brand_rows": 3,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.catalog_accessory.arm_sweatband",
+   "term_label": "Arm Sweatband",
+   "group_key": "sport.equipment",
+   "observed": true,
+   "items": [
+    "ETC ACC"
+   ],
+   "brand_rows": 1,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.catalog_accessory.badge_lanyard",
+   "term_label": "Badge Lanyard",
+   "group_key": "lifestyle.goods",
+   "observed": true,
+   "items": [
+    "ETC ACC"
+   ],
+   "brand_rows": 2,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.catalog_accessory.ball_pump",
+   "term_label": "Ball Pump",
+   "group_key": "sport.equipment",
+   "observed": true,
+   "items": [
+    "ETC ACC"
+   ],
+   "brand_rows": 1,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.catalog_accessory.basketball",
+   "term_label": "Basketball",
+   "group_key": "sport.equipment",
+   "observed": true,
+   "items": [
+    "ETC ACC"
+   ],
+   "brand_rows": 2,
+   "brand_new_rows": 1
+  },
+  {
+   "term_key": "design_type.catalog_accessory.beach_accessory_set",
+   "term_label": "Beach Accessory Set",
+   "group_key": "lifestyle.goods",
+   "observed": true,
+   "items": [
+    "ETC ACC"
+   ],
+   "brand_rows": 2,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.catalog_accessory.bottle_identification_band",
+   "term_label": "Bottle Identification Band",
+   "group_key": "lifestyle.goods",
+   "observed": true,
+   "items": [
+    "ETC ACC"
+   ],
+   "brand_rows": 1,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.catalog_accessory.bouldering_crash_pad",
+   "term_label": "Bouldering Crash Pad",
+   "group_key": "sport.equipment",
+   "observed": true,
+   "items": [
+    "ETC ACC"
+   ],
+   "brand_rows": 1,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.catalog_accessory.captains_armband",
+   "term_label": "Captain’s Armband",
+   "group_key": "sport.equipment",
+   "observed": true,
+   "items": [
+    "ETC ACC"
+   ],
+   "brand_rows": 2,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.catalog_accessory.card_holder",
+   "term_label": "Card Holder",
+   "group_key": "small_leather.wallet",
+   "observed": true,
+   "items": [
+    "ETC ACC"
+   ],
+   "brand_rows": 425,
+   "brand_new_rows": 25
+  },
+  {
+   "term_key": "design_type.catalog_accessory.carry_case",
+   "term_label": "Carry Case",
+   "group_key": "lifestyle.goods",
+   "observed": true,
+   "items": [
+    "ETC ACC"
+   ],
+   "brand_rows": 3,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.catalog_accessory.climbing_stick_clip",
+   "term_label": "Climbing Stick Clip",
+   "group_key": "sport.equipment",
+   "observed": true,
+   "items": [
+    "ETC ACC"
+   ],
+   "brand_rows": 1,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.catalog_accessory.coin_purse",
+   "term_label": "Coin Purse",
+   "group_key": "small_leather.wallet",
+   "observed": true,
+   "items": [
+    "ETC ACC"
+   ],
+   "brand_rows": 25,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.catalog_accessory.collapsible_drinking_cup",
+   "term_label": "Collapsible Drinking Cup",
+   "group_key": "lifestyle.drinkware",
+   "observed": true,
+   "items": [
+    "ETC ACC"
+   ],
+   "brand_rows": 1,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.catalog_accessory.embroidered_patch",
+   "term_label": "Embroidered Patch",
+   "group_key": "lifestyle.goods",
+   "observed": true,
+   "items": [
+    "ETC ACC"
+   ],
+   "brand_rows": 3,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.catalog_accessory.emergency_signal_light",
+   "term_label": "Emergency Signal Light",
+   "group_key": "sport.equipment",
+   "observed": true,
+   "items": [
+    "ETC ACC"
+   ],
+   "brand_rows": 1,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.catalog_accessory.exercise_mat",
+   "term_label": "Exercise Mat",
+   "group_key": "sport.equipment",
+   "observed": true,
+   "items": [
+    "ETC ACC"
+   ],
+   "brand_rows": 15,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.catalog_accessory.face_mask",
+   "term_label": "Face Mask",
+   "group_key": "mask.face",
+   "observed": true,
+   "items": [
+    "MASK"
+   ],
+   "brand_rows": 35,
+   "brand_new_rows": 2
+  },
+  {
+   "term_key": "design_type.catalog_accessory.foam_roller",
+   "term_label": "Foam Roller",
+   "group_key": "sport.equipment",
+   "observed": true,
+   "items": [
+    "ETC ACC"
+   ],
+   "brand_rows": 1,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.catalog_accessory.football",
+   "term_label": "Football",
+   "group_key": "sport.equipment",
+   "observed": true,
+   "items": [
+    "ETC ACC"
+   ],
+   "brand_rows": 34,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.catalog_accessory.golf_ball",
+   "term_label": "Golf Ball",
+   "group_key": "sport.equipment",
+   "observed": true,
+   "items": [
+    "ETC ACC"
+   ],
+   "brand_rows": 1,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.catalog_accessory.golf_ball_marker",
+   "term_label": "Golf Ball Marker",
+   "group_key": "sport.equipment",
+   "observed": true,
+   "items": [
+    "ETC ACC"
+   ],
+   "brand_rows": 1,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.catalog_accessory.golf_cleat",
+   "term_label": "Golf Cleat",
+   "group_key": "shoe.accessory",
+   "observed": true,
+   "items": [
+    "ETC ACC"
+   ],
+   "brand_rows": 4,
+   "brand_new_rows": 3
+  },
+  {
+   "term_key": "design_type.catalog_accessory.golf_club_headcover",
+   "term_label": "Golf Club Headcover",
+   "group_key": "sport.equipment",
+   "observed": true,
+   "items": [
+    "ETC ACC"
+   ],
+   "brand_rows": 18,
+   "brand_new_rows": 1
+  },
+  {
+   "term_key": "design_type.catalog_accessory.hand_cream",
+   "term_label": "Hand Cream",
+   "group_key": "lifestyle.goods",
+   "observed": true,
+   "items": [
+    "ETC ACC"
+   ],
+   "brand_rows": 1,
+   "brand_new_rows": 1
+  },
+  {
+   "term_key": "design_type.catalog_accessory.hydration_reservoir",
+   "term_label": "Hydration Reservoir",
+   "group_key": "sport.equipment",
+   "observed": true,
+   "items": [
+    "ETC ACC"
+   ],
+   "brand_rows": 2,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.catalog_accessory.hydration_reservoir_tube",
+   "term_label": "Hydration Reservoir Tube",
+   "group_key": "sport.equipment",
+   "observed": true,
+   "items": [
+    "ETC ACC"
+   ],
+   "brand_rows": 1,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.catalog_accessory.hydration_sternum_strap",
+   "term_label": "Hydration Vest Sternum Strap",
+   "group_key": "sport.equipment",
+   "observed": true,
+   "items": [
+    "ETC ACC"
+   ],
+   "brand_rows": 1,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.catalog_accessory.hydration_valve_cover_kit",
+   "term_label": "Hydration Valve Cover Kit",
+   "group_key": "sport.equipment",
+   "observed": true,
+   "items": [
+    "ETC ACC"
+   ],
+   "brand_rows": 1,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.catalog_accessory.jewellery_case",
+   "term_label": "Jewellery Case",
+   "group_key": "lifestyle.goods",
+   "observed": true,
+   "items": [
+    "ETC ACC"
+   ],
+   "brand_rows": 2,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.catalog_accessory.jump_rope",
+   "term_label": "Jump Rope",
+   "group_key": "sport.equipment",
+   "observed": true,
+   "items": [
+    "ETC ACC"
+   ],
+   "brand_rows": 1,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.catalog_accessory.keyring",
+   "term_label": "Keyring",
+   "group_key": "bag_accessory.charm",
+   "observed": true,
+   "items": [
+    "KEYRING"
+   ],
+   "brand_rows": 88,
+   "brand_new_rows": 11
+  },
+  {
+   "term_key": "design_type.catalog_accessory.knee_pad",
+   "term_label": "Knee Pad",
+   "group_key": "sport.equipment",
+   "observed": true,
+   "items": [
+    "ETC ACC"
+   ],
+   "brand_rows": 2,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.catalog_accessory.knee_support",
+   "term_label": "Knee Support",
+   "group_key": "sport.equipment",
+   "observed": true,
+   "items": [
+    "ETC ACC"
+   ],
+   "brand_rows": 6,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.catalog_accessory.lip_balm",
+   "term_label": "Lip Balm",
+   "group_key": "lifestyle.goods",
+   "observed": true,
+   "items": [
+    "ETC ACC"
+   ],
+   "brand_rows": 3,
+   "brand_new_rows": 3
+  },
+  {
+   "term_key": "design_type.catalog_accessory.massage_ball",
+   "term_label": "Massage Ball",
+   "group_key": "sport.equipment",
+   "observed": true,
+   "items": [
+    "ETC ACC"
+   ],
+   "brand_rows": 1,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.catalog_accessory.mountaineering_ice_axe",
+   "term_label": "Mountaineering Ice Axe",
+   "group_key": "sport.equipment",
+   "observed": true,
+   "items": [
+    "ETC ACC"
+   ],
+   "brand_rows": 2,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.catalog_accessory.notebook",
+   "term_label": "Notebook",
+   "group_key": "lifestyle.goods",
+   "observed": true,
+   "items": [
+    "ETC ACC"
+   ],
+   "brand_rows": 4,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.catalog_accessory.passport_holder",
+   "term_label": "Passport Holder",
+   "group_key": "small_leather.wallet",
+   "observed": true,
+   "items": [
+    "ETC ACC"
+   ],
+   "brand_rows": 19,
+   "brand_new_rows": 6
+  },
+  {
+   "term_key": "design_type.catalog_accessory.perfume",
+   "term_label": "Perfume",
+   "group_key": "lifestyle.goods",
+   "observed": true,
+   "items": [
+    "ETC ACC"
+   ],
+   "brand_rows": 22,
+   "brand_new_rows": 6
+  },
+  {
+   "term_key": "design_type.catalog_accessory.pet_collar",
+   "term_label": "Pet Collar",
+   "group_key": "lifestyle.goods",
+   "observed": true,
+   "items": [
+    "ETC ACC"
+   ],
+   "brand_rows": 1,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.catalog_accessory.pet_t_shirt",
+   "term_label": "Pet T-Shirt",
+   "group_key": "lifestyle.goods",
+   "observed": true,
+   "items": [
+    "ETC ACC"
+   ],
+   "brand_rows": 4,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.catalog_accessory.phone_armband",
+   "term_label": "Phone Armband",
+   "group_key": "tech.phone",
+   "observed": true,
+   "items": [
+    "ETC ACC"
+   ],
+   "brand_rows": 6,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.catalog_accessory.phone_cardholder",
+   "term_label": "Phone Cardholder",
+   "group_key": "small_leather.wallet",
+   "observed": true,
+   "items": [
+    "ETC ACC"
+   ],
+   "brand_rows": 7,
+   "brand_new_rows": 3
+  },
+  {
+   "term_key": "design_type.catalog_accessory.phone_case",
+   "term_label": "Phone Case",
+   "group_key": "tech.phone",
+   "observed": true,
+   "items": [
+    "ETC ACC"
+   ],
+   "brand_rows": 26,
+   "brand_new_rows": 2
+  },
+  {
+   "term_key": "design_type.catalog_accessory.phone_grip",
+   "term_label": "Phone Grip",
+   "group_key": "tech.phone",
+   "observed": true,
+   "items": [
+    "ETC ACC"
+   ],
+   "brand_rows": 2,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.catalog_accessory.phone_lanyard",
+   "term_label": "Phone Lanyard",
+   "group_key": "tech.phone",
+   "observed": true,
+   "items": [
+    "ETC ACC"
+   ],
+   "brand_rows": 5,
+   "brand_new_rows": 1
+  },
+  {
+   "term_key": "design_type.catalog_accessory.pickleball_paddle",
+   "term_label": "Pickleball Paddle",
+   "group_key": "sport.equipment",
+   "observed": true,
+   "items": [
+    "ETC ACC"
+   ],
+   "brand_rows": 3,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.catalog_accessory.pillow",
+   "term_label": "Pillow",
+   "group_key": "lifestyle.goods",
+   "observed": true,
+   "items": [
+    "ETC ACC"
+   ],
+   "brand_rows": 4,
+   "brand_new_rows": 1
+  },
+  {
+   "term_key": "design_type.catalog_accessory.portable_electric_fan",
+   "term_label": "Portable Electric Fan",
+   "group_key": "lifestyle.goods",
+   "observed": true,
+   "items": [
+    "ETC ACC"
+   ],
+   "brand_rows": 3,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.catalog_accessory.print_magazine",
+   "term_label": "Print Magazine",
+   "group_key": "lifestyle.goods",
+   "observed": true,
+   "items": [
+    "ETC ACC"
+   ],
+   "brand_rows": 4,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.catalog_accessory.refillable_ice_bag",
+   "term_label": "Refillable Ice Bag",
+   "group_key": "lifestyle.goods",
+   "observed": true,
+   "items": [
+    "ETC ACC"
+   ],
+   "brand_rows": 1,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.catalog_accessory.removable_bra_pad",
+   "term_label": "Removable Bra Pad",
+   "group_key": "lifestyle.goods",
+   "observed": true,
+   "items": [
+    "ETC ACC"
+   ],
+   "brand_rows": 1,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.catalog_accessory.resistance_loop_band",
+   "term_label": "Resistance Loop Band",
+   "group_key": "sport.equipment",
+   "observed": true,
+   "items": [
+    "ETC ACC"
+   ],
+   "brand_rows": 1,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.catalog_accessory.rigid_water_bottle",
+   "term_label": "Rigid Water Bottle",
+   "group_key": "lifestyle.drinkware",
+   "observed": true,
+   "items": [
+    "ETC ACC"
+   ],
+   "brand_rows": 34,
+   "brand_new_rows": 5
+  },
+  {
+   "term_key": "design_type.catalog_accessory.rolling_travel_case",
+   "term_label": "Rolling Travel Case",
+   "group_key": "bag.travel",
+   "observed": true,
+   "items": [
+    "ETC ACC"
+   ],
+   "brand_rows": 4,
+   "brand_new_rows": 3
+  },
+  {
+   "term_key": "design_type.catalog_accessory.scarf_ring",
+   "term_label": "Scarf Ring",
+   "group_key": "scarf_belt.scarf",
+   "observed": true,
+   "items": [
+    "ETC ACC"
+   ],
+   "brand_rows": 4,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.catalog_accessory.scented_candle",
+   "term_label": "Scented Candle",
+   "group_key": "lifestyle.goods",
+   "observed": true,
+   "items": [
+    "ETC ACC"
+   ],
+   "brand_rows": 1,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.catalog_accessory.shin_guard",
+   "term_label": "Shin Guard",
+   "group_key": "sport.equipment",
+   "observed": true,
+   "items": [
+    "ETC ACC"
+   ],
+   "brand_rows": 7,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.catalog_accessory.shin_guard_sleeve",
+   "term_label": "Shin Guard Sleeve",
+   "group_key": "sport.equipment",
+   "observed": true,
+   "items": [
+    "ETC ACC"
+   ],
+   "brand_rows": 2,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.catalog_accessory.shin_guard_strap",
+   "term_label": "Shin Guard Strap",
+   "group_key": "sport.equipment",
+   "observed": true,
+   "items": [
+    "ETC ACC"
+   ],
+   "brand_rows": 1,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.catalog_accessory.shoe_gaiter",
+   "term_label": "Shoe Gaiter",
+   "group_key": "sport.equipment",
+   "observed": true,
+   "items": [
+    "ETC ACC"
+   ],
+   "brand_rows": 5,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.catalog_accessory.shoe_insole",
+   "term_label": "Shoe Insole",
+   "group_key": "shoe.accessory",
+   "observed": true,
+   "items": [
+    "ETC ACC"
+   ],
+   "brand_rows": 1,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.catalog_accessory.shoelace_charm",
+   "term_label": "Shoelace Charm",
+   "group_key": "shoe.accessory",
+   "observed": true,
+   "items": [
+    "ETC ACC"
+   ],
+   "brand_rows": 17,
+   "brand_new_rows": 2
+  },
+  {
+   "term_key": "design_type.catalog_accessory.shoelaces",
+   "term_label": "Shoelaces",
+   "group_key": "shoe.accessory",
+   "observed": true,
+   "items": [
+    "ETC ACC"
+   ],
+   "brand_rows": 21,
+   "brand_new_rows": 4
+  },
+  {
+   "term_key": "design_type.catalog_accessory.sleep_mask",
+   "term_label": "Sleep Mask",
+   "group_key": "lifestyle.goods",
+   "observed": true,
+   "items": [
+    "MASK"
+   ],
+   "brand_rows": 2,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.catalog_accessory.small_leather_case",
+   "term_label": "Small Leather Case",
+   "group_key": "small_leather.wallet",
+   "observed": true,
+   "items": [
+    "ETC ACC"
+   ],
+   "brand_rows": 103,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.catalog_accessory.soft_flask",
+   "term_label": "Soft Flask",
+   "group_key": "lifestyle.drinkware",
+   "observed": true,
+   "items": [
+    "ETC ACC"
+   ],
+   "brand_rows": 12,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.catalog_accessory.surfboard",
+   "term_label": "Surfboard",
+   "group_key": "sport.equipment",
+   "observed": true,
+   "items": [
+    "ETC ACC"
+   ],
+   "brand_rows": 1,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.catalog_accessory.swim_cap",
+   "term_label": "Swim Cap",
+   "group_key": "sport.equipment",
+   "observed": true,
+   "items": [
+    "ETC ACC"
+   ],
+   "brand_rows": 11,
+   "brand_new_rows": 1
+  },
+  {
+   "term_key": "design_type.catalog_accessory.swim_goggle_case",
+   "term_label": "Swim Goggle Case",
+   "group_key": "sport.equipment",
+   "observed": true,
+   "items": [
+    "ETC ACC"
+   ],
+   "brand_rows": 2,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.catalog_accessory.swim_nose_clip",
+   "term_label": "Swim Nose Clip",
+   "group_key": "sport.equipment",
+   "observed": true,
+   "items": [
+    "ETC ACC"
+   ],
+   "brand_rows": 1,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.catalog_accessory.tablet_case",
+   "term_label": "Tablet Case",
+   "group_key": "tech.phone",
+   "observed": true,
+   "items": [
+    "ETC ACC"
+   ],
+   "brand_rows": 2,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.catalog_accessory.throw_blanket",
+   "term_label": "Throw Blanket",
+   "group_key": "lifestyle.goods",
+   "observed": true,
+   "items": [
+    "ETC ACC"
+   ],
+   "brand_rows": 1,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.catalog_accessory.towel",
+   "term_label": "Towel",
+   "group_key": "lifestyle.goods",
+   "observed": true,
+   "items": [
+    "ETC ACC"
+   ],
+   "brand_rows": 29,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.catalog_accessory.travel_accessory",
+   "term_label": "Travel Accessory",
+   "group_key": "lifestyle.goods",
+   "observed": true,
+   "items": [
+    "ETC ACC"
+   ],
+   "brand_rows": 3,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.catalog_accessory.trekking_pole",
+   "term_label": "Trekking Pole",
+   "group_key": "sport.equipment",
+   "observed": true,
+   "items": [
+    "ETC ACC"
+   ],
+   "brand_rows": 8,
+   "brand_new_rows": 1
+  },
+  {
+   "term_key": "design_type.catalog_accessory.tumbler",
+   "term_label": "Tumbler",
+   "group_key": "lifestyle.drinkware",
+   "observed": true,
+   "items": [
+    "ETC ACC"
+   ],
+   "brand_rows": 9,
+   "brand_new_rows": 3
+  },
+  {
+   "term_key": "design_type.catalog_accessory.umbrella",
+   "term_label": "Umbrella",
+   "group_key": "lifestyle.goods",
+   "observed": true,
+   "items": [
+    "ETC ACC"
+   ],
+   "brand_rows": 8,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.catalog_accessory.valet_tray",
+   "term_label": "Valet Tray",
+   "group_key": "lifestyle.goods",
+   "observed": true,
+   "items": [
+    "ETC ACC"
+   ],
+   "brand_rows": 2,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.catalog_accessory.wallet",
+   "term_label": "Wallet",
+   "group_key": "small_leather.wallet",
+   "observed": true,
+   "items": [
+    "ETC ACC"
+   ],
+   "brand_rows": 443,
+   "brand_new_rows": 36
+  },
+  {
+   "term_key": "design_type.catalog_accessory.weightlifting_strap",
+   "term_label": "Weightlifting Strap",
+   "group_key": "sport.equipment",
+   "observed": true,
+   "items": [
+    "ETC ACC"
+   ],
+   "brand_rows": 1,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.catalog_accessory.wireless_charger",
+   "term_label": "Wireless Charger",
+   "group_key": "tech.phone",
+   "observed": true,
+   "items": [
+    "ETC ACC"
+   ],
+   "brand_rows": 2,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.catalog_accessory.wrist_strap",
+   "term_label": "Wrist Strap",
+   "group_key": "sport.equipment",
+   "observed": true,
+   "items": [
+    "ETC ACC"
+   ],
+   "brand_rows": 2,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.catalog_accessory.wrist_sweatband",
+   "term_label": "Wrist Sweatband",
+   "group_key": "sport.equipment",
+   "observed": true,
+   "items": [
+    "ETC ACC"
+   ],
+   "brand_rows": 22,
+   "brand_new_rows": 1
+  },
+  {
+   "term_key": "design_type.catalog_accessory.yoga_block",
+   "term_label": "Yoga Block",
+   "group_key": "sport.equipment",
+   "observed": true,
+   "items": [
+    "ETC ACC"
+   ],
+   "brand_rows": 3,
+   "brand_new_rows": 1
+  },
+  {
+   "term_key": "design_type.catalog_accessory.yoga_cushion",
+   "term_label": "Yoga Cushion",
+   "group_key": "sport.equipment",
+   "observed": true,
+   "items": [
+    "ETC ACC"
+   ],
+   "brand_rows": 1,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.catalog_accessory.yoga_mat_carrier_strap",
+   "term_label": "Yoga Mat Carrier Strap",
+   "group_key": "sport.equipment",
+   "observed": true,
+   "items": [
+    "ETC ACC"
+   ],
+   "brand_rows": 2,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.dress.chemise_dress",
+   "term_label": "Chemise Dress",
+   "group_key": "dress.casual",
+   "observed": true,
+   "items": [
+    "OP"
+   ],
+   "brand_rows": 2,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.dress.draped_dress",
+   "term_label": "Draped Dress",
+   "group_key": "dress.formal",
+   "observed": true,
+   "items": [
+    "OP"
+   ],
+   "brand_rows": 1,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.dress.trench_dress",
+   "term_label": "Trench Dress",
+   "group_key": "dress.casual",
+   "observed": true,
+   "items": [
+    "OP"
+   ],
+   "brand_rows": 2,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.dress.utility_dress",
+   "term_label": "Utility Dress",
+   "group_key": "dress.casual",
+   "observed": true,
+   "items": [
+    "DD",
+    "OP"
+   ],
+   "brand_rows": 5,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.eyewear.polygonal_sunglasses",
+   "term_label": "Polygonal Sunglasses",
+   "group_key": "eyewear.square",
+   "observed": true,
+   "items": [
+    "SUNGLASS"
+   ],
+   "brand_rows": 43,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.eyewear.square_sunglasses",
+   "term_label": "Square Sunglasses",
+   "group_key": "eyewear.square",
+   "observed": true,
+   "items": [
+    "SUNGLASS"
+   ],
+   "brand_rows": 81,
+   "brand_new_rows": 2
+  },
+  {
+   "term_key": "design_type.eyewear.wraparound_sunglasses",
+   "term_label": "Wraparound Sunglasses",
+   "group_key": "eyewear.sport",
+   "observed": true,
+   "items": [
+    "SUNGLASS"
+   ],
+   "brand_rows": 3,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.gloves.full_finger_gloves",
+   "term_label": "Full Finger Gloves",
+   "group_key": "gloves.gloves",
+   "observed": true,
+   "items": [
+    "GLOVES"
+   ],
+   "brand_rows": 2,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.gloves.full_finger_technical_glove",
+   "term_label": "Full-Finger Technical Glove",
+   "group_key": "gloves.gloves",
+   "observed": true,
+   "items": [
+    "GLOVES"
+   ],
+   "brand_rows": 62,
+   "brand_new_rows": 17
+  },
+  {
+   "term_key": "design_type.gloves.lobster_mittens",
+   "term_label": "Split-Finger Mittens",
+   "group_key": "gloves.gloves",
+   "observed": true,
+   "items": [
+    "GLOVES"
+   ],
+   "brand_rows": 1,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.hair_accessory.hair_clip",
+   "term_label": "Hair Clip",
+   "group_key": "hair_accessory.clip",
+   "observed": true,
+   "items": [
+    "ETC ACC"
+   ],
+   "brand_rows": 15,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.hair_accessory.hair_tie",
+   "term_label": "Hair Tie",
+   "group_key": "hair_accessory.band",
+   "observed": true,
+   "items": [
+    "ETC ACC"
+   ],
+   "brand_rows": 5,
+   "brand_new_rows": 1
+  },
+  {
+   "term_key": "design_type.headwear.boater_hat",
+   "term_label": "Boater Hat",
+   "group_key": "headwear.dress_hat",
+   "observed": true,
+   "items": [
+    "HAT"
+   ],
+   "brand_rows": 3,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.headwear.brimmed_beanie",
+   "term_label": "Brimmed Beanie",
+   "group_key": "headwear.beanie",
+   "observed": true,
+   "items": [
+    "BEANIE"
+   ],
+   "brand_rows": 0,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.headwear.earflap_cap",
+   "term_label": "Earflap Cap",
+   "group_key": "headwear.winter",
+   "observed": true,
+   "items": [
+    "WINTER CAP"
+   ],
+   "brand_rows": 0,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.headwear.neck_flap_cap",
+   "term_label": "Neck Flap Cap",
+   "group_key": "headwear.bucket_sun",
+   "observed": true,
+   "items": [
+    "SUN CAP"
+   ],
+   "brand_rows": 15,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.headwear.soft_brim_running_cap",
+   "term_label": "Soft-Brim Running Cap",
+   "group_key": "headwear.ballcap",
+   "observed": true,
+   "items": [
+    "UNSTRUCTURED BALLCAP"
+   ],
+   "brand_rows": 44,
+   "brand_new_rows": 4
+  },
+  {
+   "term_key": "design_type.headwear.standalone_hood",
+   "term_label": "Standalone Hood",
+   "group_key": "headwear.winter",
+   "observed": true,
+   "items": [
+    "BEANIE",
+    "WINTER CAP"
+   ],
+   "brand_rows": 12,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.headwear.turban",
+   "term_label": "Turban",
+   "group_key": "headwear.other",
+   "observed": true,
+   "items": [
+    "ETC CAP"
+   ],
+   "brand_rows": 2,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.headwear.unstructured_flat_brim_cap",
+   "term_label": "Unstructured Flat-Brim Cap",
+   "group_key": "headwear.ballcap",
+   "observed": true,
+   "items": [
+    "UNSTRUCTURED BALLCAP"
+   ],
+   "brand_rows": 16,
+   "brand_new_rows": 1
+  },
+  {
+   "term_key": "design_type.hosiery.five_toe_sock",
+   "term_label": "Five-Toe Sock",
+   "group_key": "hosiery.socks",
+   "observed": true,
+   "items": [
+    "SOCKS"
+   ],
+   "brand_rows": 1,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.hosiery.no_show_socks",
+   "term_label": "No-show Socks",
+   "group_key": "hosiery.socks",
+   "observed": true,
+   "items": [
+    "SOCKS"
+   ],
+   "brand_rows": 39,
+   "brand_new_rows": 5
+  },
+  {
+   "term_key": "design_type.jacket.collarless_button_jacket",
+   "term_label": "Collarless Button Jacket",
+   "group_key": "outer.jacket_shape",
+   "observed": true,
+   "items": [
+    "JP"
+   ],
+   "brand_rows": 3,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.jacket.hybrid_padded_jacket",
+   "term_label": "Hybrid Padded Jacket",
+   "group_key": "dj.padded_jacket",
+   "observed": true,
+   "items": [
+    "DJ"
+   ],
+   "brand_rows": 5,
+   "brand_new_rows": 1
+  },
+  {
+   "term_key": "design_type.jacket.snap_front_jacket",
+   "term_label": "Snap Front Jacket",
+   "group_key": "dj.jacket_shape",
+   "observed": true,
+   "items": [
+    "DJ"
+   ],
+   "brand_rows": 7,
+   "brand_new_rows": 3
+  },
+  {
+   "term_key": "design_type.jacket.snap_front_jacket",
+   "term_label": "Snap Front Jacket",
+   "group_key": "outer.jacket_shape",
+   "observed": true,
+   "items": [
+    "DK",
+    "FD",
+    "JP",
+    "PD"
+   ],
+   "brand_rows": 40,
+   "brand_new_rows": 9
+  },
+  {
+   "term_key": "design_type.jacket.woven_half_zip_pullover",
+   "term_label": "Woven Half-Zip Pullover",
+   "group_key": "outer.jacket_shape",
+   "observed": true,
+   "items": [
+    "JP"
+   ],
+   "brand_rows": 40,
+   "brand_new_rows": 3
+  },
+  {
+   "term_key": "design_type.jewellery.bracelet",
+   "term_label": "Bracelet",
+   "group_key": "jewellery.bracelet",
+   "observed": true,
+   "items": [
+    "JEWELLERY"
+   ],
+   "brand_rows": 7,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.jewellery.buckle_strap_bracelet",
+   "term_label": "Buckle Strap Bracelet",
+   "group_key": "jewellery.bracelet",
+   "observed": true,
+   "items": [
+    "JEWELLERY"
+   ],
+   "brand_rows": 25,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.jewellery.cord_bracelet",
+   "term_label": "Cord Bracelet",
+   "group_key": "jewellery.bracelet",
+   "observed": true,
+   "items": [
+    "JEWELLERY"
+   ],
+   "brand_rows": 39,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.jewellery.cufflinks",
+   "term_label": "Cufflinks",
+   "group_key": "jewellery.other",
+   "observed": true,
+   "items": [
+    "ETC ACC"
+   ],
+   "brand_rows": 8,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.jewellery.detachable_charm",
+   "term_label": "Detachable Jewellery Charm",
+   "group_key": "jewellery.other",
+   "observed": true,
+   "items": [
+    "ETC ACC",
+    "KEYRING"
+   ],
+   "brand_rows": 59,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.jewellery.modular_pendant_part",
+   "term_label": "Modular Pendant Part",
+   "group_key": "jewellery.other",
+   "observed": true,
+   "items": [
+    "ETC ACC"
+   ],
+   "brand_rows": 39,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.jewellery.tie_clip",
+   "term_label": "Tie Clip",
+   "group_key": "jewellery.other",
+   "observed": true,
+   "items": [
+    "ETC ACC"
+   ],
+   "brand_rows": 2,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.jewellery.wrap_bracelet",
+   "term_label": "Wrap Bracelet",
+   "group_key": "jewellery.bracelet",
+   "observed": true,
+   "items": [
+    "JEWELLERY"
+   ],
+   "brand_rows": 16,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.jumpsuit.pinafore_dress",
+   "term_label": "Pinafore Dress",
+   "group_key": "jumpsuit.overall",
+   "observed": true,
+   "items": [
+    "OP"
+   ],
+   "brand_rows": 2,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.pants.culottes",
+   "term_label": "Culottes",
+   "group_key": "pants.wide",
+   "observed": true,
+   "items": [
+    "SM"
+   ],
+   "brand_rows": 26,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.pants.five_pocket_trousers",
+   "term_label": "Five-Pocket Trousers",
+   "group_key": "pants.slacks",
+   "observed": true,
+   "items": [
+    "WP"
+   ],
+   "brand_rows": 110,
+   "brand_new_rows": 19
+  },
+  {
+   "term_key": "design_type.pants.flared_pants",
+   "term_label": "Flared Pants",
+   "group_key": "pants.wide",
+   "observed": true,
+   "items": [
+    "PT",
+    "WP"
+   ],
+   "brand_rows": 235,
+   "brand_new_rows": 29
+  },
+  {
+   "term_key": "design_type.pants.pull_on_trousers",
+   "term_label": "Pull-On Trousers",
+   "group_key": "pants.jogger",
+   "observed": true,
+   "items": [
+    "PT",
+    "WP"
+   ],
+   "brand_rows": 531,
+   "brand_new_rows": 81
+  },
+  {
+   "term_key": "design_type.pants.technical_pants",
+   "term_label": "Technical Pants",
+   "group_key": "pants.cargo",
+   "observed": true,
+   "items": [
+    "PT",
+    "WP"
+   ],
+   "brand_rows": 323,
+   "brand_new_rows": 48
+  },
+  {
+   "term_key": "design_type.scarf_belt.ascot_tie",
+   "term_label": "Ascot Tie",
+   "group_key": "scarf_belt.tie",
+   "observed": true,
+   "items": [
+    "ETC ACC"
+   ],
+   "brand_rows": 1,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.scarf_belt.bandana",
+   "term_label": "Bandana",
+   "group_key": "scarf_belt.scarf",
+   "observed": true,
+   "items": [
+    "MUFFLER"
+   ],
+   "brand_rows": 45,
+   "brand_new_rows": 4
+  },
+  {
+   "term_key": "design_type.scarf_belt.detachable_collar",
+   "term_label": "Detachable Collar",
+   "group_key": "scarf_belt.scarf",
+   "observed": true,
+   "items": [
+    "MUFFLER"
+   ],
+   "brand_rows": 2,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.scarf_belt.diamond_scarf",
+   "term_label": "Diamond Scarf",
+   "group_key": "scarf_belt.scarf",
+   "observed": true,
+   "items": [
+    "MUFFLER"
+   ],
+   "brand_rows": 8,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.scarf_belt.dickey",
+   "term_label": "Dickey",
+   "group_key": "scarf_belt.scarf",
+   "observed": true,
+   "items": [
+    "MUFFLER"
+   ],
+   "brand_rows": 5,
+   "brand_new_rows": 1
+  },
+  {
+   "term_key": "design_type.scarf_belt.hooded_scarf",
+   "term_label": "Hooded Scarf",
+   "group_key": "scarf_belt.scarf",
+   "observed": true,
+   "items": [
+    "MUFFLER"
+   ],
+   "brand_rows": 6,
+   "brand_new_rows": 5
+  },
+  {
+   "term_key": "design_type.scarf_belt.interchangeable_belt_buckle",
+   "term_label": "Interchangeable Belt Buckle",
+   "group_key": "scarf_belt.belt",
+   "observed": true,
+   "items": [
+    "ETC ACC"
+   ],
+   "brand_rows": 12,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.scarf_belt.interchangeable_belt_strap",
+   "term_label": "Interchangeable Belt Strap",
+   "group_key": "scarf_belt.belt",
+   "observed": true,
+   "items": [
+    "ETC ACC"
+   ],
+   "brand_rows": 15,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.scarf_belt.neck_gaiter",
+   "term_label": "Neck Gaiter",
+   "group_key": "scarf_belt.scarf",
+   "observed": true,
+   "items": [
+    "MUFFLER"
+   ],
+   "brand_rows": 29,
+   "brand_new_rows": 11
+  },
+  {
+   "term_key": "design_type.scarf_belt.necktie",
+   "term_label": "Necktie",
+   "group_key": "scarf_belt.tie",
+   "observed": true,
+   "items": [
+    "ETC ACC"
+   ],
+   "brand_rows": 88,
+   "brand_new_rows": 11
+  },
+  {
+   "term_key": "design_type.scarf_belt.pocket_square",
+   "term_label": "Pocket Square",
+   "group_key": "scarf_belt.tie",
+   "observed": true,
+   "items": [
+    "ETC ACC"
+   ],
+   "brand_rows": 1,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.shoe.baseball_turf_shoe",
+   "term_label": "Baseball Turf Shoe",
+   "group_key": "shoe.sport",
+   "observed": true,
+   "items": [
+    "SNEAKERS"
+   ],
+   "brand_rows": 4,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.shoe.basketball_shoe",
+   "term_label": "Basketball Shoe",
+   "group_key": "shoe.sneaker",
+   "observed": true,
+   "items": [
+    "SNEAKERS"
+   ],
+   "brand_rows": 101,
+   "brand_new_rows": 15
+  },
+  {
+   "term_key": "design_type.shoe.boat_shoe",
+   "term_label": "Boat Shoe",
+   "group_key": "shoe.dress",
+   "observed": true,
+   "items": [
+    "DRESS SHOES"
+   ],
+   "brand_rows": 19,
+   "brand_new_rows": 2
+  },
+  {
+   "term_key": "design_type.shoe.boxing_shoe",
+   "term_label": "Boxing Shoe",
+   "group_key": "shoe.sport",
+   "observed": true,
+   "items": [
+    "SNEAKERS"
+   ],
+   "brand_rows": 6,
+   "brand_new_rows": 2
+  },
+  {
+   "term_key": "design_type.shoe.cross_training_shoe",
+   "term_label": "Cross-Training Shoe",
+   "group_key": "shoe.runner",
+   "observed": true,
+   "items": [
+    "SNEAKERS"
+   ],
+   "brand_rows": 160,
+   "brand_new_rows": 20
+  },
+  {
+   "term_key": "design_type.shoe.cycling_shoe",
+   "term_label": "Cycling Shoe",
+   "group_key": "shoe.sport",
+   "observed": true,
+   "items": [
+    "SNEAKERS"
+   ],
+   "brand_rows": 5,
+   "brand_new_rows": 2
+  },
+  {
+   "term_key": "design_type.shoe.deadlift_shoe",
+   "term_label": "Deadlift Shoe",
+   "group_key": "shoe.sport",
+   "observed": true,
+   "items": [
+    "SNEAKERS"
+   ],
+   "brand_rows": 1,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.shoe.football_boot",
+   "term_label": "Football Boot",
+   "group_key": "shoe.sport",
+   "observed": true,
+   "items": [
+    "OUTDOOR"
+   ],
+   "brand_rows": 128,
+   "brand_new_rows": 12
+  },
+  {
+   "term_key": "design_type.shoe.futsal_shoe",
+   "term_label": "Futsal Shoe",
+   "group_key": "shoe.sport",
+   "observed": true,
+   "items": [
+    "SNEAKERS"
+   ],
+   "brand_rows": 23,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.shoe.golf_shoe",
+   "term_label": "Golf Shoe",
+   "group_key": "shoe.sport",
+   "observed": true,
+   "items": [
+    "OUTDOOR"
+   ],
+   "brand_rows": 149,
+   "brand_new_rows": 22
+  },
+  {
+   "term_key": "design_type.shoe.hiking_boot",
+   "term_label": "Hiking Boot",
+   "group_key": "shoe.hiking",
+   "observed": true,
+   "items": [
+    "OUTDOOR"
+   ],
+   "brand_rows": 46,
+   "brand_new_rows": 3
+  },
+  {
+   "term_key": "design_type.shoe.hiking_shoe",
+   "term_label": "Hiking Shoe",
+   "group_key": "shoe.hiking",
+   "observed": true,
+   "items": [
+    "OUTDOOR"
+   ],
+   "brand_rows": 169,
+   "brand_new_rows": 30
+  },
+  {
+   "term_key": "design_type.shoe.insulated_mule",
+   "term_label": "Insulated Mule",
+   "group_key": "shoe.winter",
+   "observed": true,
+   "items": [
+    "WINTER SHOES"
+   ],
+   "brand_rows": 16,
+   "brand_new_rows": 9
+  },
+  {
+   "term_key": "design_type.shoe.insulated_slip_on",
+   "term_label": "Insulated Slip-on",
+   "group_key": "shoe.winter",
+   "observed": true,
+   "items": [
+    "WINTER SHOES"
+   ],
+   "brand_rows": 8,
+   "brand_new_rows": 3
+  },
+  {
+   "term_key": "design_type.shoe.molded_recovery_slip_on",
+   "term_label": "Molded Recovery Slip-On",
+   "group_key": "shoe.sandal",
+   "observed": true,
+   "items": [
+    "SNEAKERS"
+   ],
+   "brand_rows": 26,
+   "brand_new_rows": 6
+  },
+  {
+   "term_key": "design_type.shoe.printed_lattice_sneaker",
+   "term_label": "3D-Printed Lattice Sneaker",
+   "group_key": "shoe.sneaker",
+   "observed": true,
+   "items": [
+    "SNEAKERS"
+   ],
+   "brand_rows": 2,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.shoe.rock_climbing_shoe",
+   "term_label": "Rock Climbing Shoe",
+   "group_key": "shoe.sport",
+   "observed": true,
+   "items": [
+    "OUTDOOR"
+   ],
+   "brand_rows": 3,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.shoe.sandal_boot",
+   "term_label": "Sandal Boot",
+   "group_key": "shoe.boot",
+   "observed": true,
+   "items": [
+    "DRESS SHOES"
+   ],
+   "brand_rows": 2,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.shoe.slingback_sandal",
+   "term_label": "Slingback Sandal",
+   "group_key": "shoe.sandal",
+   "observed": true,
+   "items": [
+    "SUMMER SHOES"
+   ],
+   "brand_rows": 1,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.shoe.snow_boot",
+   "term_label": "Snow Boot",
+   "group_key": "shoe.winter",
+   "observed": true,
+   "items": [
+    "WINTER SHOES"
+   ],
+   "brand_rows": 12,
+   "brand_new_rows": 3
+  },
+  {
+   "term_key": "design_type.shoe.sport_sandal",
+   "term_label": "Sport Sandal",
+   "group_key": "shoe.sandal",
+   "observed": true,
+   "items": [
+    "SUMMER SHOES"
+   ],
+   "brand_rows": 50,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.shoe.tennis_shoe",
+   "term_label": "Tennis Shoe",
+   "group_key": "shoe.sneaker",
+   "observed": true,
+   "items": [
+    "LINER",
+    "SNEAKERS"
+   ],
+   "brand_rows": 100,
+   "brand_new_rows": 2
+  },
+  {
+   "term_key": "design_type.shoe.track_spike",
+   "term_label": "Track Spike",
+   "group_key": "shoe.sport",
+   "observed": true,
+   "items": [
+    "RUNNER"
+   ],
+   "brand_rows": 36,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.shoe.volleyball_shoe",
+   "term_label": "Volleyball Shoe",
+   "group_key": "shoe.sport",
+   "observed": true,
+   "items": [
+    "SNEAKERS"
+   ],
+   "brand_rows": 10,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.shoe.waterproof_slip_on",
+   "term_label": "Waterproof Slip-on",
+   "group_key": "shoe.sandal",
+   "observed": true,
+   "items": [
+    "SUMMER SHOES"
+   ],
+   "brand_rows": 6,
+   "brand_new_rows": 3
+  },
+  {
+   "term_key": "design_type.shoe.weightlifting_shoe",
+   "term_label": "Weightlifting Shoe",
+   "group_key": "shoe.sport",
+   "observed": true,
+   "items": [
+    "SNEAKERS"
+   ],
+   "brand_rows": 6,
+   "brand_new_rows": 1
+  },
+  {
+   "term_key": "design_type.shorts.football_shorts",
+   "term_label": "Football Shorts",
+   "group_key": "shorts.sport",
+   "observed": true,
+   "items": [
+    "SM",
+    "SP"
+   ],
+   "brand_rows": 29,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.shorts.muay_thai_shorts",
+   "term_label": "Muay Thai Shorts",
+   "group_key": "shorts.sport",
+   "observed": true,
+   "items": [
+    "SM"
+   ],
+   "brand_rows": 2,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.shorts.skort",
+   "term_label": "Skort",
+   "group_key": "shorts.short",
+   "observed": true,
+   "items": [
+    "SK"
+   ],
+   "brand_rows": 189,
+   "brand_new_rows": 11
+  },
+  {
+   "term_key": "design_type.skirt.draped_skirt",
+   "term_label": "Draped Skirt",
+   "group_key": "skirt.straight",
+   "observed": true,
+   "items": [
+    "SK"
+   ],
+   "brand_rows": 1,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.sweater.half_zip_sweater",
+   "term_label": "Half Zip Sweater",
+   "group_key": "sweater.collar",
+   "observed": true,
+   "items": [
+    "FD"
+   ],
+   "brand_rows": 36,
+   "brand_new_rows": 17
+  },
+  {
+   "term_key": "design_type.sweater.knit_pullover",
+   "term_label": "Knit Pullover",
+   "group_key": "sweater.crew",
+   "observed": true,
+   "items": [
+    "KP"
+   ],
+   "brand_rows": 175,
+   "brand_new_rows": 37
+  },
+  {
+   "term_key": "design_type.sweater.snap_front_pullover",
+   "term_label": "Snap-front Pullover",
+   "group_key": "sweater.collar",
+   "observed": true,
+   "items": [
+    "FD",
+    "KP",
+    "MT"
+   ],
+   "brand_rows": 31,
+   "brand_new_rows": 13
+  },
+  {
+   "term_key": "design_type.swimwear.bikini_bottom",
+   "term_label": "Bikini Bottom",
+   "group_key": "swimwear.bikini",
+   "observed": true,
+   "items": [
+    "SW"
+   ],
+   "brand_rows": 20,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.swimwear.bikini_top",
+   "term_label": "Bikini Top",
+   "group_key": "swimwear.bikini",
+   "observed": true,
+   "items": [
+    "SW"
+   ],
+   "brand_rows": 4,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.swimwear.bra_cup_insert",
+   "term_label": "Swim Bra Cup Insert",
+   "group_key": "swimwear.bikini",
+   "observed": true,
+   "items": [
+    "SW"
+   ],
+   "brand_rows": 1,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.swimwear.bralette_bikini",
+   "term_label": "Bralette Bikini",
+   "group_key": "swimwear.bikini",
+   "observed": true,
+   "items": [
+    "SW"
+   ],
+   "brand_rows": 6,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.swimwear.full_coverage_swimwear_set",
+   "term_label": "Full-Coverage Swimwear Set",
+   "group_key": "swimwear.rash_guard",
+   "observed": true,
+   "items": [
+    "SW"
+   ],
+   "brand_rows": 2,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.swimwear.swim_jammer",
+   "term_label": "Swim Jammer",
+   "group_key": "swimwear.swim_shorts",
+   "observed": true,
+   "items": [
+    "SW"
+   ],
+   "brand_rows": 1,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.swimwear.swim_shorts",
+   "term_label": "Swim Shorts",
+   "group_key": "swimwear.swim_shorts",
+   "observed": true,
+   "items": [
+    "SW"
+   ],
+   "brand_rows": 76,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.swimwear.wetsuit_top",
+   "term_label": "Wetsuit Top",
+   "group_key": "swimwear.rash_guard",
+   "observed": true,
+   "items": [
+    "SW"
+   ],
+   "brand_rows": 2,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.top_shirt.american_football_jersey",
+   "term_label": "American Football Jersey",
+   "group_key": "top_shirt.jersey",
+   "observed": true,
+   "items": [
+    "TS"
+   ],
+   "brand_rows": 2,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.top_shirt.baseball_jersey",
+   "term_label": "Baseball Jersey",
+   "group_key": "top_shirt.jersey",
+   "observed": true,
+   "items": [
+    "TS"
+   ],
+   "brand_rows": 4,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.top_shirt.basketball_jersey",
+   "term_label": "Basketball Jersey",
+   "group_key": "top_shirt.sleeveless",
+   "observed": true,
+   "items": [
+    "TK"
+   ],
+   "brand_rows": 13,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.top_shirt.button_front_shirt",
+   "term_label": "Button-front Shirt",
+   "group_key": "top_shirt.shirt",
+   "observed": true,
+   "items": [
+    "DR",
+    "TO",
+    "WS"
+   ],
+   "brand_rows": 183,
+   "brand_new_rows": 33
+  },
+  {
+   "term_key": "design_type.top_shirt.classic_t_shirt",
+   "term_label": "Classic T Shirt",
+   "group_key": "top_shirt.tee",
+   "observed": true,
+   "items": [
+    "FD"
+   ],
+   "brand_rows": 1,
+   "brand_new_rows": 1
+  },
+  {
+   "term_key": "design_type.top_shirt.collared_sweatshirt",
+   "term_label": "Collared Sweatshirt",
+   "group_key": "top_shirt.sweatshirt",
+   "observed": true,
+   "items": [
+    "FD",
+    "MT"
+   ],
+   "brand_rows": 45,
+   "brand_new_rows": 9
+  },
+  {
+   "term_key": "design_type.top_shirt.crewneck_sweatshirt",
+   "term_label": "Crewneck Sweatshirt",
+   "group_key": "top_shirt.sweatshirt",
+   "observed": true,
+   "items": [
+    "FD"
+   ],
+   "brand_rows": 10,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.top_shirt.football_jersey",
+   "term_label": "Football Jersey",
+   "group_key": "top_shirt.jersey",
+   "observed": true,
+   "items": [
+    "TS"
+   ],
+   "brand_rows": 252,
+   "brand_new_rows": 35
+  },
+  {
+   "term_key": "design_type.top_shirt.hockey_jersey",
+   "term_label": "Hockey Jersey",
+   "group_key": "top_shirt.jersey",
+   "observed": true,
+   "items": [
+    "TS"
+   ],
+   "brand_rows": 3,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.top_shirt.hoodie",
+   "term_label": "Hoodie",
+   "group_key": "top_shirt.hoodie",
+   "observed": true,
+   "items": [
+    "FD"
+   ],
+   "brand_rows": 40,
+   "brand_new_rows": 9
+  },
+  {
+   "term_key": "design_type.top_shirt.knit_button_front_shirt",
+   "term_label": "Knit Button-front Shirt",
+   "group_key": "top_shirt.shirt",
+   "observed": true,
+   "items": [
+    "WS"
+   ],
+   "brand_rows": 31,
+   "brand_new_rows": 4
+  },
+  {
+   "term_key": "design_type.top_shirt.lightweight_jersey_top",
+   "term_label": "Lightweight Jersey Top",
+   "group_key": "top_shirt.tee",
+   "observed": true,
+   "items": [
+    "TO",
+    "TS"
+   ],
+   "brand_rows": 994,
+   "brand_new_rows": 132
+  },
+  {
+   "term_key": "design_type.top_shirt.mockneck_sweatshirt",
+   "term_label": "Mockneck Sweatshirt",
+   "group_key": "top_shirt.sweatshirt",
+   "observed": true,
+   "items": [
+    "FD"
+   ],
+   "brand_rows": 13,
+   "brand_new_rows": 2
+  },
+  {
+   "term_key": "design_type.top_shirt.mockneck_tee",
+   "term_label": "Mock-Neck T-Shirt",
+   "group_key": "top_shirt.tee",
+   "observed": true,
+   "items": [
+    "FD",
+    "TS"
+   ],
+   "brand_rows": 67,
+   "brand_new_rows": 10
+  },
+  {
+   "term_key": "design_type.top_shirt.popover_shirt",
+   "term_label": "Popover Shirt",
+   "group_key": "top_shirt.shirt",
+   "observed": true,
+   "items": [
+    "WS"
+   ],
+   "brand_rows": 1,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.top_shirt.raglan_t_shirt",
+   "term_label": "Raglan T Shirt",
+   "group_key": "top_shirt.tee",
+   "observed": true,
+   "items": [
+    "FD"
+   ],
+   "brand_rows": 1,
+   "brand_new_rows": 1
+  },
+  {
+   "term_key": "design_type.top_shirt.running_singlet",
+   "term_label": "Running Singlet",
+   "group_key": "top_shirt.sleeveless",
+   "observed": true,
+   "items": [
+    "TO"
+   ],
+   "brand_rows": 51,
+   "brand_new_rows": 9
+  },
+  {
+   "term_key": "design_type.top_shirt.sweatshirt",
+   "term_label": "Sweatshirt",
+   "group_key": "top_shirt.sweatshirt",
+   "observed": true,
+   "items": [
+    "MT"
+   ],
+   "brand_rows": 1,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.top_shirt.v_neck_sweatshirt",
+   "term_label": "V Neck Sweatshirt",
+   "group_key": "top_shirt.sweatshirt",
+   "observed": true,
+   "items": [
+    "FD"
+   ],
+   "brand_rows": 1,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.top_shirt.woven_crewneck_pullover",
+   "term_label": "Woven Crewneck Pullover",
+   "group_key": "top_shirt.blouse",
+   "observed": true,
+   "items": [
+    "TS"
+   ],
+   "brand_rows": 16,
+   "brand_new_rows": 7
+  },
+  {
+   "term_key": "design_type.underwear.boxer_briefs",
+   "term_label": "Boxer Briefs",
+   "group_key": "underwear.underwear",
+   "observed": true,
+   "items": [
+    "ETC ACC"
+   ],
+   "brand_rows": 9,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.underwear.briefs",
+   "term_label": "Underwear Briefs",
+   "group_key": "underwear.underwear",
+   "observed": true,
+   "items": [
+    "ETC ACC"
+   ],
+   "brand_rows": 24,
+   "brand_new_rows": 1
+  },
+  {
+   "term_key": "design_type.underwear.nipple_covers",
+   "term_label": "Nipple Covers",
+   "group_key": "underwear.underwear",
+   "observed": true,
+   "items": [
+    "ETC ACC"
+   ],
+   "brand_rows": 5,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.vest.front_opening_vest",
+   "term_label": "Front Opening Vest",
+   "group_key": "vest.utility",
+   "observed": true,
+   "items": [
+    "VT"
+   ],
+   "brand_rows": 9,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.vest.open_front_knit_vest",
+   "term_label": "Open-Front Knit Vest",
+   "group_key": "vest.knit",
+   "observed": true,
+   "items": [
+    "VT"
+   ],
+   "brand_rows": 45,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.vest.shell_vest",
+   "term_label": "Shell Vest",
+   "group_key": "vest.utility",
+   "observed": true,
+   "items": [
+    "VT"
+   ],
+   "brand_rows": 3,
+   "brand_new_rows": 0
+  },
+  {
+   "term_key": "design_type.vest.technical_pullover_vest",
+   "term_label": "Technical Pullover Vest",
+   "group_key": "vest.utility",
+   "observed": true,
+   "items": [
+    "VT"
+   ],
+   "brand_rows": 10,
+   "brand_new_rows": 2
+  },
+  {
+   "term_key": "design_type.vest.technical_vest",
+   "term_label": "Technical Vest",
+   "group_key": "vest.utility",
+   "observed": true,
+   "items": [
+    "DV",
+    "VT"
+   ],
+   "brand_rows": 72,
+   "brand_new_rows": 9
+  },
+  {
+   "term_key": "design_type.bag.chest_rig_bag",
+   "term_label": "Chest Rig Bag",
+   "group_key": "bag.belt",
+   "observed": false,
+   "items": [
+    "SLING BAG"
+   ],
+   "prefill_rule": "③ family",
+   "allowed_by": [
+    "live"
+   ]
+  },
+  {
+   "term_key": "design_type.bag_accessory.bag_hardware_accessory",
+   "term_label": "Bag Hardware Accessory",
+   "group_key": "bag_accessory.strap",
+   "observed": false,
+   "items": [
+    "ETC ACC"
+   ],
+   "prefill_rule": "②",
+   "allowed_by": [
+    "live"
+   ]
+  },
+  {
+   "term_key": "design_type.catalog_accessory.duvet_cover",
+   "term_label": "Duvet Cover",
+   "group_key": "lifestyle.goods",
+   "observed": false,
+   "items": [
+    "ETC ACC"
+   ],
+   "prefill_rule": "③ family",
+   "allowed_by": [
+    "brand"
+   ]
+  },
+  {
+   "term_key": "design_type.catalog_accessory.pillowcase",
+   "term_label": "Pillowcase",
+   "group_key": "lifestyle.goods",
+   "observed": false,
+   "items": [
+    "ETC ACC"
+   ],
+   "prefill_rule": "③ family",
+   "allowed_by": [
+    "brand"
+   ]
+  },
+  {
+   "term_key": "design_type.catalog_accessory.planner",
+   "term_label": "Planner",
+   "group_key": "lifestyle.goods",
+   "observed": false,
+   "items": [
+    "ETC ACC"
+   ],
+   "prefill_rule": "③ family",
+   "allowed_by": [
+    "brand"
+   ]
+  },
+  {
+   "term_key": "design_type.dress.chemise_dress",
+   "term_label": "chemise dress",
+   "group_key": "dress.casual",
+   "observed": false,
+   "items": [
+    "DD"
+   ],
+   "prefill_rule": "②",
+   "allowed_by": [
+    "live",
+    "v1"
+   ]
+  },
+  {
+   "term_key": "design_type.dress.cheongsams",
+   "term_label": "cheongsams",
+   "group_key": "dress.fitted",
+   "observed": false,
+   "items": [
+    "DD",
+    "OP"
+   ],
+   "prefill_rule": "③ 대체 용어 dress.qipao_dress",
+   "allowed_by": [
+    "live",
+    "v1"
+   ]
+  },
+  {
+   "term_key": "design_type.dress.draped_dress",
+   "term_label": "Draped Dress",
+   "group_key": "dress.formal",
+   "observed": false,
+   "items": [
+    "DD"
+   ],
+   "prefill_rule": "②",
+   "allowed_by": [
+    "live"
+   ]
+  },
+  {
+   "term_key": "design_type.dress.hoodie_dress",
+   "term_label": "Hoodie Dress",
+   "group_key": "dress.casual",
+   "observed": false,
+   "items": [
+    "DD",
+    "OP"
+   ],
+   "prefill_rule": "③ family",
+   "allowed_by": [
+    "live"
+   ]
+  },
+  {
+   "term_key": "design_type.dress.sweatshirt_dress",
+   "term_label": "Sweatshirt Dress",
+   "group_key": "dress.casual",
+   "observed": false,
+   "items": [
+    "DD",
+    "OP"
+   ],
+   "prefill_rule": "③ family",
+   "allowed_by": [
+    "live"
+   ]
+  },
+  {
+   "term_key": "design_type.hair_accessory.bobby_pin",
+   "term_label": "Bobby Pin",
+   "group_key": "hair_accessory.clip",
+   "observed": false,
+   "items": [
+    "ETC ACC"
+   ],
+   "prefill_rule": "③ family",
+   "allowed_by": [
+    "live"
+   ]
+  },
+  {
+   "term_key": "design_type.headwear.bonnet",
+   "term_label": "Bonnet",
+   "group_key": "headwear.winter",
+   "observed": false,
+   "items": [
+    "WINTER CAP"
+   ],
+   "prefill_rule": "③ family",
+   "allowed_by": [
+    "live"
+   ]
+  },
+  {
+   "term_key": "design_type.headwear.earmuffs",
+   "term_label": "Earmuffs",
+   "group_key": "headwear.winter",
+   "observed": false,
+   "items": [
+    "WINTER CAP"
+   ],
+   "prefill_rule": "③ family",
+   "allowed_by": [
+    "live"
+   ]
+  },
+  {
+   "term_key": "design_type.headwear.neck_flap_cap",
+   "term_label": "Neck Flap Cap",
+   "group_key": "headwear.bucket_sun",
+   "observed": false,
+   "items": [
+    "ETC CAP"
+   ],
+   "prefill_rule": "②",
+   "allowed_by": [
+    "live"
+   ]
+  },
+  {
+   "term_key": "design_type.headwear.soft_five_panel_cap",
+   "term_label": "Soft Five-Panel Cap",
+   "group_key": "headwear.ballcap",
+   "observed": false,
+   "items": [
+    "UNSTRUCTURED BALLCAP"
+   ],
+   "prefill_rule": "③ family",
+   "allowed_by": [
+    "brand"
+   ]
+  },
+  {
+   "term_key": "design_type.headwear.visor_bonnet",
+   "term_label": "Visor Bonnet",
+   "group_key": "headwear.winter",
+   "observed": false,
+   "items": [
+    "WINTER CAP"
+   ],
+   "prefill_rule": "③ family",
+   "allowed_by": [
+    "live"
+   ]
+  },
+  {
+   "term_key": "design_type.hosiery.arm_sleeve",
+   "term_label": "Arm Sleeve",
+   "group_key": "gloves.arm",
+   "observed": false,
+   "items": [
+    "ETC ACC"
+   ],
+   "prefill_rule": "③ family",
+   "allowed_by": [
+    "brand"
+   ]
+  },
+  {
+   "term_key": "design_type.jacket.collarless_button_jacket",
+   "term_label": "Collarless Button Jacket",
+   "group_key": "outer.jacket_shape",
+   "observed": false,
+   "items": [
+    "DK"
+   ],
+   "prefill_rule": "②",
+   "allowed_by": [
+    "live"
+   ]
+  },
+  {
+   "term_key": "design_type.jacket.hybrid_padded_jacket",
+   "term_label": "Hybrid Padded Jacket",
+   "group_key": "outer.padded_jacket",
+   "observed": false,
+   "items": [
+    "PD"
+   ],
+   "prefill_rule": "②",
+   "allowed_by": [
+    "brand"
+   ]
+  },
+  {
+   "term_key": "design_type.pants.climbing_pants",
+   "term_label": "Climbing Pants",
+   "group_key": "pants.cargo",
+   "observed": false,
+   "items": [
+    "WP"
+   ],
+   "prefill_rule": "③ family",
+   "allowed_by": [
+    "live"
+   ]
+  },
+  {
+   "term_key": "design_type.pants.fatigue_pants",
+   "term_label": "Fatigue Pants",
+   "group_key": "pants.cargo",
+   "observed": false,
+   "items": [
+    "WP"
+   ],
+   "prefill_rule": "③ family",
+   "allowed_by": [
+    "live"
+   ]
+  },
+  {
+   "term_key": "design_type.pants.technical_pants",
+   "term_label": "Technical Pants",
+   "group_key": "pants.cargo",
+   "observed": false,
+   "items": [
+    "TP"
+   ],
+   "prefill_rule": "②",
+   "allowed_by": [
+    "brand"
+   ]
+  },
+  {
+   "term_key": "design_type.scarf_belt.keyhole_scarf",
+   "term_label": "Keyhole Scarf",
+   "group_key": "scarf_belt.scarf",
+   "observed": false,
+   "items": [
+    "MUFFLER"
+   ],
+   "prefill_rule": "③ family",
+   "allowed_by": [
+    "live"
+   ]
+  },
+  {
+   "term_key": "design_type.scarf_belt.neck_gaiter",
+   "term_label": "Neck Gaiter",
+   "group_key": "scarf_belt.scarf",
+   "observed": false,
+   "items": [
+    "ETC ACC",
+    "FD"
+   ],
+   "prefill_rule": "②",
+   "allowed_by": [
+    "brand"
+   ]
+  },
+  {
+   "term_key": "design_type.scarf_belt.oblong_scarf",
+   "term_label": "Oblong Scarf",
+   "group_key": "scarf_belt.scarf",
+   "observed": false,
+   "items": [
+    "MUFFLER"
+   ],
+   "prefill_rule": "③ family",
+   "allowed_by": [
+    "brand"
+   ]
+  },
+  {
+   "term_key": "design_type.shoe.basketball_shoe",
+   "term_label": "Basketball Shoe",
+   "group_key": "shoe.sneaker",
+   "observed": false,
+   "items": [
+    "CHUNKY"
+   ],
+   "prefill_rule": "②",
+   "allowed_by": [
+    "brand",
+    "live"
+   ]
+  },
+  {
+   "term_key": "design_type.shoe.boat_shoe",
+   "term_label": "Boat Shoe",
+   "group_key": "shoe.dress",
+   "observed": false,
+   "items": [
+    "CHUNKY"
+   ],
+   "prefill_rule": "②",
+   "allowed_by": [
+    "live"
+   ]
+  },
+  {
+   "term_key": "design_type.shoe.cross_training_shoe",
+   "term_label": "Cross-Training Shoe",
+   "group_key": "shoe.runner",
+   "observed": false,
+   "items": [
+    "CHUNKY"
+   ],
+   "prefill_rule": "②",
+   "allowed_by": [
+    "brand",
+    "live"
+   ]
+  },
+  {
+   "term_key": "design_type.shoe.hiking_boot",
+   "term_label": "Hiking Boot",
+   "group_key": "shoe.hiking",
+   "observed": false,
+   "items": [
+    "CHUNKY"
+   ],
+   "prefill_rule": "②",
+   "allowed_by": [
+    "live"
+   ]
+  },
+  {
+   "term_key": "design_type.shoe.hiking_shoe",
+   "term_label": "Hiking Shoe",
+   "group_key": "shoe.hiking",
+   "observed": false,
+   "items": [
+    "CHUNKY"
+   ],
+   "prefill_rule": "②",
+   "allowed_by": [
+    "live"
+   ]
+  },
+  {
+   "term_key": "design_type.shoe.insulated_slip_on",
+   "term_label": "Insulated Slip-on",
+   "group_key": "shoe.winter",
+   "observed": false,
+   "items": [
+    "CHUNKY"
+   ],
+   "prefill_rule": "②",
+   "allowed_by": [
+    "live"
+   ]
+  },
+  {
+   "term_key": "design_type.shoe.molded_recovery_slip_on",
+   "term_label": "Molded Recovery Slip-On",
+   "group_key": "shoe.sandal",
+   "observed": false,
+   "items": [
+    "CHUNKY",
+    "SUMMER SHOES"
+   ],
+   "prefill_rule": "②",
+   "allowed_by": [
+    "brand",
+    "live"
+   ]
+  },
+  {
+   "term_key": "design_type.shoe.printed_lattice_sneaker",
+   "term_label": "3D-Printed Lattice Sneaker",
+   "group_key": "shoe.sneaker",
+   "observed": false,
+   "items": [
+    "CHUNKY"
+   ],
+   "prefill_rule": "②",
+   "allowed_by": [
+    "brand"
+   ]
+  },
+  {
+   "term_key": "design_type.shoe.sandal_boot",
+   "term_label": "Sandal Boot",
+   "group_key": "shoe.boot",
+   "observed": false,
+   "items": [
+    "CHUNKY",
+    "SUMMER SHOES"
+   ],
+   "prefill_rule": "②",
+   "allowed_by": [
+    "live"
+   ]
+  },
+  {
+   "term_key": "design_type.shoe.snow_boot",
+   "term_label": "Snow Boot",
+   "group_key": "shoe.winter",
+   "observed": false,
+   "items": [
+    "CHUNKY"
+   ],
+   "prefill_rule": "②",
+   "allowed_by": [
+    "live"
+   ]
+  },
+  {
+   "term_key": "design_type.shoe.sport_sandal",
+   "term_label": "Sport Sandal",
+   "group_key": "shoe.sandal",
+   "observed": false,
+   "items": [
+    "CHUNKY"
+   ],
+   "prefill_rule": "②",
+   "allowed_by": [
+    "live"
+   ]
+  },
+  {
+   "term_key": "design_type.shoe.tennis_shoe",
+   "term_label": "Tennis Shoe",
+   "group_key": "shoe.sneaker",
+   "observed": false,
+   "items": [
+    "CHUNKY"
+   ],
+   "prefill_rule": "②",
+   "allowed_by": [
+    "brand",
+    "live"
+   ]
+  },
+  {
+   "term_key": "design_type.shoe.volleyball_shoe",
+   "term_label": "Volleyball Shoe",
+   "group_key": "shoe.sport",
+   "observed": false,
+   "items": [
+    "CHUNKY"
+   ],
+   "prefill_rule": "②",
+   "allowed_by": [
+    "brand",
+    "live"
+   ]
+  },
+  {
+   "term_key": "design_type.shoe.work_boot",
+   "term_label": "Work Boot",
+   "group_key": "shoe.boot",
+   "observed": false,
+   "items": [
+    "CHUNKY",
+    "WINTER SHOES"
+   ],
+   "prefill_rule": "③ family",
+   "allowed_by": [
+    "live"
+   ]
+  },
+  {
+   "term_key": "design_type.shorts.fight_shorts",
+   "term_label": "Fight Shorts",
+   "group_key": "shorts.sport",
+   "observed": false,
+   "items": [
+    "SM"
+   ],
+   "prefill_rule": "③ family",
+   "allowed_by": [
+    "live"
+   ]
+  },
+  {
+   "term_key": "design_type.skirt.draped_skirt",
+   "term_label": "Draped Skirt",
+   "group_key": "skirt.straight",
+   "observed": false,
+   "items": [
+    "DS"
+   ],
+   "prefill_rule": "②",
+   "allowed_by": [
+    "live"
+   ]
+  },
+  {
+   "term_key": "design_type.swimwear.full_body_wetsuit",
+   "term_label": "Full Body Wetsuit",
+   "group_key": "swimwear.rash_guard",
+   "observed": false,
+   "items": [
+    "SW"
+   ],
+   "prefill_rule": "③ family",
+   "allowed_by": [
+    "live"
+   ]
+  },
+  {
+   "term_key": "design_type.top_shirt.american_football_jersey",
+   "term_label": "American Football Jersey",
+   "group_key": "top_shirt.jersey",
+   "observed": false,
+   "items": [
+    "DR",
+    "TO"
+   ],
+   "prefill_rule": "②",
+   "allowed_by": [
+    "live"
+   ]
+  },
+  {
+   "term_key": "design_type.top_shirt.baseball_jersey",
+   "term_label": "Baseball Jersey",
+   "group_key": "top_shirt.jersey",
+   "observed": false,
+   "items": [
+    "DR",
+    "TO"
+   ],
+   "prefill_rule": "②",
+   "allowed_by": [
+    "live"
+   ]
+  },
+  {
+   "term_key": "design_type.top_shirt.basketball_jersey",
+   "term_label": "Basketball Jersey",
+   "group_key": "top_shirt.sleeveless",
+   "observed": false,
+   "items": [
+    "TO"
+   ],
+   "prefill_rule": "②",
+   "allowed_by": [
+    "live"
+   ]
+  },
+  {
+   "term_key": "design_type.top_shirt.henley_shirt",
+   "term_label": "henley shirt",
+   "group_key": "top_shirt.tee",
+   "observed": false,
+   "items": [
+    "KP"
+   ],
+   "prefill_rule": "①",
+   "allowed_by": [
+    "live"
+   ]
+  },
+  {
+   "term_key": "design_type.top_shirt.hoodie",
+   "term_label": "hoodie",
+   "group_key": "top_shirt.hoodie",
+   "observed": false,
+   "items": [
+    "KP"
+   ],
+   "prefill_rule": "①",
+   "allowed_by": [
+    "live"
+   ]
+  },
+  {
+   "term_key": "design_type.top_shirt.sports_bra",
+   "term_label": "Sports Bra",
+   "group_key": "top_shirt.sleeveless",
+   "observed": false,
+   "items": [
+    "TO"
+   ],
+   "prefill_rule": "③ 상위 용어 top_shirt.tank_top",
+   "allowed_by": [
+    "brand"
+   ]
+  },
+  {
+   "term_key": "design_type.top_shirt.sweatshirt",
+   "term_label": "Sweatshirt",
+   "group_key": "top_shirt.sweatshirt",
+   "observed": false,
+   "items": [
+    "DR"
+   ],
+   "prefill_rule": "②",
+   "allowed_by": [
+    "live"
+   ]
+  },
+  {
+   "term_key": "design_type.top_shirt.volleyball_jersey",
+   "term_label": "Volleyball Jersey",
+   "group_key": "top_shirt.jersey",
+   "observed": false,
+   "items": [
+    "DR",
+    "TO"
+   ],
+   "prefill_rule": "③ family",
+   "allowed_by": [
+    "live"
+   ]
+  },
+  {
+   "term_key": "design_type.vest.moto_vest",
+   "term_label": "Moto Vest",
+   "group_key": "vest.utility",
+   "observed": false,
+   "items": [
+    "VT"
+   ],
+   "prefill_rule": "③ 상위 용어 vest.front_opening_vest",
+   "allowed_by": [
+    "live"
+   ]
+  },
+  {
+   "term_key": "design_type.vest.quilted_liner_vest",
+   "term_label": "Quilted Liner Vest",
+   "group_key": "vest.padded",
+   "observed": false,
+   "items": [
+    "VT"
+   ],
+   "prefill_rule": "③ family",
+   "allowed_by": [
+    "live"
+   ]
+  }
+ ],
+ "skipped": [
+  {
+   "item": "HOBO BAG",
+   "term_key": "design_type.bag.shoulder_bag",
+   "why": "기존 묶음 있음"
+  },
+  {
+   "item": "BEANIE",
+   "term_key": "design_type.headwear.cuffed_beanie",
+   "why": "기존 묶음 있음"
+  },
+  {
+   "item": "BEANIE",
+   "term_key": "design_type.headwear.uncuffed_beanie",
+   "why": "기존 묶음 있음"
+  },
+  {
+   "item": "BEANIE",
+   "term_key": "design_type.headwear.balaclava",
+   "why": "기존 묶음 있음"
+  },
+  {
+   "item": "CP",
+   "term_key": "design_type.headwear.ball_cap",
+   "why": "Brand 정정"
+  }
+ ],
+ "unassigned": [
+  {
+   "item": "CP",
+   "term_key": "design_type.headwear.ball_cap",
+   "sources": [
+    "brand"
+   ],
+   "why": "아이템 코드가 묶음표에 없음(Brand 가 다른 코드로 공개)"
+  },
+  {
+   "item": "DR",
+   "term_key": "design_type.top_shirt.mock_layered_top",
+   "sources": [
+    "live"
+   ],
+   "why": "레이어드처럼 보이게 만든 상의 — 티·셔츠·블라우스 어느 쪽인지 소재·구조로 갈림. 관측 후 결정"
+  },
+  {
+   "item": "TO",
+   "term_key": "design_type.top_shirt.mock_layered_top",
+   "sources": [
+    "live"
+   ],
+   "why": "레이어드처럼 보이게 만든 상의 — 티·셔츠·블라우스 어느 쪽인지 소재·구조로 갈림. 관측 후 결정"
+  }
+ ]
+}

@@ -16,7 +16,7 @@ CREATE OR REPLACE VIEW FNF.ORG_MLB_AX.V_BRAND_PRODUCT (
     IMAGE_URL             COMMENT '공식 상품 이미지 원본 주소',
     MEDIA_URL             COMMENT '검증된 공식 이미지 원본의 CloudFront 주소',
     MEDIA_KIND            COMMENT 'MEDIA_URL 사본의 출처. 값: original(공식 사이트 응답 원본의 사본) / review_rendition(Brand 가 라벨 판정에 쓴 저장 사진, 일부 Dior·LV 는 양옆 검은 여백이 보임 — 화면에 ''판정용 사진'' 표시용) / NULL(사본 없음). 원본으로 바꿀 때는 새 주소에 올리고 MEDIA_URL 만 바뀌며, 한번 공개한 주소는 지우지 않음(Brand 2026-12-07)',
-    STYLE_GROUP_ID        COMMENT '확인된 같은 스타일의 사이즈·인심·성별·색상 변형이 공유하는 키. Brand 2026-12-08 추가. 스타일 수는 COUNT(DISTINCT COALESCE(STYLE_GROUP_ID, PRODUCT_ID)) 로 센다 — 이 뷰에 값이 빈 행이 122개(12/8) 있어 COUNT(DISTINCT STYLE_GROUP_ID) 만 쓰면 그만큼 적게 센다. 성별을 나눠 볼 때는 행(PRODUCT_ID)으로 센다',
+    STYLE_GROUP_ID        COMMENT '확인된 같은 스타일의 사이즈·인심·성별·색상 변형이 공유하는 키. Brand 2026-12-08 추가. 스타일 수는 COUNT(DISTINCT STYLE_GROUP_ID) 로 센다 — 이 뷰에 값이 빈 행은 0개다(12/11 확인). 성별을 나눠 볼 때는 행(PRODUCT_ID)으로 센다',
     DUPLICATE_LISTING_OF  COMMENT '제휴 사본과 동일한 공식 본 상품의 URL. 값은 본 상품의 PRODUCT_URL(PRODUCT_ID 아님) — 본 상품과 조인은 PRODUCT_URL 로 한다. 12/8 Beneunder (AFF-Sale) 15행, 본 상품은 모두 이 뷰에 있고 STYLE_GROUP_ID 도 같다. 상품 수·비중을 셀 때는 DUPLICATE_LISTING_OF IS NULL 인 행만 쓴다',
     PARENT_KIND           COMMENT 'MLB 대분류',
     ITEM_GROUP            COMMENT 'Trend 및 무신사와 비교하는 MLB 중분류',

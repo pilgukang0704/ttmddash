@@ -4,7 +4,7 @@
   "trend_rules": "efdb5690532c3e9a2f1373b26ce8bf0bff7bd5692c380db944d58aea013fe0f0",
   "musinsa_v1": "db0a252edad68efb69492a0d0744f0a1d8925cf9ccf75638eb526893ed65e7a9",
   "brand_ext": "c00582dc63cf2c1f2e3e5a90a00c6d2b35d91b10a73e1e3e219c1405dda6aac4",
-  "label_maps": "8a849178d0e4ca0c6e4eff70facef171bd1d524e8f734417d6d25626a6347c4e",
+  "label_maps": "b194bf48df7901b2551633188f112c7ce9395ababba93568607bf33ad247aedc",
   "item_code_xwalk": "17b41ae063b30e26bbc71e25281e0c27028a30ad3027fae3c95870556fbf907e"
  },
  "label_map_files": [
@@ -1809,6 +1809,6 @@
    "visible_material.grained_leather": "1299ce710089"
   }
  },
- "pinned_at": "2026-12-11T04:31:43",
+ "pinned_at": "2026-12-11T08:28:55",
  "note": "TMD 쪽에서만 갱신(load_label_tables.py --pin). Trend 알림의 새 SHA 와 같은지 확인 후 커밋."
 }

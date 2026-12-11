@@ -136,9 +136,8 @@ build(
                     "원본으로 바꿀 때는 새 주소에 올리고 MEDIA_URL 만 바뀌며, 한번 공개한 주소는 지우지 않음(Brand 2026-12-07)"))]
     # 12/8 BRAND_RESPONSE_6 1절: 스타일 묶음 열. 허브 결정 = 두 열 다 노출, 행은 그대로(사본 행도 남김), 값은 원본 그대로.
     + [col("STYLE_GROUP_ID", src=(T, "STYLE_GROUP_ID"),
-           extra=("Brand 2026-12-08 추가. 스타일 수는 "
-                  "COUNT(DISTINCT COALESCE(STYLE_GROUP_ID, PRODUCT_ID)) 로 센다 — 이 뷰에 값이 빈 행이 122개(12/8) 있어 "
-                  "COUNT(DISTINCT STYLE_GROUP_ID) 만 쓰면 그만큼 적게 센다. 성별을 나눠 볼 때는 행(PRODUCT_ID)으로 센다")),
+           extra=("Brand 2026-12-08 추가. 스타일 수는 COUNT(DISTINCT STYLE_GROUP_ID) 로 센다 — "
+                  "이 뷰에 값이 빈 행은 0개다(12/11 확인). 성별을 나눠 볼 때는 행(PRODUCT_ID)으로 센다")),
        col("DUPLICATE_LISTING_OF", src=(T, "DUPLICATE_LISTING_OF"),
            extra=("값은 본 상품의 PRODUCT_URL(PRODUCT_ID 아님) — 본 상품과 조인은 PRODUCT_URL 로 한다. "
                   "12/8 Beneunder (AFF-Sale) 15행, 본 상품은 모두 이 뷰에 있고 STYLE_GROUP_ID 도 같다. "

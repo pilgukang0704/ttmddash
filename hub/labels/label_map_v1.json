@@ -1,0 +1,483 @@
+{
+  "label_map_id": "tmd_label_map_v1",
+  "version": 1,
+  "revision": "1.1 (2026-12-01: Trend 현재 기준표 기준으로 전환, DJ 후보 69개)",
+  "created": "2026-12-01",
+  "scope": {
+    "item_codes": [
+      "DJ"
+    ],
+    "axis": "design_type",
+    "note": "Trend 현재 기준표 DJ 후보 69개 전부 묶음 배정. 다른 아이템은 다음 버전에서 추가."
+  },
+  "ontology_contract": {
+    "path": "Trend_dashboard/data/taxonomy/fashion_design_ontology.json",
+    "ontology_sha256": "7f5f9069b07b3ce839db23dbbbb52a41d3db46ce03c660bdbaa7eeea63c696cf",
+    "dj_candidates_sha256": "56bb7f779a94ca7f6431f9a1a814ba60efc4f32dc3f37f7ab06719d65f87df63"
+  },
+  "decisions": [
+    "2026-12-01 사용자: 패딩 재킷과 롱패딩은 온톨로지 구성(jacket/coat 계열)대로 분리",
+    "2026-12-01 사용자: 경량 퀼팅 라이너는 패딩 재킷에 합침",
+    "허브 집계·공개 관문은 묶음 수준, 세부 Design Type은 참고용(세부 용어 재판정 일치 82.8%)"
+  ],
+  "groups": [
+    {
+      "group_key": "dj.padded_jacket",
+      "label_ko": "패딩 재킷",
+      "label_en": "Padded jacket",
+      "description": "짧은 패딩 재킷. 경량 퀼팅 라이너 포함(사용자 결정 12/1).",
+      "term_count": 2
+    },
+    {
+      "group_key": "dj.padded_coat",
+      "label_ko": "롱패딩",
+      "label_en": "Padded long coat",
+      "description": "칸이 나뉜 패딩 몸판의 긴 코트. 온톨로지 coat 계열 puffer_coat.",
+      "term_count": 1
+    },
+    {
+      "group_key": "dj.parka",
+      "label_ko": "파카·야상",
+      "label_en": "Parka / field coat",
+      "description": "후드·유틸리티 디테일의 파카, 피쉬테일, 밀리터리 코트. 겉감이 매끈한 충전 아우터 포함.",
+      "term_count": 4
+    },
+    {
+      "group_key": "dj.coat_shape",
+      "label_ko": "코트형",
+      "label_en": "Tailored coat shape",
+      "description": "칼라·라펠·단추 여밈 등 코트 구조. 충전재는 상품명·아이템 코드로 판단(맥·발마칸·카·오버·트렌치·더플 등).",
+      "term_count": 23
+    },
+    {
+      "group_key": "dj.jacket_shape",
+      "label_ko": "재킷형",
+      "label_en": "Casual jacket shape",
+      "description": "봄버·블루종·유틸리티·쉘·집업 등 패딩 칸이 드러나지 않는 짧은 재킷 구조.",
+      "term_count": 28
+    },
+    {
+      "group_key": "dj.other",
+      "label_ko": "기타",
+      "label_en": "Other",
+      "description": "정장·특수 구조. DJ에서 거의 나오지 않음, 관측되면 묶음 재검토.",
+      "term_count": 11
+    }
+  ],
+  "terms": [
+    {
+      "term_key": "design_type.jacket.puffer_jacket",
+      "term_label": "puffer jacket",
+      "group_key": "dj.padded_jacket",
+      "observed": true
+    },
+    {
+      "term_key": "design_type.jacket.quilted_liner_jacket",
+      "term_label": "Quilted Liner Jacket",
+      "group_key": "dj.padded_jacket",
+      "observed": true
+    },
+    {
+      "term_key": "design_type.coat.puffer_coat",
+      "term_label": "puffer coat",
+      "group_key": "dj.padded_coat",
+      "observed": true
+    },
+    {
+      "term_key": "design_type.coat.parka",
+      "term_label": "parka",
+      "group_key": "dj.parka",
+      "observed": true
+    },
+    {
+      "term_key": "design_type.coat.military_coat",
+      "term_label": "military coat",
+      "group_key": "dj.parka",
+      "observed": true
+    },
+    {
+      "term_key": "design_type.coat.fishtail_parka",
+      "term_label": "Fishtail Parka",
+      "group_key": "dj.parka",
+      "observed": true
+    },
+    {
+      "term_key": "design_type.coat.field_parka",
+      "term_label": "Field Parka",
+      "group_key": "dj.parka",
+      "observed": true
+    },
+    {
+      "term_key": "design_type.coat.mac_coat",
+      "term_label": "Mac Coat",
+      "group_key": "dj.coat_shape",
+      "observed": true
+    },
+    {
+      "term_key": "design_type.coat.balmacaan_coat",
+      "term_label": "Balmacaan Coat",
+      "group_key": "dj.coat_shape",
+      "observed": true
+    },
+    {
+      "term_key": "design_type.coat.overcoat",
+      "term_label": "Overcoat",
+      "group_key": "dj.coat_shape",
+      "observed": true
+    },
+    {
+      "term_key": "design_type.coat.topcoat",
+      "term_label": "Topcoat",
+      "group_key": "dj.coat_shape",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.coat.car_coat",
+      "term_label": "Car Coat",
+      "group_key": "dj.coat_shape",
+      "observed": true
+    },
+    {
+      "term_key": "design_type.coat.trench_coat",
+      "term_label": "trench coat",
+      "group_key": "dj.coat_shape",
+      "observed": true
+    },
+    {
+      "term_key": "design_type.coat.raincoat",
+      "term_label": "raincoat",
+      "group_key": "dj.coat_shape",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.coat.duffle_coat",
+      "term_label": "duffle coat",
+      "group_key": "dj.coat_shape",
+      "observed": true
+    },
+    {
+      "term_key": "design_type.coat.polo_coat",
+      "term_label": "Polo Coat",
+      "group_key": "dj.coat_shape",
+      "observed": true
+    },
+    {
+      "term_key": "design_type.coat.chesterfield_coat",
+      "term_label": "Chesterfield Coat",
+      "group_key": "dj.coat_shape",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.coat.pea_coat",
+      "term_label": "pea coat",
+      "group_key": "dj.coat_shape",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.coat.greatcoat",
+      "term_label": "Greatcoat",
+      "group_key": "dj.coat_shape",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.coat.wrap_coat",
+      "term_label": "wrap coat",
+      "group_key": "dj.coat_shape",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.coat.cocoon_coat",
+      "term_label": "Cocoon Coat",
+      "group_key": "dj.coat_shape",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.coat.dress_coat",
+      "term_label": "dress coat",
+      "group_key": "dj.coat_shape",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.coat.swing_coat",
+      "term_label": "swing coat",
+      "group_key": "dj.coat_shape",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.coat.cape_coat",
+      "term_label": "Cape Coat",
+      "group_key": "dj.coat_shape",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.coat.blanket_coat",
+      "term_label": "blanket coat",
+      "group_key": "dj.coat_shape",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.coat.duster_coat",
+      "term_label": "duster coat",
+      "group_key": "dj.coat_shape",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.coat.opera_coat",
+      "term_label": "Opera Coat",
+      "group_key": "dj.coat_shape",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.coat.shearling_coat",
+      "term_label": "shearling coat",
+      "group_key": "dj.coat_shape",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.coat.teddy_bear_coat",
+      "term_label": "teddy bear coat",
+      "group_key": "dj.coat_shape",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.coat.fur_coat",
+      "term_label": "Fur Coat",
+      "group_key": "dj.coat_shape",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.jacket.bomber_jacket",
+      "term_label": "bomber jacket",
+      "group_key": "dj.jacket_shape",
+      "observed": true
+    },
+    {
+      "term_key": "design_type.jacket.flight_jacket",
+      "term_label": "Flight Jacket",
+      "group_key": "dj.jacket_shape",
+      "observed": true
+    },
+    {
+      "term_key": "design_type.jacket.blouson_jacket",
+      "term_label": "Blouson Jacket",
+      "group_key": "dj.jacket_shape",
+      "observed": true
+    },
+    {
+      "term_key": "design_type.jacket.utility_jacket",
+      "term_label": "Utility Jacket",
+      "group_key": "dj.jacket_shape",
+      "observed": true
+    },
+    {
+      "term_key": "design_type.jacket.field_jacket",
+      "term_label": "Field Jacket",
+      "group_key": "dj.jacket_shape",
+      "observed": true
+    },
+    {
+      "term_key": "design_type.jacket.zip_front_jacket",
+      "term_label": "Zip-front Jacket",
+      "group_key": "dj.jacket_shape",
+      "observed": true
+    },
+    {
+      "term_key": "design_type.jacket.shell_jacket",
+      "term_label": "Shell Jacket",
+      "group_key": "dj.jacket_shape",
+      "observed": true
+    },
+    {
+      "term_key": "design_type.jacket.hood_zip_up",
+      "term_label": "Hood Zip-up",
+      "group_key": "dj.jacket_shape",
+      "observed": true
+    },
+    {
+      "term_key": "design_type.jacket.anorak",
+      "term_label": "anorak",
+      "group_key": "dj.jacket_shape",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.jacket.windbreaker",
+      "term_label": "windbreaker",
+      "group_key": "dj.jacket_shape",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.jacket.coach_jacket",
+      "term_label": "Coach Jacket",
+      "group_key": "dj.jacket_shape",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.jacket.track_jacket",
+      "term_label": "track jacket",
+      "group_key": "dj.jacket_shape",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.jacket.varsity_jacket",
+      "term_label": "varsity jacket",
+      "group_key": "dj.jacket_shape",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.jacket.harrington_jacket",
+      "term_label": "Harrington Jacket",
+      "group_key": "dj.jacket_shape",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.jacket.barn_jacket",
+      "term_label": "Barn Jacket",
+      "group_key": "dj.jacket_shape",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.jacket.chore_jacket",
+      "term_label": "Chore Jacket",
+      "group_key": "dj.jacket_shape",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.jacket.safari_jacket",
+      "term_label": "safari jacket",
+      "group_key": "dj.jacket_shape",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.jacket.classic_military_jacket",
+      "term_label": "classic military jacket",
+      "group_key": "dj.jacket_shape",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.jacket.trucker_jacket",
+      "term_label": "trucker jacket",
+      "group_key": "dj.jacket_shape",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.jacket.western_jacket",
+      "term_label": "Western Jacket",
+      "group_key": "dj.jacket_shape",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.jacket.biker_jacket",
+      "term_label": "biker jacket",
+      "group_key": "dj.jacket_shape",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.jacket.double_rider_jacket",
+      "term_label": "Double Rider Jacket",
+      "group_key": "dj.jacket_shape",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.jacket.cafe_racer_jacket",
+      "term_label": "Cafe Racer Jacket",
+      "group_key": "dj.jacket_shape",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.jacket.crop_jacket",
+      "term_label": "crop jacket",
+      "group_key": "dj.jacket_shape",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.jacket.pea_jacket",
+      "term_label": "pea jacket",
+      "group_key": "dj.jacket_shape",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.jacket.shirt_jacket",
+      "term_label": "Shirt Jacket",
+      "group_key": "dj.jacket_shape",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.coat.fur_jacket",
+      "term_label": "Fur Jacket",
+      "group_key": "dj.jacket_shape",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.jacket.wrap_jacket",
+      "term_label": "Wrap Jacket",
+      "group_key": "dj.jacket_shape",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.jacket.blazer",
+      "term_label": "blazer",
+      "group_key": "dj.other",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.jacket.bolero",
+      "term_label": "bolero",
+      "group_key": "dj.other",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.jacket.chanel_jacket",
+      "term_label": "chanel jacket",
+      "group_key": "dj.other",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.jacket.collarless_tweed_jacket",
+      "term_label": "Collarless Tweed Jacket",
+      "group_key": "dj.other",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.jacket.mao_jacket",
+      "term_label": "mao jacket",
+      "group_key": "dj.other",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.jacket.nehru_jacket",
+      "term_label": "nehru jacket",
+      "group_key": "dj.other",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.jacket.norfolk_jacket",
+      "term_label": "norfolk jacket",
+      "group_key": "dj.other",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.jacket.smoking_jacket",
+      "term_label": "Smoking Jacket",
+      "group_key": "dj.other",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.jacket.tuxedo_jacket",
+      "term_label": "tuxedo jacket",
+      "group_key": "dj.other",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.coat.kimono",
+      "term_label": "kimono",
+      "group_key": "dj.other",
+      "observed": false
+    },
+    {
+      "term_key": "design_type.coat.robe",
+      "term_label": "robe",
+      "group_key": "dj.other",
+      "observed": false
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+ "generated": "2026-12-07",
+ "source": "FNF.ORG_MLB_AX.V_BRAND_PRODUCT vs ONTOLOGY_TERM, LABEL_MAP",
+ "pairs": 265,
+ "rows": 8636,
+ "new_rows": 1077,
+ "pairs_not_in_term": 140,
+ "rows_not_in_term": 3268,
+ "pairs_in_term_unmapped": 125,
+ "rows_in_term_unmapped": 5368,
+ "brand_item_codes_missing_in_map": [
+  [
+   "SHOULDER BAG",
+   348
+  ],
+  [
+   "BN",
+   326
+  ],
+  [
+   "POUCH",
+   244
+  ],
+  [
+   "MASK",
+   37
+  ],
+  [
+   "CP",
+   1
+  ]
+ ],
+ "not_in_term_with_extension": 140,
+ "not_in_term_without_extension": []
+}

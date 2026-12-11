@@ -52,7 +52,7 @@ NEW_GROUPS = {
     "swimwear.swim_shorts": ("수영 반바지", "Swim shorts", "수영 반바지·재머."),
     "bag.pouch": ("파우치·케이스", "Pouch / case", "파우치·클립 파우치·여행 정리 파우치·노트북 슬리브·하드 케이스."),
     "bag.sport": ("운동 가방", "Sport bag", "골프백·라켓백·요가매트 가방·러닝 하이드레이션 베스트·신발 가방·보틀 캐리어."),
-    "bag_accessory.strap": ("가방 스트랩", "Bag strap", "따로 파는 가방 스트랩."),
+    "bag_accessory.strap": ("가방 스트랩·부품", "Bag strap / hardware", "따로 파는 가방 스트랩과 어깨 패드·체인·고리 같은 가방 부품(사용자 결정 12/11)."),
     "small_leather.wallet": ("지갑·카드지갑", "Wallet / card holder", "지갑·카드지갑·동전지갑·여권 지갑·소형 가죽 케이스."),
     "tech.phone": ("폰·디지털 액세서리", "Phone / tech accessory", "폰 케이스·그립·스트랩·암밴드·태블릿 케이스·무선 충전기."),
     "sport.equipment": ("운동 용품", "Sports equipment", "공·매트·보호대·밴드·등산 스틱·수영 용품 등 운동 도구."),
@@ -126,7 +126,7 @@ put("scarf_belt.belt", "scarf_belt.interchangeable_belt_buckle", "scarf_belt.int
 put("hair_accessory.clip", "hair_accessory.hair_clip")
 put("hair_accessory.band", "hair_accessory.hair_tie")
 put("bag_accessory.charm", "catalog_accessory.keyring", "bag_accessory.cord_slider_ornament")
-put("bag_accessory.strap", "bag_accessory.detachable_bag_strap")
+put("bag_accessory.strap", "bag_accessory.detachable_bag_strap", "bag_accessory.bag_hardware_accessory")  # 부품 = 스트랩 묶음(사용자 결정 12/11)
 put("mask.face", "catalog_accessory.face_mask")
 put("small_leather.wallet", "catalog_accessory.wallet", "catalog_accessory.card_holder", "catalog_accessory.coin_purse",
     "catalog_accessory.passport_holder", "catalog_accessory.small_leather_case", "catalog_accessory.phone_cardholder")
@@ -178,10 +178,10 @@ FAMILY_RULES = {
     "swimwear.full_body_wetsuit": "swimwear.rash_guard",    # wetsuit_top 과 같은 묶음
     "top_shirt.volleyball_jersey": "top_shirt.jersey",
     "vest.quilted_liner_vest": "vest.padded",               # 경량 퀼팅 라이너 = 패딩 묶음(사용자 결정 12/1, DJ 와 같은 원칙)
+    "coat.field_coat": "outer.parka",                       # 허벅지 길이 유틸리티 코트 = 파카·야상(Parka / field coat) 묶음. military_coat·field_parka 와 같은 묶음(Trend 12/11 사전 알림, 설치 전 준비)
 }
 # 억지로 넣지 않은 조합의 이유(미배정 목록에 같이 적는다)
 UNASSIGNED_WHY = {
-    "bag_accessory.bag_hardware_accessory": "가방 패드·조절 부품 — 키링·참도, 스트랩도 아님. 새 묶음 여부 결정 필요",
     "top_shirt.mock_layered_top": "레이어드처럼 보이게 만든 상의 — 티·셔츠·블라우스 어느 쪽인지 소재·구조로 갈림. 관측 후 결정",
 }
 
@@ -247,8 +247,11 @@ def main():
     def prefill_group(it, key):
         short = key.removeprefix("design_type.")
         if it == "DJ":
-            g = {"outer.jacket_shape": "dj.jacket_shape", "outer.padded_jacket": "dj.padded_jacket"}.get(rule(key))
-            return (g, "②") if g else (None, None)
+            if rule(key):
+                g = {"outer.jacket_shape": "dj.jacket_shape", "outer.padded_jacket": "dj.padded_jacket"}.get(rule(key))
+                return (g, "②") if g else (None, None)
+            g = {"outer.parka": "dj.parka"}.get(FAMILY_RULES.get(short))  # v1 dj.* 체계로 옮김(같은 묶음 구성)
+            return (g, "③ family") if g else (None, None)
         if rule(key):
             return rule(key), "①" if key in tgroup else "②"
         if short in FAMILY_RULES:
