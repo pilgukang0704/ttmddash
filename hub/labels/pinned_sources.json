@@ -1,10 +1,10 @@
 {
  "sha": {
-  "trend_ontology": "cbc931c430379df8e6975d57afd126d93b39367b32d86e63f62aa9d1b99f525e",
-  "trend_rules": "efdb5690532c3e9a2f1373b26ce8bf0bff7bd5692c380db944d58aea013fe0f0",
+  "trend_ontology": "06ad7d0bbe2a3e6ff0e3ad00f6c85d6005bd6c5c609bbdb92719cda03787c1e8",
+  "trend_rules": "b7cbaabbd77dfcc029e70c01391c4ae0e44e1d2be87380c15e984b59ddd9018d",
   "musinsa_v1": "db0a252edad68efb69492a0d0744f0a1d8925cf9ccf75638eb526893ed65e7a9",
   "brand_ext": "c00582dc63cf2c1f2e3e5a90a00c6d2b35d91b10a73e1e3e219c1405dda6aac4",
-  "label_maps": "b194bf48df7901b2551633188f112c7ce9395ababba93568607bf33ad247aedc",
+  "label_maps": "f3df941c0c59fcbb6aea9390d995ac487051285c0f2235f430f40236fd32d2f3",
   "item_code_xwalk": "17b41ae063b30e26bbc71e25281e0c27028a30ad3027fae3c95870556fbf907e"
  },
  "label_map_files": [
@@ -138,8 +138,9 @@
    "design_type.coat.chesterfield_coat": "3af541561a63",
    "design_type.coat.cocoon_coat": "aca2a17b41e5",
    "design_type.coat.dress_coat": "0a3fea5310e2",
-   "design_type.coat.duffle_coat": "7651709a6714",
+   "design_type.coat.duffle_coat": "ac8697350652",
    "design_type.coat.duster_coat": "91cc16cf5590",
+   "design_type.coat.field_coat": "0dbbdd6d1306",
    "design_type.coat.field_parka": "779db5482f8d",
    "design_type.coat.fishtail_parka": "b33e77e16adf",
    "design_type.coat.fur_coat": "1d7e35421514",
@@ -1809,6 +1810,6 @@
    "visible_material.grained_leather": "1299ce710089"
   }
  },
- "pinned_at": "2026-12-11T08:28:55",
+ "pinned_at": "2026-12-11T09:11:13",
  "note": "TMD 쪽에서만 갱신(load_label_tables.py --pin). Trend 알림의 새 SHA 와 같은지 확인 후 커밋."
 }

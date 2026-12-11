@@ -7,6 +7,7 @@
   "item_codes": [
    "BEANIE",
    "CHUNKY",
+   "CT",
    "DD",
    "DJ",
    "DK",
@@ -52,6 +53,7 @@
    "VT",
    "WINTER CAP",
    "WINTER SHOES",
+   "WJ",
    "WP",
    "WS"
   ],
@@ -71,7 +73,7 @@
  "prefill_sources": {
   "live": {
    "path": "Trend_dashboard\\data\\taxonomy\\fashion_design_ontology.json",
-   "sha256": "cbc931c430379df8e6975d57afd126d93b39367b32d86e63f62aa9d1b99f525e"
+   "sha256": "06ad7d0bbe2a3e6ff0e3ad00f6c85d6005bd6c5c609bbdb92719cda03787c1e8"
   },
   "v1": {
    "path": "Musinsa_rank\\data\\trend_contract_v1\\fashion_design_ontology.json",
@@ -168,6 +170,14 @@
    "label_ko": "패딩 재킷",
    "label_en": "Padded jacket",
    "description": "짧은 패딩 재킷. 경량 퀼팅 라이너 포함(사용자 결정 12/1).",
+   "new_in_v4": false,
+   "term_count": 1
+  },
+  {
+   "group_key": "dj.parka",
+   "label_ko": "파카·야상",
+   "label_en": "Parka / field coat",
+   "description": "후드·유틸리티 디테일의 파카, 피쉬테일, 밀리터리 코트. 겉감이 매끈한 충전 아우터 포함.",
    "new_in_v4": false,
    "term_count": 1
   },
@@ -360,6 +370,14 @@
    "label_ko": "패딩 재킷",
    "label_en": "Padded jacket",
    "description": "짧은 패딩 재킷. 경량 퀼팅 라이너 포함(사용자 결정 12/1).",
+   "new_in_v4": false,
+   "term_count": 1
+  },
+  {
+   "group_key": "outer.parka",
+   "label_ko": "파카·야상",
+   "label_en": "Parka / field coat",
+   "description": "후드·유틸리티 디테일의 파카, 피쉬테일, 밀리터리 코트. 겉감이 매끈한 충전 아우터 포함.",
    "new_in_v4": false,
    "term_count": 1
   },
@@ -3414,6 +3432,36 @@
    "prefill_rule": "③ family",
    "allowed_by": [
     "brand"
+   ]
+  },
+  {
+   "term_key": "design_type.coat.field_coat",
+   "term_label": "Field Coat",
+   "group_key": "dj.parka",
+   "observed": false,
+   "items": [
+    "DJ"
+   ],
+   "prefill_rule": "③ family",
+   "allowed_by": [
+    "live"
+   ]
+  },
+  {
+   "term_key": "design_type.coat.field_coat",
+   "term_label": "Field Coat",
+   "group_key": "outer.parka",
+   "observed": false,
+   "items": [
+    "CT",
+    "FD",
+    "JP",
+    "PD",
+    "WJ"
+   ],
+   "prefill_rule": "③ family",
+   "allowed_by": [
+    "live"
    ]
   },
   {
