@@ -266,7 +266,7 @@ def make_category(stem, part, acc, curated):
             match=next((r for r in selected_tm if r['sku']==ref['id'] and r['photo']==ref['photo'] and r['code']==ref['code']),None)
             if match and not any(p.get('sku')==match['sku'] for p in photos):
                 photos.append(dict(source='tmall',photo=match['photo'],sku=match['sku'],code=match['code'],
-                                   label=match['brand'],pos=match['pos'],date=match['end_at']))
+                                   label=match['brand'],pos=match['pos'],date=match['end_at'],fit=match.get('fit')))
     return result,red,selected_tm
 
 
@@ -283,6 +283,14 @@ def build(data, metas, acc, media):
     for stem,meta in metas.items():
         r=reports[stem]=make_category(stem,groups[meta],acc,media)[0]
         entry=focus.get(stem,{})
+        # A market comparison can cite our sales too. Do not reuse it across sales updates.
+        if entry.get('basis_sha256'):
+            layout=ROOT/'analysis'/'layout'/f'{stem}.json'
+            content=read(layout) if layout.exists() else read(ROOT/'analysis'/f'{stem}.json').get('layout',{})
+            brief=content.get('ui',{}).get('v47',{}).get('focus',{})
+            if (entry.get('as_of')!=brief.get('as_of') or
+                    entry['basis_sha256']!=hashlib.sha256(brief.get('basis','').encode()).hexdigest()):
+                continue
         if entry.get('source')==fingerprint(r):
             r['insight']=entry['insight']
     return reports

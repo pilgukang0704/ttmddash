@@ -268,13 +268,27 @@ def side(p, an, stem):
             f'<div class="grp">바로가기</div><div class="tb"><a href="index.html">전체 카테고리</a><a href="rounds/index.html">라운드별 기록</a></div></aside>')
 
 
-def page(stem, an, p):
+def page(stem, an, p, overview="", members=()):
+    menu = side(p, an, stem)
+    if overview and members:
+        menu = ('<button type="button" id="sideToggle" class="stg" aria-label="사이드바 접기">◀</button>'
+                '<aside class="side side2"><a class="brand" href="index.html" title="전체 카테고리" '
+                'style="display:block;text-decoration:none">MLB CATEGORY<b>AI 분석 보고서</b></a>'
+                + bs.side_html(stem, members)
+                + '<div class="foot"><a href="rounds/index.html">라운드별 기록 ↗</a>'
+                '<a href="index.html">전체 카테고리 ↗</a></div></aside>')
+    intro, market = overview if overview else ("", "")
     g = p["meta"]["group"]
     hl = an.get("top") or {}
     tops = ""
-    for key in ("SS", "FW"):
+    for key in (("FW", "SS") if overview else ("SS", "FW")):
         sk, rk, lab, nxt = SEASON_KEY[key]
         h = hl.get(key) or {}
+        if overview:
+            tops += (f'<div class="gx-hl"><div class="s">{lab} · {sk} 판매 → {rk} RAW → {nxt} 제안</div>'
+                     f'<p class="next">{E(h.get("next", ""))}</p>'
+                     f'<details class="brief-more"><summary>{sk} 판매 근거</summary><p>{E(h.get("now", ""))}</p></details></div>')
+            continue
         tops += (f'<div class="gx-hl"><div class="s">{lab} · {sk} 판매 → {rk} RAW → {nxt}</div><span class="k">지금 · {sk}{" (진행 중)" if sk == "26F" else ""}</span>'
                  f'<p>{E(h.get("now", ""))}</p><span class="k nx">다음 시즌 · {nxt}</span><p class="next">{E(h.get("next", ""))}</p></div>')
     ins = "".join(f'<div class="card"><b>{E(x.get("type", ""))}</b>{E(x.get("text", ""))}</div>' for x in an.get("insights") or [])
@@ -299,7 +313,7 @@ def page(stem, an, p):
         part(nx(), "c2", "비중 이동 — 판매 비중 vs RAW 구성 비중", "판매보다 구성이 큰 칸과 작은 칸은",
              shift_table(p, an, "SS") + shift_table(p, an, "FW")),
         part(nx(), "c3", "시장 비교 — 무신사 · 인스타 · 티몰", "시장에서 보이는 비중은 MLB 판매 비중과 같은가",
-             "".join(f'<h3 class="gx-h3">{SEASON_KEY[k][2]} — {SEASON_KEY[k][0]} 시즌 창</h3>' + market_table(p, k) + txt_list((mk.get(k) or {}).get("text"))
+             market + "".join(f'<h3 class="gx-h3">{SEASON_KEY[k][2]} — {SEASON_KEY[k][0]} 시즌 창</h3>' + market_table(p, k) + txt_list((mk.get(k) or {}).get("text"))
                      + endbox((mk.get(k) or {}).get("conclusion"), f"{SEASON_KEY[k][2]} 결론") + ev_list([e for t in (mk.get(k) or {}).get("text") or [] for e in t.get("evidence") or []]) for k in ("SS", "FW"))),
         part(nx(), "c4", gtxt(p, "always"), "구성 분석 없이 물량 · 판매율 · 이니셜/리오더만",
              always_table(p) + txt_list(ao.get("text")) + endbox(ao.get("conclusion")) + ev_list([e for t in ao.get("text") or [] for e in t.get("evidence") or []])
@@ -312,14 +326,15 @@ def page(stem, an, p):
     return f"""<!doctype html><html lang="ko" data-theme="light" style="color-scheme:light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{E(stem)} 카테고리 AI 시트 — {E(p["meta"]["name_ko"])} 그룹 개요</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<style>{bs.CSS}{GX_CSS}</style></head><body data-tab="t1">
-{side(p, an, stem)}
+<style>{bs.CSS}{GX_CSS}{(bs.BRIEF_CSS + OVERVIEW_CSS) if overview else ""}</style></head><body data-tab="t1" class="{'u47' if overview else ''}">
+{menu}
 <main>
 <nav class="cnav" aria-label="바로가기">{chips}</nav>
 <div class="mt mtr">26 판매 × 27 RAW 구성 × 시장 · 기준 {E(an.get("as_of", ""))} · 그룹 개요(하위 카테고리 사이 비중)</div>
 <div class="rhead"><div class="bc">ACC / {E(g)} / GROUP OVERVIEW · 26 판매 → 27 RAW 구성 → 다음 시즌(28S · 27F)</div>
 <h1><span class="cd">[GRP]</span> {E(GROUP_EN.get(g, g))}<small>{E(p["meta"]["name_ko"])} 그룹 개요</small></h1></div>
-<section class="rsec" id="top" style="margin-top:14px"><div class="sh"><span class="n">CONCLUSION</span><h2>지금 → 다음 시즌</h2><p>S/S · F/W 각각 한 줄 · 아래 분석의 결론</p></div>
+<section class="rsec" id="top" style="margin-top:0"><div class="sh"><span class="n">STRATEGY</span><h2 class="sx">27F · 28S</h2></div>
+{intro}
 <div class="gx-top">{tops}</div>{f'<div class="gx-ins">{ins}</div>' if ins else ""}{ev_list((hl.get("SS") or {}).get("evidence", []) + (hl.get("FW") or {}).get("evidence", []))}</section>
 {body}
 <section class="rsec apx" id="apx"><div class="sh"><span class="n">APPENDIX</span><h2>자료 한계 · 계산식</h2></div>
@@ -327,6 +342,37 @@ def page(stem, an, p):
 <details class="fold"><summary><span>계산식</span>차이 · 비율 · 합 {len(an.get("derived") or [])}개</summary><div class="gx-tw" style="box-shadow:none"><table class="gx-t"><thead><tr><th>이름</th><th>식</th><th>값</th></tr></thead><tbody>{der}</tbody></table></div></details>
 <p class="note">자료: {E(p["meta"].get("source", ""))} · 규칙: {E(p["meta"].get("rule", ""))} · 팩 생성 {E(p["meta"].get("built_at", ""))}</p></section>
 </main></body></html>"""
+
+
+OVERVIEW_CSS = """
+#ptH{background:#1d2a5b;color:#fff;font-weight:700;line-height:1.6}
+.brief-item{text-decoration:none;min-width:0}
+body.u47 .gx-hl{color:#1d2a5b;background:white}
+body.u47 .gx-hl .s{letter-spacing:.03em;color:#51607c;margin-bottom:10px}
+body.u47 .gx-hl p{color:#384660}
+body.u47 .gx-hl p.next{color:#192649}
+body.u47 #c3>.ph .pq{display:none}
+.mk-row{grid-template-columns:106px minmax(0,1fr)}
+.mk-row a{overflow-wrap:anywhere}
+.mk-panel{background:#fff;border-radius:18px}
+@media(max-width:640px){.mk-row{grid-template-columns:86px minmax(0,1fr)}}
+"""
+
+
+def write_overviews(out,items,markets):
+    from market_panel import GROUP_EXAMPLES, group_overview, COMPARE_CSS, COMPARE_JS
+    for stem in GROUP_EXAMPLES:
+        an = json.loads((ROOT / f"analysis/{stem}.json").read_text(encoding="utf-8"))
+        pack = json.loads((ROOT / f"packs/{stem}.json").read_text(encoding="utf-8"))
+        intro = group_overview(stem,pack,items,markets)
+        body = page(stem,an,pack,intro,items).replace("</head>", "<style>"+COMPARE_CSS+"</style></head>")
+        navigation = """<script>
+        if(matchMedia('(max-width:900px)').matches){
+          document.querySelector('nav.cnav').insertAdjacentHTML('afterbegin','<a class="ch" href="index.html">전체 목록</a>');
+        }
+        """ + bs.SIDE_TOGGLE_JS + bs.SIDE_NAV_JS + "</script>"
+        body = body.replace("</body>", navigation + bs.PCS_JS + bs.POLITE_JS + COMPARE_JS + "</body>")
+        (out / f"{stem}.html").write_text(body,encoding="utf-8")
 
 
 def main(stems):
