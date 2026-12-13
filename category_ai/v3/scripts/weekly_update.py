@@ -291,6 +291,9 @@ def main():
 
     # ⑥ 검사·화면
     if do("page"):
+        rc, _ = run([S / "market_signals.py", "--pull"], log)
+        if rc:
+            raise SystemExit("시장 자료 갱신 실패. 이전 화면을 보존합니다. run.log를 확인하세요.")
         for s in live:
             r = rows.setdefault(s, {})
             r["validate"] = parse_validate(run([S / "validate_analysis.py", s], log)[1])
