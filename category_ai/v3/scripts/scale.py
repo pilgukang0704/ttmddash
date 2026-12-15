@@ -469,6 +469,13 @@ def alloc_grow(sc, models_to, reg_models, cells_to):
             else:
                 val, how = 0, "⑤ 이 지역 판매·발주 이력 없음 — 0 (지역 모델 수를 cells.regions 로 주면 새 칸으로 계산)"
                 calc.update(idx=None, base=0, base_kind="–")
+            tr = ((ct.get("trial") or {}).get(reg)) if isinstance(ct.get("trial"), dict) else None
+            if tr and tr.get("sale") and tr.get("weeks") and tr.get("lead_weeks"):   # 12/14 사용자: 시험 모델은 작게 — 직전 같은 모델 그 지역 주당 판매 × 리드타임 주수까지만 이니셜, 팔리면 리오더
+                cap = tr["sale"] / tr["weeks"] * tr["lead_weeks"] * (tr.get("models") or 1)
+                if cap < val:
+                    how += f" → 시험 상한: 직전 같은 모델 판매 {tr['sale']:,.0f}pcs ÷ {tr['weeks']}주 × 리드타임 {tr['lead_weeks']}주" + (f" × {tr['models']}개" if (tr.get('models') or 1) > 1 else "")
+                    calc.update(trial_cap=_r(cap, 0), trial_from=tr.get("from"), before_trial=_r(val, 0))
+                    val = cap
             calc.update(how=how, vol=_r(val, 0))
             o = out.setdefault(v, {})
             cc = o.setdefault("cells", {}).setdefault(fit, {})
@@ -840,6 +847,13 @@ def alloc_acc(sc, models_to, reg_models, cells_to):
                 pm, pmd, pnx = per_model(v, fit)
                 val, how = pm * m, "④ 새 칸 — 모델 수 × min(같은 라이프스타일 모델당 권고 가운데값, 그 칸 다음 시즌 실제 이니셜 모델당)"
                 calc.update(base=_r(pm, 0), models=m, per_model_median=_r(pmd, 0), per_model_next=_r(pnx, 0) if pnx else None)
+            tr = ((ct.get("trial") or {}).get(reg)) if isinstance(ct.get("trial"), dict) else None
+            if tr and tr.get("sale") and tr.get("weeks") and tr.get("lead_weeks"):   # 12/14 사용자: 시험 모델은 작게 — 직전 같은 모델 그 지역 주당 판매 × 리드타임 주수까지만 이니셜, 팔리면 리오더
+                cap = tr["sale"] / tr["weeks"] * tr["lead_weeks"] * (tr.get("models") or 1)
+                if cap < val:
+                    how += f" → 시험 상한: 직전 같은 모델 판매 {tr['sale']:,.0f}pcs ÷ {tr['weeks']}주 × 리드타임 {tr['lead_weeks']}주" + (f" × {tr['models']}개" if (tr.get('models') or 1) > 1 else "")
+                    calc.update(trial_cap=_r(cap, 0), trial_from=tr.get("from"), before_trial=_r(val, 0))
+                    val = cap
             calc.update(how=how, vol=_r(val, 0))
             o = out.setdefault(v, {})
             cc = o.setdefault("cells", {}).setdefault(fit, {})

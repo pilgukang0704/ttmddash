@@ -726,6 +726,13 @@ function pol(v){ const t=v.trim(), a=t.replace(/^[▲▼■●◆]\s*/,''); if(M
 function fix(root){ const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>{const e=n.parentNode; return e&&e.closest&&e.closest('script,style,q,blockquote,.quote,.vq,.orig,.cn')?2:1;}}); let n; while(n=w.nextNode()){ const v=n.nodeValue; if(v.indexOf('다')<0) continue; const t=pol(v); if(t!==v) n.nodeValue=t; } }
 fix(document.body); new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(x=>{if(x.nodeType===1)fix(x);else if(x.nodeType===3&&x.parentNode)fix(x.parentNode)}))).observe(document.body,{childList:true,subtree:true});})();</script>"""  # 12/7 사용자: 화면 글 반말(~한다·~줄인다) → 존댓말, 판정 칩은 명사형
 
+OPEN_JS = r"""<script>(function(){const KEEP=/근거 숫자|사진|용어 사전|데이터 한계|출처|개 더 보기|모델 \d+개 보기|품번 \d+|원문|CSV|표 전체/;
+const OPENC=/(^|\s)(brief-more|sec-ev|u7full|u7vol|u7raw|sitd|fold|fold3|u45sc|nwd|scx)(\s|$)/, CLOSEC=/(^|\s)(p3img|rel|u7all|apx-in)(\s|$)/;
+const OPENT=/판단 근거|지역별 물량|이 결정에 걸린 제안|판매 근거|AI 판단|핵심 근거|이유|해석|자세히|비교|전략|계산|시나리오|선정 근거|선택 근거|검증 방법|세부 근거/;
+function go(root){(root.querySelectorAll?root.querySelectorAll('details'):[]).forEach(d=>{if(d.dataset.ao)return;d.dataset.ao=1;const s=((d.querySelector(':scope>summary')||{}).textContent||'').trim();
+if(KEEP.test(s)||CLOSEC.test(d.className))return; if(OPENC.test(d.className)||OPENT.test(s))d.open=true;});}
+go(document);new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(x=>{if(x.nodeType===1){if(x.tagName==='DETAILS')x.parentNode&&go(x.parentNode);else go(x);}}))).observe(document.body,{childList:true,subtree:true});})();</script>"""  # 12/14 사용자: 불필요한 숨김은 펼쳐 보이게 — 판단 이유·해석·지역 근거는 펼침, 근거 숫자 목록·사진·용어·출처는 접힘
+
 CSS = r"""
 :root{--bg:#f5f5f7;--card:#fff;--ink:#1d1d1f;--ink2:#6e6e73;--line:#e5e5ea;--blue:#0071e3;--hero:#000;--heroInk:#f5f5f7;
 --s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#f2a600;--s5:#ee7fac;--pos:#008a17;--neg:#d70015;--warn:#b25000;--chip:#f0f0f3}
@@ -2392,10 +2399,10 @@ details.sec-ev{margin:12px 0 0;background:#f6f7fa;border-radius:12px;padding:8px
    const row=(l,t)=>t?`<div class="p3l"><span>${l}</span><div>${esc(t)}</div></div>`:'';
    const g=(codes.length?`<div class="r3s">MLB 상품 (${esc(S)} 판매 · ${esc((((P.meta||{}).seasons||{}).base_label)||PL)} RAW)${mk.length?' · 시장 상품':''}</div>`:(mk.length?'<div class="r3s">시장 상품</div>':''))+`<div class="r3g">${codes.map(pcard).join('')}${mk.map(mcard).join('')}</div>`;
    const cf=c.confirm||{}, tl=c.trial?(/^시착/.test(cf.by||'')?'시착 후보':(/^수주/.test(cf.by||'')?'수주 확인 후보':(/^판매/.test(cf.by||'')?'판매 확인 후보':'시험 제안'))):'';
-   return `<div class="r3n" id="p3-${esc(x._k==='hero'&&x.part_cd?x.part_cd:'new'+ix)}"><div class="nh"><span class="p3st ${cls}">${c.raw_status==='신규 추가'?'RAW에 새로 추가':(c.raw_status==='사양 변경'?'RAW 모델 사양 변경':'RAW 모델 유지')}</span>${tl?`<span class="p3st try">${tl}</span>`:''}<span class="chip">${esc(x.lifestyle||'')}</span><span class="r3t">${esc(x.name||nm(x.part_cd)||x.part_cd||'')}</span>${x.count?`<b class="ct">${x.count}개</b>`:''}</div>
+   return `<div class="r3n" id="p3-${esc(x._k==='hero'&&x.part_cd?x.part_cd:'new'+ix)}"><div class="nh"><span class="p3st ${cls}">${c.raw_status==='신규 추가'?'RAW에 새로 추가':(c.raw_status==='사양 변경'?'RAW 모델 사양 변경':(c.raw_status==='판매 확인 후보'?'권고안 제외 · 판매 확인 후보':'RAW 모델 유지'))}</span>${tl?`<span class="p3st try">${tl}</span>`:''}<span class="chip">${esc(x.lifestyle||'')}</span><span class="r3t">${esc(x.name||nm(x.part_cd)||x.part_cd||'')}</span>${x.count?`<b class="ct">${x.count}개</b>`:''}</div>
     <div class="r3c"><div><div class="p3raw">${rl}</div>${x.labels?`<div class="lb">${esc(x.labels)}</div>`:''}${row('이어갈 실적',c.carry)}${row('현재 구성에 부족한 것',c.gap)}${row('바꿀 사양 · 검증',c.change)}${row('시장 자료가 받치는 사양',c.market)}${cf.by?row('확인 후 확정',[cf.by,cf.hold?'보류 조건: '+cf.hold:'',(cf.who||cf.when)?`${cf.when||''} ${cf.who||''}`.trim():''].filter(Boolean).join(' · ')):''}</div><details class="p3img"><summary>사진 · 시장 상품 보기</summary>${g}</details></div></div>`;};
   const grp=(t,f,note)=>{const L=CARD3.filter(f); return L.length?`<div class="h3" style="margin-top:14px">${t} <span class="note">${L.length}개${note?' · '+note:''}</span></div>${L.map(x=>one(x,NW.indexOf(NW.find(z=>z.name===x.name)))).join('')}`:''};
-  p3.innerHTML=`<div class="t3s">${grp(`${esc((((P.meta||{}).seasons||{}).base_label)||PL)} RAW에 새로 추가`,x=>x.card.raw_status==='신규 추가','모델 수 변화표의 추가와 같음')}${grp('RAW 모델 사양 변경',x=>x.card.raw_status==='사양 변경')}${grp('RAW 모델 유지 · 시험',x=>x.card.raw_status==='유지')}</div>`;
+  p3.innerHTML=`<div class="t3s">${grp(`${esc((((P.meta||{}).seasons||{}).base_label)||PL)} RAW에 새로 추가`,x=>x.card.raw_status==='신규 추가','모델 수 변화표의 추가와 같음')}${grp('RAW 모델 사양 변경',x=>x.card.raw_status==='사양 변경')}${grp('RAW 모델 유지 · 시험',x=>x.card.raw_status==='유지'||x.card.raw_status==='판매 확인 후보')}</div>`;
  } else if(p3&&(NW.length||HR.length)){
   const nw=NW.map(x=>{const mlb=[...new Set([...(x.products||[]),...(x.like?[x.like]:[]),...((x.why||'').match(CD)||[])])].filter(c=>P.styles[c]), mk=(x.cites||[]).filter(i=>(P.market||{})[i]);
    const g=(mlb.length?`<div class="r3s">MLB 닮은 상품(${esc(S)} 판매)${mk.length?' · 시장 상품':''}</div>`:(mk.length?'<div class="r3s">시장 상품</div>':''))+`<div class="r3g">${mlb.map(pcard).join('')}${mk.map(mcard).join('')}</div>`;
@@ -2796,7 +2803,8 @@ function run(){ const LY=A.layout||{}, U=LY.ui||(window.__U47?{}:null); if(!U) r
     return d;
   };
   const sum=(V.summary||[]).length?V.summary:(A.summary||[]).map(x=>x?.text).filter(Boolean);
-  const fresh=focus.as_of===(A.as_of||P.meta.sales_week)&&focus.decision&&focus.basis;
+  // 12/15: 맨 위 결론은 항상 '근거 때문에 결론' 헤드라인(layout.category.head) — 옛 짧은 focus.decision은 헤드라인이 없을 때만
+  const fresh=!LC.head&&focus.as_of===(A.as_of||P.meta.sales_week)&&focus.decision&&focus.basis;
   const decision=fresh?focus.decision:(LC.head||A.verdict?.do||sum[0]);
   const basis=fresh?focus.basis:sum.find(s=>s!==decision);
   if(H&&decision){
@@ -3826,7 +3834,7 @@ def main():
                 (OUT / f"{st}.html").write_text(page_v2(st, a, sp, stems, local=[s for s in stems if s in want or s.split("_")[0] in want]).replace("</body>", PCS_JS + acc_code_js(st) + POLITE_JS + "</body>"), encoding="utf-8")
                 print(f"[{st}] {OUT.name}/{st}.html (v2 시제품)")
                 continue
-            (OUT / f"{st}.html").write_text(ALI.sub("https://img.alicdn.com/bao/uploaded/", page(st, a, sp, stems).replace("</head>", (U47_GATE if ui47 else "") + "</head>", 1).replace("</body>", PCS_JS + acc_code_js(st) + (LS3_JS if (ls3 or a.get("layout")) else "") + (RESTRUCT_JS if (st in rs or "all" in rs or a.get("layout")) else "") + POLITE_JS + ("<script>window.__U47=1</script>" if ui47 else "") + (UI45_JS if ui45 else "") + compare_js + "</body>")), encoding="utf-8")   # 12/8 티몰 사진: http://g.search*.alicdn.com 은 https 페이지에서 https 로 바뀌어 열리지 않는다 → 같은 사진의 img.alicdn.com https 주소
+            (OUT / f"{st}.html").write_text(ALI.sub("https://img.alicdn.com/bao/uploaded/", page(st, a, sp, stems).replace("</head>", (U47_GATE if ui47 else "") + "</head>", 1).replace("</body>", PCS_JS + acc_code_js(st) + (LS3_JS if (ls3 or a.get("layout")) else "") + (RESTRUCT_JS if (st in rs or "all" in rs or a.get("layout")) else "") + POLITE_JS + (OPEN_JS if ui47 else "") + ("<script>window.__U47=1</script>" if ui47 else "") + (UI45_JS if ui45 else "") + compare_js + "</body>")), encoding="utf-8")   # 12/8 티몰 사진: http://g.search*.alicdn.com 은 https 페이지에서 https 로 바뀌어 열리지 않는다 → 같은 사진의 img.alicdn.com https 주소
             print(f"[{st}] {OUT.name}/{st}.html")
         try:
             _pl = ((plan_alloc_v2(p, a, st) if acc_v2_of(p) else plan_alloc(p, a)).get("life") or {}).get("_plan") or {}

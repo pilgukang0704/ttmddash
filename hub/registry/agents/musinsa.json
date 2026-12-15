@@ -8,11 +8,10 @@
   "cadence": "weekly",
   "schedule": "월 06:50",
   "task": "Musinsa_rank_weekly",
-  "host": "Cloudflare",
+  "host": "S3",
   "url": {
-    "type": "log_hash",
-    "log": "Musinsa_rank/log/weekly_run.log",
-    "project": "mlbmusinsarank"
+    "type": "fixed",
+    "value": "https://static-dashff.fnf.co.kr/mlb_ax/musinsa_rank/site/index.html"
   },
   "freshness": {
     "log": "Musinsa_rank/log/weekly_run.log"

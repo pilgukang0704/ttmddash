@@ -24,7 +24,7 @@ LINKS = {
     'red': 'https://static-dashff.fnf.co.kr/mlb_ax/rednote_dashboard/site/index.html',
     'ig': 'https://static-dashff.fnf.co.kr/mlb_ax/trend_dashboard/site/index.html',
     'tmall': 'https://static-dashff.fnf.co.kr/mlb_ax/tmall_rank/index.html',
-    'musinsa': 'https://mlbmusinsarank.pages.dev/',
+    'musinsa': 'https://static-dashff.fnf.co.kr/mlb_ax/musinsa_rank/site/index.html',
     'brand': 'https://static-dashff.fnf.co.kr/mlb_ax/brand_crawling/site/index.html',
 }
 

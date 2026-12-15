@@ -372,6 +372,18 @@ def load_layout(item, an):
     return an
 
 
+REASON_RE = re.compile(r"(때문에|라서|여서|해서|아서|어서|려서|져서|워서|와서|돼서|해져서|므로|으니|기에|이라|았고|었고|였고|만큼|인데|는데|은데|지만|면서)")
+def reason_first(p, t, errs, warns, hard=True):
+    """12/14 사용자: 헤드라인 = '어떠한 이유 때문에 이렇게 해야 한다' — 이유(근거)가 먼저, 결론(행동)이 뒤. '결론 — 이유' 금지."""
+    t = str(t or "").strip()
+    if not t:
+        return
+    out = errs if hard else warns
+    if re.search(r"니다\s*[—–-]\s", t):
+        out.append(f"{p}: '결론 — 이유' 순서 — 이유를 앞에, 결론을 뒤에(‘…라서/때문에 …합니다’): {t[:50]}")
+    elif not REASON_RE.search(t):
+        out.append(f"{p}: 이유가 없는 결론 — ‘[근거] 때문에/라서 [행동]합니다’ 한 문장으로: {t[:50]}")
+
 def _layout_checks(an, errs, warns):
     """12/7 보고서 공통 틀: 섹션 = 헤드라인(결론 한 문장) → 설명(2~4문장, 마지막 = 그래서) → 포인트(0~5) → 그림·근거(코드가 붙임)."""
     L = an.get("layout")
@@ -390,8 +402,12 @@ def _layout_checks(an, errs, warns):
             head, desc, pts = str(x.get("head") or ""), str(x.get("desc") or ""), x.get("points") or []
             if not head:
                 errs.append(f"{p}: head(결론 한 문장) 없음")
-            elif len(head) > 75:
-                warns.append(f"{p}.head {len(head)}자 — 75자 안으로(한 줄 결론)")
+            elif len(head) > 100:
+                warns.append(f"{p}.head {len(head)}자 — 100자 안으로(이유 → 결론 한 문장)")
+            if head and (part == "plan" or (part == "dna" and i == 1)):
+                reason_first(f"{p}.head", head, errs, warns)
+            elif head:
+                reason_first(f"{p}.head", head, errs, warns, hard=False)
             if not desc:
                 errs.append(f"{p}: desc(설명) 없음")
             else:
@@ -427,8 +443,14 @@ def _category_checks(an, errs, warns):
     head, desc = str(C.get("head") or ""), str(C.get("desc") or "")
     if not head:
         errs.append("layout.category.head 없음")
-    elif len(head) > 80:
-        errs.append(f"layout.category.head {len(head)}자 — 80자 안(구성 전략 한 문장)")
+    elif len(head) > 110:
+        errs.append(f"layout.category.head {len(head)}자 — 110자 안(이유 → 구성 전략 한 문장)")
+    reason_first("layout.category.head", head, errs, warns)
+    reason_first("plan_top.headline", (an.get("plan_top") or {}).get("headline"), errs, warns)
+    reason_first("headline", an.get("headline"), errs, warns)
+    for _ls, _x in (((an.get("layout") or {}).get("ui") or {}).get("v47") or {}).get("life", {}).items() if isinstance((((an.get("layout") or {}).get("ui") or {}).get("v47") or {}).get("life"), dict) else []:
+        if isinstance(_x, dict) and _x.get("head"):
+            reason_first(f"layout.ui.v47.life.{_ls}.head", _x["head"], errs, warns)
     if re.search(r"pcs|물량|입고", head):
         errs.append("layout.category.head: 물량·입고로 시작하지 않는다 — 상품 구성 전략(어느 칸을 키우고 어느 칸을 고치나)")
     ss = [t for t in re.split(r"(?<=다\.)\s+", desc.strip()) if t]
@@ -1369,7 +1391,7 @@ def validate(item):
                 errs.append(f"plan_top: '신규 추가' {_n_add}개 ≠ 모델 수 변화표 추가 {_add}개 — RAW에 이미 있는 모델을 신규로 쓰지 않기")
             for i_, x in enumerate(NW + HR):
                 c_ = x.get("card") or {}
-                if c_ and c_.get("raw_status") not in ("신규 추가", "사양 변경", "유지"):
+                if c_ and c_.get("raw_status") not in ("신규 추가", "사양 변경", "유지", "판매 확인 후보"):
                     errs.append(f"plan_top 카드 {i_}: raw_status 는 신규 추가·사양 변경·유지 중 하나")
                 if c_ and not all(c_.get(k) for k in ("carry", "gap", "change")):
                     errs.append(f"plan_top 카드 {i_}: carry·gap·change 세 줄이 모두 필요")
