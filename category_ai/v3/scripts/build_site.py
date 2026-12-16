@@ -763,11 +763,26 @@ function rp(v){let t=v;for(const [a,b] of MAP){if(t.indexOf(a)>=0)t=t.split(a).j
 function fix(root){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>{const e=n.parentNode;return e&&e.closest&&e.closest('script,style,q,blockquote,.quote,.vq,.orig,.cn')?2:1;}});let n;while(n=w.nextNode()){const v=n.nodeValue;if(v.indexOf('RAW')<0&&v.indexOf('현재 구성')<0&&v.indexOf('27S')<0)continue;const t=rp(v);if(t!==v)n.nodeValue=t;}}
 fix(document.body);document.title=rp(document.title);new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(x=>{if(x.nodeType===1)fix(x);else if(x.nodeType===3&&x.parentNode)fix(x.parentNode)}))).observe(document.body,{childList:true,subtree:true});})();</script>"""  # 12/15 사용자: S/S 27S는 발주까지 끝난 결과 — 화면 라벨 '27S RAW 현재 구성' → '27S 발주 결과'(F/W 27F RAW 는 그대로)
 
+# 12/17 사용자: 이미 공개해 둔 발표본(Codex 작성, presentations/ 에 올라가 있음)도 대시보드 맨 위에 다시 보이게 한다.
+LEGACY_DECKS = {
+    "JP_28S": ("<style>#jpPresent{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px 22px;padding:15px 18px;margin:10px 0 17px;"
+               "border:1px solid #d2e3df;border-left:4px solid #19695d;background:#f2f7f6;color:#1b3840;border-radius:5px;word-break:keep-all;line-height:1.5}"
+               "#jpPresent strong{font-size:17px;font-weight:720}#jpPresent small{display:block;color:#425a60;font-size:14px;margin-top:3px}"
+               "#jpPresent div:first-child{flex:1 1 425px}#jpPresent div:last-child{display:flex;gap:8px;flex-wrap:wrap}"
+               "#jpPresent a{display:inline-block;text-decoration:none;padding:9px 14px;border-radius:4px;background:#fff;color:#224852;border:1px solid #b9ceca;white-space:nowrap;font-size:15px;font-weight:640}"
+               "#jpPresent a:first-child{background:#164d48;color:#fff;border-color:#164d48}</style>"
+               '<section id="jpPresent" aria-label="28S 점퍼 발표 자료"><div><strong>28S 점퍼 발표본</strong>'
+               "<small>27S 26개에서 이 페이지 제안은 3개를 제외하고 2개를 추가해 25개입니다. 별도 발표안(V9)은 2개를 통합하고 다른 신규 2개를 검토해 26개입니다.</small></div>"
+               '<div><a href="presentations/JP_28S_v9.html?present=1" target="_blank" rel="noopener">V9 수정 발표본 ↗</a>'
+               '<a href="presentations/JP_28S_v8.html?present=1" target="_blank" rel="noopener">V8 원본 ↗</a></div></section>'),
+}
+
+
 def deck_entry(st, OUT):
     """12/16 발표본 진입 버튼: site_deck/<st>.html 이 있으면 OUT/presentations/ 로 복사하고 버튼 HTML 을 돌려준다."""
     src = ROOT / "site_deck" / f"{st}.html"
     if not src.exists():
-        return ""
+        return LEGACY_DECKS.get(st, "")
     (OUT / "presentations").mkdir(exist_ok=True)
     shutil.copyfile(src, OUT / "presentations" / f"{st}.html")
     dk = ROOT / "analysis" / "deck" / f"{st}.json"
