@@ -74,7 +74,7 @@ def main():
                 if not isinstance(c, dict) or not c.get("vol"):
                     continue
                 if (c.get("n") or 0) == 0 and not c.get("trial_cap") and "④" in (c.get("how") or ""):
-                    warns.append(f"{st}: 새 칸 {name} {reg} {c['vol']:,.0f}pcs — 시험이면 trial 상한 근거 필요")
+                    warns.append(f"{st}: 판매 이력 없는 라벨 조합 {name} {reg} {c['vol']:,.0f}pcs — 시험이면 trial 상한 근거 필요")
         html = os.path.join(ROOT, "site_round", f"{st}.html")
         if total and os.path.exists(html):
             s = open(html, encoding="utf-8").read()
@@ -95,6 +95,17 @@ def main():
         print("  △", w)
     for e in errs:
         print("  ✗", e)
+    # 7. 문장 명확성 (12/16, agent/WRITING_STANDARD.md): 금지 표현 · 화면 코드 고정 문구
+    import clarity_check as CC
+    ccn = 0
+    for st in stems:
+        e, _ = CC.check_stem(st, "site_round")
+        ccn += len(e)
+        errs += [f"[문장] {x[:160]}" for x in e[:5]]
+    code = CC.check_code()
+    errs += [f"[문장·화면 코드] {x}" for x in code]
+    if ccn > 5 * len(stems):
+        warns.append(f"[문장] 금지 표현 총 {ccn}건 — scripts/clarity_check.py --stem 으로 전체 목록")
     print(f"[check_feedback] {len(stems)}페이지 · 오류 {len(errs)} · 경고 {len(warns)}")
     sys.exit(1 if errs else 0)
 

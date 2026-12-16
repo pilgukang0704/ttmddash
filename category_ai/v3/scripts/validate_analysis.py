@@ -1618,8 +1618,8 @@ def validate(item):
         for _o in _al.values():   # 3-W 칸 계산의 출발 물량(27S 발주·26S 입고·모델당 발주)
             for _cr in ((_o or {}).get("cells") or {}).values() if isinstance(_o, dict) else []:
                 for _cc in (_cr.get("calc") or {}).values():
-                    for _k in ("base", "ord27", "stor26", "vol"):
-                        if _cc.get(_k):
+                    for _k in ("base", "ord27", "stor26", "vol", "per_model", "per_model_median", "per_model_next"):   # 12/16: scale 결과의 모델당 물량도 계산식 값(문장에 쓸 수 있게)
+                        if isinstance(_cc.get(_k), (int, float)) and _cc.get(_k):
                             allowed_v.add(round(_cc[_k]))
     try:   # 결정 선택지별 물량(화면 코드와 같은 계산)도 계산식 값
         _spb = _ilu.spec_from_file_location("bs_mod", ROOT / "scripts" / "build_site.py"); _bs = _ilu.module_from_spec(_spb); _spb.loader.exec_module(_bs)

@@ -413,7 +413,7 @@ def alloc_v2(pack, stem, v2=None, cells=None, compare=True):
             if not m:
                 o.update(vol=0, how="기획 모델 0 → 0" + (" (호조 칸인데 빠짐 — 확인 필요)" if g and g["class"] == "호조" else ""))
             elif not n:
-                o.update(vol=_r(m * lmed, 0), per_model=_r(lmed, 0), how=f"새 칸 — 기획 모델 수 × {lname} 모델당 물량의 가운데값")
+                o.update(vol=_r(m * lmed, 0), per_model=_r(lmed, 0), how=f"판매 이력 없는 라벨 조합 — 기획 모델 수 × {lname} 모델당 물량의 가운데값")
             else:
                 b = base_of(g)
                 o.update({k2: v for k2, v in b.items() if k2 != "base"})

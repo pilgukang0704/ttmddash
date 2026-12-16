@@ -23,7 +23,7 @@ SINGLE_RULE = True   # R18: 판매 시즌 모델 1개 칸은 배수를 신호로
 MIN_STOR = 1000   # 3-W: 칸 배수를 쓰는 최소 표본(그 지역 26S 입고 장수)
 NEW_DEPTH_RULE = True   # R26: 늘린 모델·새 칸 = 모델당 평균 × (모델당 중앙값 ÷ 평균, 1배 상한), 이력 없는 라이프스타일 = 다른 지역 같은 라이프스타일 깊이(False 면 R25 계산)
 MIN_DEPTH_N = 3   # 라이프스타일 깊이 비율을 쓰는 최소 모델 수(미만이면 지역 전체 비율)
-STRONG_START_RULE = True   # R27(12/6 사용자): 잘 팔린 칸의 출발 물량 = max(기준 발주, 판매 시즌 입고)는 판매율 배수 STRONG_IDX 이상인 칸만, 1~STRONG_IDX 칸은 기준 발주에서 출발(False 면 R26 계산)
+STRONG_START_RULE = True   # R27(12/6 사용자): 판매율 평균 이상 라벨 조합의 출발 물량 = max(기준 발주, 판매 시즌 입고)는 판매율 배수 STRONG_IDX 이상인 칸만, 1~STRONG_IDX 칸은 기준 발주에서 출발(False 면 R26 계산)
 STRONG_IDX = 1.10
 ONE_CELL_LY_RULE = True   # R30: 판매 칸이 하나뿐인 지역은 지역 평균 대신 그 지역 전년 마감 판매율과 비교
 
@@ -207,7 +207,7 @@ def scale(pack):
     vb = sum(kc(x) for x in lifes)
     for x in lifes:
         x["vol_base_share"] = _r(kc(x) / vb * 100) if vb else None  # 한국+중국 기준 물량 비중
-    # 3-V: 잘 팔린 칸 점검 — 라이프스타일 × 핏 칸마다 판매 시즌 수요(판매 ÷ 목표 판매율)와 기준 구성(RAW) 발주 비교
+    # 3-V: 판매율 평균 이상 라벨 조합 점검 — 라이프스타일 × 핏 칸마다 판매 시즌 수요(판매 ÷ 목표 판매율)와 기준 구성(RAW) 발주 비교
     CAX = cell_axis(pack)
     ck = lambda s: (life(s), (s.get("labels") or {}).get(CAX) or "TBA")
     cells = {}
@@ -251,17 +251,17 @@ def scale(pack):
             c["demand_kc"] = _r(sum(((c.get("reg") or {}).get(r) or {}).get("demand") or 0 for r in REGS), 0)
             k = (c.get("ord_kc") or 0) / c["demand_kc"] if c["demand_kc"] else None   # 한국+중국 발주 ÷ 한국+중국 수요
             c["ord_vs_demand"] = _r(k, 2)
-            c["verdict"] = ("판매 이력 없는 새 칸" if not c["n_cy"] else ("RAW에서 뺀 칸" if not c["n_base"] else
-                            ("수요보다 많이 실음" if k >= 1.2 else (("수요보다 덜 실음 — 늘릴 후보" if c["hit"] else "수요보다 덜 실음(평균 아래 칸)") if k <= 0.8 else "수요만큼 실음"))))
+            c["verdict"] = ("판매 이력 없는 라벨 조합" if not c["n_cy"] else ("RAW에서 뺀 라벨 조합" if not c["n_base"] else
+                            ("수요보다 많이 실음" if k >= 1.2 else (("수요보다 덜 실음 — 늘릴 후보" if c["hit"] else "수요보다 덜 실음(판매율 평균 이하 라벨 조합)") if k <= 0.8 else "수요만큼 실음"))))
         else:
             c["ord_base"] = None
-            c["verdict"] = ("판매 이력 없는 새 칸" if not c["n_cy"] else ("RAW에서 뺀 칸" if not c["n_base"] else
-                            ("잘 팔린 칸 — RAW 모델 수 확인" if c["hit"] else "평균 아래 칸")))
+            c["verdict"] = ("판매 이력 없는 라벨 조합" if not c["n_cy"] else ("RAW에서 뺀 라벨 조합" if not c["n_base"] else
+                            ("판매율 평균 이상 라벨 조합 — RAW 모델 수 확인" if c["hit"] else "판매율 평균 이하 라벨 조합")))
         out_cells.append(c)
     out_cells.sort(key=lambda c: (-(c["sale_cy"] or 0), -(c["ord_base"] or 0)))
     cat["cells"] = dict(rule=(f"수요 = {se.get('sales')} 판매" + ("" if closed else "(예상 마감)") + f" ÷ 지역 목표 판매율({se.get('ly')} 마감 — 한국 {cat['regions']['KOR']['target_st']}%·중국 {cat['regions']['CHN']['target_st']}%), 한국+중국 합 — {se.get('sales')}만큼 팔고 판매율을 {se.get('ly')} 마감 수준으로 둘 때 필요한 물량(큰 전략 물량과 같은 계산). "
                               + (f"{B} 발주(한국+중국) ÷ 수요: 1.2배 이상 '수요보다 많이 실음', 0.8배 이하 '덜 실음 — 늘릴 후보'" if ready else f"{B} RAW 발주 전이라 모델 수만 비교")
-                              + f". 잘 팔린 칸 = {se.get('sales')} 판매율이 아이템 평균({avg_}%) 이상"), avg_st=avg_, rows=out_cells)
+                              + f". 판매율 평균 이상 라벨 조합 = {se.get('sales')} 판매율이 아이템 평균({avg_}%) 이상"), avg_st=avg_, rows=out_cells)
     hits = {"cy": {"TTL": _hits(cy, "stor", "sale")}, "ly": {"TTL": _hits(ly, "cl_stor", "cl_sale")}}
     for reg in REGS:
         hits["cy"][reg] = _hits(cy, "stor", "sale", reg)
@@ -346,12 +346,12 @@ def alloc_cells(sc, models_to, reg_models, cells_to):
 def alloc_grow(sc, models_to, reg_models, cells_to):
     """3-W 판매 극대화 배분(R10, R12 보완). 지역(한국·중국)마다 칸(라이프스타일 × 핏)별로:
       배수 = 칸 판매율(진행 중이면 예상 마감, 100% 상한) ÷ 지역 평균 판매율
-      출발 물량 = 기준 발주(S/S) — 잘 팔린 칸은 판매 시즌 입고와 큰 쪽, 발주 전(F/W)이면 판매 시즌 입고
-      ① 잘 팔린 칸(배수 ≥ 1): 출발 × 배수 (모델을 줄여도 유지)        ② 평균 아래 칸: 출발 × 배수 × (모델을 줄이면 계획÷기준)
+      출발 물량 = 기준 발주(S/S) — 판매율 평균 이상 라벨 조합은 판매 시즌 입고와 큰 쪽, 발주 전(F/W)이면 판매 시즌 입고
+      ① 판매율 평균 이상 라벨 조합(배수 ≥ 1): 출발 × 배수 (모델을 줄여도 유지)        ② 판매율 평균 이하 라벨 조합: 출발 × 배수 × (모델을 줄이면 계획÷기준)
       ⑥ 표본 작음(지역 입고 1,000장 미만): 배수 없이 출발 × (모델을 줄이면 계획÷기준)
       늘린 모델(①②⑥): + 늘린 모델 수 × 라이프스타일 모델당 평균 출발 × min(1, 칸 배수)
-      ③ 판매 이력 없는 칸(기준 발주 있음): 발주 × (줄이면 계획÷기준) + 늘린 모델 × 모델당 평균 × min(1, 라이프스타일 배수)
-      ④ 새 칸·발주 전 판매 이력 없는 칸: 모델당 평균 × min(1, 라이프스타일 배수) × 모델 수     ⑤ 그 지역 이력 없음·모델 0: 0
+      ③ 판매 이력 없는 라벨 조합(기준 발주 있음): 발주 × (줄이면 계획÷기준) + 늘린 모델 × 모델당 평균 × min(1, 라이프스타일 배수)
+      ④ 새 라벨 조합·발주 전 판매 이력 없는 라벨 조합: 모델당 평균 × min(1, 라이프스타일 배수) × 모델 수     ⑤ 그 지역 이력 없음·모델 0: 0
       R26: 늘린 모델·③④의 '모델당 평균'은 × 깊이 비율(그 지역·라이프스타일 판매 시즌 모델당 입고 중앙값 ÷ 평균, 1배 상한, 모델 3개 미만이면 지역 전체),
       그 지역에 이력 없는 라이프스타일의 모델당 = 다른 지역 같은 라이프스타일 모델당 × (이 지역 ÷ 다른 지역 모델당 평균).
       동남아 등 = 기준 동남아 × (한국+중국 계획 ÷ 기준). 시장 성장은 곱하지 않는다(참고)."""
@@ -434,11 +434,11 @@ def alloc_grow(sc, models_to, reg_models, cells_to):
                     base, kind = o27, f"{B_} 발주"
                 else:
                     base, kind = (o27, f"{B_} 발주") if (ready and o27 > 0) else (stor, f"{S_} 입고")
-                # 잘 팔린 칸에 모델을 더 넣으면 늘린 모델도 같은 깊이로 싣는다: × max(1, 28S 모델 ÷ 출발 물량의 모델 수)
+                # 판매율 평균 이상 라벨 조합에 모델을 더 넣으면 늘린 모델도 같은 깊이로 싣는다: × max(1, 28S 모델 ÷ 출발 물량의 모델 수)
                 nref = ((g.get("n_base") if kind == f"{B_} 발주" else g.get("n")) or 0) if mr is not None else (((c.get("n_base") if kind == f"{B_} 발주" else c.get("n_cy")) or 0) if c else 0)
-                # 모델 수 반영: 잘 팔린 칸은 늘릴 때만(줄여도 물량 유지), 그 밖의 칸(평균 아래·표본 작음)은 줄인 만큼 줄인다
+                # 모델 수 반영: 판매율 평균 이상 라벨 조합은 늘릴 때만(줄여도 물량 유지), 그 밖의 라벨 조합(평균 아래·표본 작음)은 줄인 만큼 줄인다
                 # R12: 모델을 늘리면 늘린 모델은 같은 라이프스타일 평균 모델당 물량만(검증 안 된 신규에 잘 팔린 배수를 곱하지 않는다 — 재고 효율),
-                #      모델을 줄이면(잘 팔린 칸 제외) 줄인 비율만큼 줄인다
+                #      모델을 줄이면(판매율 평균 이상 라벨 조합 제외) 줄인 비율만큼 줄인다
                 pm_ = per_model_new(v)
                 extra = max(0, m - nref) if nref else 0
                 shrink = (m / nref) if (nref and m < nref and (small or single or idx < 1)) else 1.0
@@ -447,24 +447,24 @@ def alloc_grow(sc, models_to, reg_models, cells_to):
                 mf = shrink if shrink < 1 else (1 + extra * pm_ * dq / (base * idx) if base * idx else 1.0)
                 how = (("⑥ 표본 작음(입고 1,000장 미만) — 출발 물량" + (" + 늘린 모델 × 라이프스타일 모델당 평균" if extra else (" × 모델 줄임" if shrink < 1 else " 유지"))) if small else
                        (f"⑦ 판매 시즌 모델 1개 칸 — 배수 없이 출발 물량(판매율 배수 {raw_idx:.2f}는 신호로만)" + (" + 늘린 모델 × 라이프스타일 모델당 평균" if extra else (" × 모델 줄임" if shrink < 1 else " 유지"))) if single else
-                       ("① 잘 팔린 칸 — 출발 물량 × 배수" + (" + 늘린 모델 × 라이프스타일 모델당 평균" if extra else "") if idx >= 1 else
-                        "② 평균 아래 칸 — 출발 물량 × 배수" + (" × 모델 줄임" if shrink < 1 else (" + 늘린 모델 × 라이프스타일 모델당 평균" if extra else ""))))
+                       ("① 판매율 평균 이상 라벨 조합 — 출발 물량 × 배수" + (" + 늘린 모델 × 라이프스타일 모델당 평균" if extra else "") if idx >= 1 else
+                        "② 판매율 평균 이하 라벨 조합 — 출발 물량 × 배수" + (" × 모델 줄임" if shrink < 1 else (" + 늘린 모델 × 라이프스타일 모델당 평균" if extra else ""))))
                 calc.update(extra_models=extra or None, per_model=_r(pm_ * dq, 0) if extra else None, depth=_r(depth(v), 2) if (extra and depth(v) < 1) else None)
                 calc.update(idx=None if (small or single) else _r(idx, 2), signal_idx=_r(raw_idx, 2) if single else None, base=_r(base, 0), base_kind=kind, models_factor=_r(mf, 2) if mf != 1 else None, nref=nref)
             elif o27 > 0:
                 nb_ = g.get("n_base") or 0
-                mf = min(1.0, m / nb_) if nb_ else 1.0   # 판매 이력 없는 칸: 모델을 줄이면 그만큼 줄이고, 늘리면 늘린 모델 × 라이프스타일 모델당 평균
+                mf = min(1.0, m / nb_) if nb_ else 1.0   # 판매 이력 없는 라벨 조합: 모델을 줄이면 그만큼 줄이고, 늘리면 늘린 모델 × 라이프스타일 모델당 평균
                 ex_ = max(0, m - nb_) if nb_ else 0
                 val, how = o27 * mf + ex_ * (per_model_new(v) * lidx(v) if ex_ else 0), f"③ 판매 이력 없음 — {B_} 발주 유지" + (" × 모델 줄임" if mf < 1 else (" + 늘린 모델 × 라이프스타일 모델당 평균" if ex_ else ""))
                 calc.update(idx=None, base=_r(o27, 0), base_kind=f"{B_} 발주", models_factor=_r(mf, 2) if mf < 1 else None, nref=nb_, depth=_r(depth(v), 2) if (ex_ and depth(v) < 1) else None)
             elif not c or (not c.get("n_cy") and not c.get("n_base")) or (not ready and not stor and (c.get("n_base") or 0) > 0):
                 # 새 칸 — 또는 발주 전(F/W)이라 판매 이력 없는 RAW 칸: 같은 라이프스타일 모델당 출발 물량 × 모델 수
                 pm = per_model_new(v) * lidx(v)   # 같은 라이프스타일 모델당 × 라이프스타일 배수(1배 상한)
-                val, how = pm * m, (f"④ 새 칸 — 같은 라이프스타일 {B_} 모델당 발주 × 모델 수" if ready else "④ 판매 이력 없는 칸 — 같은 라이프스타일 판매 시즌 모델당 입고 × 모델 수")
+                val, how = pm * m, (f"④ 새 라벨 조합 — 같은 라이프스타일 {B_} 모델당 발주 × 모델 수" if ready else "④ 판매 이력 없는 라벨 조합 — 같은 라이프스타일 판매 시즌 모델당 입고 × 모델 수")
                 calc.update(idx=None, base=_r(pm, 0), base_kind=("모델당 발주" if ready else "모델당 입고"), models=m, depth=_r(depth(v), 2) if depth(v) < 1 else None)
             elif mr is not None and m:
-                pm = per_model_new(v) * lidx(v)   # 다른 지역에만 이력이 있는 칸에 이 지역 모델을 명시 → 이 지역 새 칸
-                val, how = pm * m, "④ 이 지역 새 칸 — 같은 라이프스타일 모델당 평균 × min(1, 라이프스타일 배수) × 모델 수"
+                pm = per_model_new(v) * lidx(v)   # 다른 지역에만 이력이 있는 칸에 이 지역 모델을 명시 → 이 지역 판매 이력 없는 라벨 조합
+                val, how = pm * m, "④ 이 지역 판매 이력 없는 라벨 조합 — 같은 라이프스타일 모델당 평균 × min(1, 라이프스타일 배수) × 모델 수"
                 calc.update(idx=None, base=_r(pm, 0), base_kind="모델당 평균", models=m, depth=_r(depth(v), 2) if depth(v) < 1 else None)
             else:
                 val, how = 0, "⑤ 이 지역 판매·발주 이력 없음 — 0 (지역 모델 수를 cells.regions 로 주면 새 칸으로 계산)"
@@ -501,9 +501,9 @@ def alloc_grow(sc, models_to, reg_models, cells_to):
     vb = {"KOR": cat["regions"]["KOR"].get("vol_base"), "CHN": cat["regions"]["CHN"].get("vol_base"), "ETC": eB, "total": cat.get("vol_base")}
     plan["vs_base_pct"] = {k: (_r((plan[k] / b - 1) * 100) if b else None) for k, b in vb.items()}
     plan["vs_stor_pct"] = _r((plan["total"] / cat["stor_cy"] - 1) * 100) if cat.get("stor_cy") else None
-    plan["formula"] = (f"칸별: 판매율 배수 = 칸 {S_} 판매율 ÷ 지역 {S_} 평균 판매율. 잘 팔린 칸은 max({B_} 발주, {S_} 입고) × 배수, "
-                       f"평균 아래 칸은 {B_} 발주 × 배수, 판매 이력 없는 칸은 {B_} 발주(발주 전이면 모델당 입고 × 모델 수), 새 칸은 모델당 × 깊이 비율 × 모델 수, 늘린 모델은 모델당 × 깊이 비율(모델당 입고 중앙값 ÷ 평균, 1배 상한). "
-                       "지역 = 칸 합, 동남아 등 = 동남아 기준 물량 × (한국+중국 권고 물량 ÷ 한국+중국 기준 물량). 시장 성장은 곱하지 않음(참고)")
+    plan["formula"] = (f"라벨 조합별: 판매율 배수 = 라벨 조합 {S_} 판매율 ÷ 지역 {S_} 평균 판매율. 판매율 평균 이상 라벨 조합은 max({B_} 발주, {S_} 입고) × 배수, "
+                       f"판매율 평균 이하 라벨 조합은 {B_} 발주 × 배수, 판매 이력 없는 라벨 조합은 {B_} 발주(발주 전이면 모델당 입고 × 모델 수), 새 라벨 조합은 모델당 × 깊이 비율 × 모델 수, 늘린 모델은 모델당 × 깊이 비율(모델당 입고 중앙값 ÷ 평균, 1배 상한). "
+                       "지역 = 라벨 조합 합, 동남아 등 = 동남아 기준 물량 × (한국+중국 권고 물량 ÷ 한국+중국 기준 물량). 시장 성장은 곱하지 않음(참고)")
     out["_plan"] = plan
     return out
 
@@ -554,8 +554,8 @@ def md_section(pack):
          f"- **비교 기준(3-T)**: 모델·SKU = {c['compare']['models']} 대비 · 물량 = {c['compare']['volume']} 대비 ({f(c['vol_base'])}장; 한국 {f(c['regions']['KOR']['vol_base'])} · 중국 {f(c['regions']['CHN']['vol_base'])} · 동남아 등 {f(c['etc']['vol_base'])})" + (f" — {c['compare']['note']}" if c['compare']['note'] else "") + f" · {S} 판매는 보조 지표" + ((lambda o: f" · **발주 출처: {o['kind']}({o['sql']}), 기준주 {o['week']}** — PREP_PRDT_PLAN 발주({o['prep_totals']['kor'] + o['prep_totals']['chn'] + o['prep_totals']['sea']:,.0f}장)는 수기 자료라 쓰지 않는다")(pack['meta']['seasons']['order_src']) if pack['meta']['seasons'].get('order_src') else ""),
          f"- {S} 판매 비중(세 지역 합 100%): 한국 {c['regions']['KOR']['sale_share']}% · 중국 {c['regions']['CHN']['sale_share']}% · 동남아 등 {c['etc']['sale_share']}%",
          f"- **{pack['meta']['seasons'].get('plan')} 물량 = 3-W 판매 극대화 배분(계산식 — 그대로 쓴다)**: `python -X utf8 scripts/scale.py --alloc <STEM>` 이 plan_top.cells(칸별 기획 시즌 모델 수)로 칸·라이프스타일·지역·전체 물량을 낸다. "
-         f"칸별 판매율 배수 = 칸 판매율 ÷ 지역 평균 판매율({'마감' if c['closed'] else '예상 마감, 같은 시점 비교'}) → 잘 팔린 칸(1배 이상)은 출발 물량 × 배수, 평균 아래 칸은 × 배수(모델 줄이면 × 모델비), 판매 이력 없는 칸은 출발 물량 유지(발주 전이면 모델당 입고 × 모델 수), 새 칸은 모델당 × 모델 수, 늘린 모델·새 칸은 라이프스타일 모델당 평균 × 깊이 비율(그 지역 모델당 입고 중앙값 ÷ 평균, 1배 상한 — 검증 안 된 모델은 가운데 모델만큼만), 그 지역에 이력 없는 라이프스타일은 다른 지역 같은 라이프스타일 모델당 물량을 지역 평균 차이만큼 맞춰 쓴다. "
-         f"출발 물량 = {c['compare']['volume']}(잘 팔린 칸은 {S} 입고와 큰 쪽). 많이 실었다는 이유로 잘 팔린 칸을 줄이지 않는다. 뺄 칸(모델 0)은 근거가 있을 때만",
+         f"칸별 판매율 배수 = 칸 판매율 ÷ 지역 평균 판매율({'마감' if c['closed'] else '예상 마감, 같은 시점 비교'}) → 판매율 평균 이상 라벨 조합(1배 이상)은 출발 물량 × 배수, 판매율 평균 이하 라벨 조합은 × 배수(모델 줄이면 × 모델비), 판매 이력 없는 라벨 조합은 출발 물량 유지(발주 전이면 모델당 입고 × 모델 수), 새 라벨 조합은 모델당 × 모델 수, 늘린 모델·새 라벨 조합은 라이프스타일 모델당 평균 × 깊이 비율(그 지역 모델당 입고 중앙값 ÷ 평균, 1배 상한 — 검증 안 된 모델은 가운데 모델만큼만), 그 지역에 이력 없는 라이프스타일은 다른 지역 같은 라이프스타일 모델당 물량을 지역 평균 차이만큼 맞춰 쓴다. "
+         f"출발 물량 = {c['compare']['volume']}(판매율 평균 이상 라벨 조합은 {S} 입고와 큰 쪽). 많이 실었다는 이유로 판매율 평균 이상 라벨 조합을 줄이지 않는다. 뺄 칸(모델 0)은 근거가 있을 때만",
          f"- 시장 성장(참고, 물량에 곱하지 않음): 한국 {('키워드별' if c['growth']['KOR']['pct'] is None else str(c['growth']['KOR']['pct']) + '%')} ({c['growth']['KOR']['src']}) · 중국 {c['growth']['CHN']['pct']}% ({c['growth']['CHN']['src']}: {c['growth']['CHN'].get('weeks')}) · 동남아 {c['growth']['ETC']['pct']}%",
          "\n### 칸별 판매율 지수 (3-W 입력) — 지역 평균 판매율: 한국 " + str(c['regions']['KOR']['st_cy'] if c['closed'] else c['regions']['KOR']['est_close_st']) + "% · 중국 " + str(c['regions']['CHN']['st_cy'] if c['closed'] else c['regions']['CHN']['est_close_st']) + "%",
          f"| 라이프스타일 × 핏 | 한국 {S} 입고 · {'판매율' if c['closed'] else '예상 마감 판매율'} · 배수 | 한국 {B} 모델·발주 | 중국 {S} 입고 · 판매율 · 배수 | 중국 {B} 모델·발주 |", "|---|---|---|---|---|",
@@ -564,7 +564,7 @@ def md_section(pack):
              (x.get('reg') or {}).get('KOR') or {}, (x.get('reg') or {}).get('CHN') or {},
              c['regions']['KOR']['st_cy'] if c['closed'] else c['regions']['KOR']['est_close_st'], c['regions']['CHN']['st_cy'] if c['closed'] else c['regions']['CHN']['est_close_st'])
            for x in c['cells']['rows']],
-         "\n### 잘 팔린 칸 점검 (3-V, `internal.scale.category.cells`) — " + c['cells']['rule'],
+         "\n### 판매율 평균 이상 라벨 조합 점검 (3-V, `internal.scale.category.cells`) — " + c['cells']['rule'],
          "| 라이프스타일 × 핏 | 판매 시즌 모델 | 입고 | 판매율 | 잘 팔림 | 수요(장) | RAW 모델 | RAW 발주(한국+중국) | 발주÷수요 | 판정 |", "|---|---|---|---|---|---|---|---|---|---|",
          *[f"| {x['lifestyle']} × {x['fit']} | {x['n_cy']} | {f(x['stor_cy'])} | {x['st_cy']} | {'예' if x['hit'] else ''} | {f(x['demand'])} | {x['n_base']} | {f(x.get('ord_kc'))} | {x.get('ord_vs_demand')} | {x['verdict']} |" for x in c['cells']['rows']],
          "",
@@ -694,7 +694,7 @@ def acc_attach(pack, cat, lifes, cy, life):
     lab = {k: v for k, v in lab.items() if k in cy_set}
     # 12/6 ③ 이월: 입고가 그 시즌 발주(이니셜+리오더)보다 많으면 판매에 이월 재고 판매가 섞였다 → 판매 × (발주 ÷ 입고)만 그 시즌 몫으로 센다
     STOR = {s["part_cd"]: s.get("reg") or {} for s in cy}
-    # 12/6 ① 다음 기획(27S) 칸별 실제 이니셜(모델당) — 새 칸·늘린 모델 상한
+    # 12/6 ① 다음 기획(27S) 칸별 실제 이니셜(모델당) — 새 라벨 조합·늘린 모델 상한
     N27 = {}
     for s in st_.get("ny_all") or []:
         k = (life(s), (s.get("labels") or {}).get(CAX) or "TBA")
@@ -845,7 +845,7 @@ def alloc_acc(sc, models_to, reg_models, cells_to):
                             **(dict(per_model=_r(pm, 0), per_model_median=_r(pmd, 0), per_model_next=_r(pnx, 0) if pnx else None) if extra else {}))
             else:
                 pm, pmd, pnx = per_model(v, fit)
-                val, how = pm * m, "④ 새 칸 — 모델 수 × min(같은 라이프스타일 모델당 권고 가운데값, 그 칸 다음 시즌 실제 이니셜 모델당)"
+                val, how = pm * m, "④ 새 라벨 조합 — 모델 수 × min(같은 라이프스타일 모델당 권고 가운데값, 그 칸 다음 시즌 실제 이니셜 모델당)"
                 calc.update(base=_r(pm, 0), models=m, per_model_median=_r(pmd, 0), per_model_next=_r(pnx, 0) if pnx else None)
             tr = ((ct.get("trial") or {}).get(reg)) if isinstance(ct.get("trial"), dict) else None
             if tr and tr.get("sale") and tr.get("weeks") and tr.get("lead_weeks"):   # 12/14 사용자: 시험 모델은 작게 — 직전 같은 모델 그 지역 주당 판매 × 리드타임 주수까지만 이니셜, 팔리면 리오더

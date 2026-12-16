@@ -54,7 +54,8 @@ def main():
     rid = a.rid or f"R{n:02d}"
     dst = R / f"{rid}_{dt.date.today()}_{a.label}"
     for sub in ("plan", "packs", "analysis", "research", "agent", "scripts"):
-        shutil.copytree(V2 / sub, dst / sub, ignore=shutil.ignore_patterns("__pycache__", "_pooled.json"))
+        # plan/backup_* 는 v3/plan/ 원본 1벌만 둔다(12/15 정리: 회차마다 같은 백업 840MB가 복사돼 rounds/ 27GB가 됐음, 화면 빌드는 백업을 읽지 않음)
+        shutil.copytree(V2 / sub, dst / sub, ignore=shutil.ignore_patterns("__pycache__", "_pooled.json", "backup_*"))
     shutil.copytree(SD, dst / "site", ignore=shutil.ignore_patterns("__pycache__", "*.txt"))
     (dst / "NOTE.md").write_text(f"# V3 {rid} · {dt.datetime.now():%Y-%m-%d %H:%M} · {a.label}\n\n{a.note}\n", encoding="utf-8")
     import tempfile

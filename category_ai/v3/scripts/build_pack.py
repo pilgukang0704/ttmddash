@@ -1731,7 +1731,7 @@ def common_axes(item, styles, ny, mkt, ig, comp, axis_tbl=None):
     elif item == "TR":
         add("넥 타입(후드 여부)", ["후드 집업", "비후드(트랙·스탠드넥)"], lambda s: L.tr_type_raw(s.get("NECK_TYPE")),
             mk=None, igk=(ig["season"].get("tr_type") or {}).get("dist"), cpk=(comp["all"].get("tr_type") or {}).get("dist"),
-            note="외부는 디자인 타입(Hood Zip-up / track jacket)으로 대응")
+            note="외부는 디자인 타입(Hood Zip-up / track jacket)으로 나눔")
         mat_b = ["벨벳·벨루어", "기모·플리스", "니트 라이크", "립", "저지(더블니트·테리 포함)", "우븐·나일론(트랙)"]
         add("소재", mat_b, lambda s: L.tr_mat_raw_bucket(L.texture_tr(s.get("SLOT2_NM"), s.get("WEAVE"))),
             mk=None, igk=(ig["season"].get("tr_mat") or {}).get("dist"), cpk=(comp["all"].get("tr_mat") or {}).get("dist"),
