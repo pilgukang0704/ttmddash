@@ -146,7 +146,7 @@ def collect(st, sp, W, rawdir, by_id, comp_html):
     return dict(brands=out, start=s, end=e, week_start=ws, week_end=e if ws else None, brand_rule=brule, status=status, data_ver=dv), ""
 
 
-def remap_refs(st, idmap):
+def remap_refs(st, idmap, first_api=True):
     """근거 ref 의 옛 위치 번호 → market_items.cn:<ID>.<칸>(값 그대로)."""
     F = {"price_cny": "price_cny", "qty": "qty", "tags": "labels.tags", "name": "name"}
     n = 0
@@ -163,7 +163,9 @@ def remap_refs(st, idmap):
             n += 1
             return f"market_items.{cid}.{F[fld]}"
         s2 = REF_RE.sub(rp, s)
-        s2 = re.sub(r"china_weekly([./])comp_top5([./])(?!.*?products)([^\"]+?[./](?:units|brand|total))\"", lambda mo: f"china_weekly{mo.group(1)}comp_top5_html{mo.group(2)}{mo.group(3)}\"", s2)
+        # 12/18: 처음 API 로 바꿀 때만 옛 HTML 브랜드 ref 를 comp_top5_html 로 옮긴다(매주 돌면 API comp_top5 를 일부러 가리킨 ref 까지 옮겨 값 불일치가 생김)
+        if first_api and "--migrate-html" in sys.argv:   # 팩은 매주 새로 만들어져 first_api 가 늘 참 → 12/10 전환 때 한 번 했으므로 이제는 --migrate-html 로만
+            s2 = re.sub(r"china_weekly([./])comp_top5([./])(?!.*?products)([^\"]+?[./](?:units|brand|total))\"", lambda mo: f"china_weekly{mo.group(1)}comp_top5_html{mo.group(2)}{mo.group(3)}\"", s2)
         if s2 != s:
             bk = BACKUP / "src" / f"{p.parent.name}__{p.name}"
             bk.parent.mkdir(parents=True, exist_ok=True)
@@ -226,7 +228,8 @@ def attach(st, res, sp, html_meta):
         del mi[i]
     mi.update(new_items)
     cw = pack.setdefault("china_weekly", {})
-    if oc and "comp_top5_html" not in cw:
+    first_api = "comp_top5_html" not in cw
+    if oc and first_api:
         cw["comp_top5_html"] = oc
         cw["comp_html_meta"] = dict(source=ocw.get("source"), week=ocw.get("week"), period=ocw.get("period"),
                                     note="중국팀 주간 HTML 의 경쟁 브랜드 상위 5(과거 출처 · 분석 인용 유지)")
@@ -239,7 +242,7 @@ def attach(st, res, sp, html_meta):
                            units_rule="브랜드 수량 = 같은 범위(신상) 그 브랜드 상품 판매량 합", data_ver=res["data_ver"], status=res["status"],
                            html=html_meta, cited_html_kept=kept)
     pp.write_text(json.dumps(pack, ensure_ascii=False, default=str, indent=1), encoding="utf-8")
-    nref = remap_refs(st, idmap)
+    nref = remap_refs(st, idmap, first_api)
     return f"{st}: API 적용 — {sp['scope']} · {ql} · 브랜드 {[str(b['brand']).split('/')[0] for b in res['brands']]} · 카드 {sum(len(b['products']) for b in ct)} · 과거 HTML 인용 유지 {kept} · ref 옮김 {nref}"
 
 
@@ -248,6 +251,7 @@ def main():
     ap.add_argument("st", nargs="*")
     ap.add_argument("--all", action="store_true")
     ap.add_argument("--report", action="store_true")
+    ap.add_argument("--migrate-html", action="store_true", help="옛 HTML 브랜드 ref 를 comp_top5_html 로 옮김(처음 API 전환 때만)")
     a = ap.parse_args()
     latest = json.loads((CA.CACHE / "latest.json").read_text(encoding="utf-8"))
     doc = json.loads((ROOT / latest["path"]).read_text(encoding="utf-8"))

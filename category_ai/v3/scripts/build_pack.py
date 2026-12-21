@@ -89,7 +89,7 @@ def is_default():
     return (CY, LY, PLAN) == (DEFAULT["sales"], DEFAULT["ly"], DEFAULT["plan"])
 
 ITEM_NAME = {"SWT": "스웨터 (가디건 KC + 풀오버 KP)", "DJ": "다운 점퍼 (Down Jumper)", "TR": "트레이닝 집업 (Training zip-up)", "TS": "티셔츠 (T-shirt)", "WP": "우븐 팬츠 (Woven Pants)", "HD": "후드 티셔츠 (Hoodie)",
-             "UBC": "언스트럭쳐 볼캡 (Unstructured Ball Cap)", "MT": "맨투맨 (Sweatshirt)", "PT": "니트·트레이닝 팬츠 (Pants)",
+             "UBC": "언스트럭처 볼캡 (Unstructured Ball Cap)", "MT": "맨투맨 (Sweatshirt)", "PT": "니트·트레이닝 팬츠 (Pants)",
              "WJ": "우븐 재킷 (Woven Jacket · 바람막이)", "JP": "점퍼 (Jumper · 바시티·봄버)", "DP": "데님 팬츠 (Denim Pants)",
              "SM": "우븐 반바지 (Woven Shorts)", "SP": "니트 반바지 (Knit Shorts · 스웨트 쇼츠)", "PQ": "카라 티셔츠 (Polo · 피케)",
              "OP": "원피스 (One-piece · Dress)", "SK": "스커트 (Skirt)", "TO": "탑 · 나시 티셔츠 (Top · Sleeveless)", "DR": "데님 셔츠 (Denim Shirt)",
@@ -265,11 +265,272 @@ AXES_COMMON = [
 ]
 
 
+# ── 12/18 이너 라벨 축(이너라벨링값.xlsx — 아이템별 O 표시 컬럼). 시범 TS, 이어서 MT·HD·TR·PT ──
+#  plan/inner_label_axes.json 이 원본. 판매 캐시 줄에 없는 칸은 load_internal 에서 PREP 품번별 값으로 붙인다(INNER_COLS).
+INNER_SPEC = json.loads((Path(__file__).resolve().parents[1] / "plan/inner_label_axes.json").read_text(encoding="utf-8"))
+_NE_ON = {x.strip() for x in __import__("os").environ.get("NE_INNER", "").split(",") if x.strip()}   # 12/20 새 판: 공식 팩은 그대로 두고 --out-dir 시험 팩에만 이너 축
+INNER_COLS = {it: v["cols"] for it, v in INNER_SPEC["items"].items() if v.get("axes_on") or it in _NE_ON}
+# 12/21 엑셀 O 표시가 없는 품목: plan/label_pick.json 점수표(ne_label_pick.picked)로 고른 PREP 칸 — 라벨값은 RAW 그대로(대소문자·쉼표 공백만 정리)
+import ne_label_pick as _NLP  # noqa: E402
+_PICK = {it: _NLP.picked(f"{it}_28S") for it in _NE_ON if it not in INNER_SPEC["items"]}
+INNER_COLS.update({it: (cols or ["LENGTH_NM"]) for it, cols in _PICK.items()})
+
+
+def _upper_canon(v):
+    """대소문자만 다른 RAW 표기를 하나로(SINGLE JERSEY → Single Jersey, TENTER → Tenter). 'V NECK ' 공백도 정리."""
+    s = L.norm(v)
+    if s == L.TBA or not s.isupper() or len(s) <= 3:
+        return s
+    return " ".join(w if len(w) <= 2 else w.capitalize() for w in s.split())
+
+
+def fb_band(v):
+    """원단 중량(g/㎡ 숫자) 구간."""
+    n = L._num(L.norm(v))
+    if not n:
+        return L.TBA
+    for cut, lab in ((180, "<180g"), (200, "180~199g"), (220, "200~219g"), (240, "220~239g")):
+        if n < cut:
+            return lab
+    return "≥240g"
+
+
+def function_ts(v):
+    """기능 — 시즌마다 적는 방식이 달라(25S 'Cool Touch, Quick Drying' 묶음, 27S UV(40+)·(50+)) 기능 조합으로 묶는다."""
+    s = L.norm(v).upper()
+    if s == L.TBA:
+        return L.TBA
+    if s == "X":
+        return "기능 없음"
+    f = [n for k, n in (("COOL", "Cool Touch"), ("UV", "UV-Protection"), ("QUICK", "Quick drying"), ("BACTER", "Anti-Bacterial")) if k in s]
+    return " + ".join(f) if f else "기타"
+
+
+def finishing_g(v):
+    """후가공 — 26S는 공정 하나('Tenter'), 27S는 여러 공정을 이어 씀('PD+ENZYME+COOLING') → 주 공정 하나로 묶는다.
+    우선순위: 효소·바이오 워싱 > 유연(Soft·Creamy) > 형태 고정(Tenter·Compact·Setting) > 기타."""
+    s = L.norm(v).upper()
+    if s in (L.TBA, "X", "NONE"):
+        return "없음"
+    if re.search(r"ENZYME|BIO", s):
+        return "Enzyme·Bio 워싱"
+    if re.search(r"SOFT|CREAMY", s):
+        return "Soft 유연 가공"
+    if re.search(r"TENTER|COMPACT|SETTING|SHAPING", s):
+        return "Tenter·Compact 형태 고정"
+    return "기타(Print·Bleach 등)"
+
+
+def weight_group(pw, band):
+    """12/18 R78 — 제품 무게감 + 원단 중량을 묶는다. 26S TS는 두 칸이 거의 짝지어 움직인다(Mid Light↔200~219g, Mid↔220~239g)."""
+    pw = (pw or "").strip()
+    if pw == "Light" or band == "<180g":
+        return "Light(180g 미만·Light)"
+    if pw == "Heavy" or band == "≥240g":
+        return "Heavy(240g 이상·Heavy)"
+    if pw == "Mid Light" or band in ("180~199g", "200~219g"):
+        return "가벼운 쪽(Mid Light·219g 이하)"
+    if pw == "Mid" or band == "220~239g":
+        return "무거운 쪽(Mid·220~239g)"
+    return L.TBA
+
+
+def gfx_pos(gd):
+    s = L.norm(gd).upper()
+    if s == L.TBA:
+        return L.TBA
+    if s.startswith("FRONT") or s == "BASIC SMALL LOGO":
+        return "Front"
+    if s.startswith("BACK"):
+        return "Back"
+    if "ALLOVER" in s or "STRIPE" in s or "MONOGRAM" in s:
+        return "Allover"
+    return "위치 미표기"
+
+
+def gfx_size(gd, g):
+    s = f"{L.norm(gd)} {L.norm(g)}".upper()
+    if "ALLOVER" in s or "AOP" in s or "STRIPE" in s:
+        return "Allover·Stripe"
+    if "BIG" in s or "MEGA" in s:
+        return "Big·Mega"
+    if "SMALL" in s:
+        return "Small"
+    return "Graphic·Lettering(중형)"
+
+
+INNER_AXES = {}
+INNER_AXES["TS"] = [
+    ("lifestyle", "라이프스타일", _ax("lifestyle")),
+    ("gender", "성별", _ax("gender")),
+    ("FIT_INFO1", "핏", _ax("FIT_INFO1")),
+    ("LENGTH_NM", "기장", _ax("LENGTH_NM")),          # 기존 공통 축 유지(크롭 판단에 씀)
+    ("TYPE", "반팔/긴팔", _ax("TYPE")),
+    ("GRAPHIC", "그래픽", _ax("GRAPHIC")),
+    ("GRAPHIC_DETAIL", "그래픽 세부", _ax("GRAPHIC_DETAIL")),
+    ("GFX_SIZE", "그래픽 크기", lambda r, it: gfx_size(r.get("GRAPHIC_DETAIL"), r.get("GRAPHIC"))),
+    ("GFX_POS", "그래픽 위치", lambda r, it: gfx_pos(r.get("GRAPHIC_DETAIL"))),
+    ("FB_BAND", "원단 중량(g)", lambda r, it: fb_band(r.get("FB_WEIGHT"))),
+    ("PRDT_WEIGHT", "제품 무게감", _ax("PRDT_WEIGHT")),
+    ("WEIGHT_GROUP", "무게 묶음", lambda r, it: weight_group(r.get("PRDT_WEIGHT"), fb_band(r.get("FB_WEIGHT")))),   # 12/18 R78: 무게감·중량을 한 축으로
+    ("WEAVE", "조직", lambda r, it: _upper_canon(r.get("WEAVE"))),
+    ("FABRIC_BLEND", "혼용", lambda r, it: _upper_canon(r.get("FABRIC_BLEND"))),
+    ("STRECH", "스트레치", _ax("STRECH")),
+    ("SHEER", "비침", _ax("SHEER")),
+    ("FUNCTION_G", "기능", lambda r, it: function_ts(r.get("FUNCTION"))),
+    ("FINISHING_G", "후가공(주 공정)", lambda r, it: finishing_g(r.get("FINISHING"))),
+    ("WASHED", "워싱(빈티지)", lambda r, it: _upper_canon(r.get("WASHED"))),
+    ("NECK_TYPE", "넥 타입", lambda r, it: _upper_canon(r.get("NECK_TYPE"))),
+    ("LIFESTYLE2_NM", "무드", _ax("LIFESTYLE2_NM")),  # 기존 공통 축 유지. 슬롯1·2(아이템별 의미 다름)만 뺌
+    ("PRICE_BAND", "가격대(정가)", lambda r, it: price_band_common(r.get("tag_price"))),
+]
+
+
+
+# ═══ 12/20 새 판 MT·HD·TR·PT 이너 축(엑셀 O 컬럼) — 26S 모델이 13~28개라 값은 구간·주 공정으로 묶는다
+def fb_band_sw(v):
+    """스웨트·팬츠 원단 중량(g/㎡) 구간."""
+    n = L._num(L.norm(v))
+    if not n:
+        return L.TBA
+    for cut, lab in ((260, "<260g"), (300, "260~299g"), (340, "300~339g")):
+        if n < cut:
+            return lab
+    return "≥340g"
+
+
+def yarn_band(v):
+    """원사 굵기 — 면 번수(30S·32S/1)는 수로, 데니어(75D·125D)는 필라멘트로."""
+    s = L.norm(v).upper()
+    if s == L.TBA or s in ("0", "X"):
+        return L.TBA
+    if re.search(r"\d\s*D\b|\dD$", s) or s.endswith("D"):
+        return "필라멘트(D)"
+    m = re.search(r"(\d{2,3})", s)
+    if not m:
+        return L.TBA
+    n = int(m.group(1))
+    return "20~26수(굵은 실)" if n <= 26 else ("30~32수" if n <= 32 else "40수 이상(가는 실)")
+
+
+def weave_sw(v):
+    s = L.norm(v)
+    if s == L.TBA:
+        return s
+    u = s.upper()
+    if "SEERSUCKER" in u:
+        return "Seersucker"
+    if "PIQUE" in u:
+        return "Pique"
+    return _upper_canon(s)
+
+
+def finishing_sw(v):
+    """후가공 주 공정 — TS 묶음에 기모(Peach·Brushed)와 염색 가공(PD·YD·Double Dye)을 더한다."""
+    s = L.norm(v).upper()
+    if s in (L.TBA, "X", "NONE", "0"):
+        return "없음"
+    if re.search(r"ENZYME|BIO", s):
+        return "Enzyme·Bio 워싱"
+    if re.search(r"PEACH|BRUSH", s):
+        return "Brushed 기모"
+    if re.search(r"SOFT|CREAMY", s):
+        return "Soft 유연 가공"
+    if re.search(r"TENTER|COMPACT|SETTING|SHAPING", s):
+        return "Tenter·Compact 형태 고정"
+    if re.search(r"\bPD\b|YD|DYE", s):
+        return "염색 가공(PD·YD)"
+    return "기타(Bleach·WR 등)"
+
+
+def function_sw(v):
+    s = L.norm(v).upper()
+    if s == L.TBA:
+        return L.TBA
+    if s == "X":
+        return "기능 없음"
+    f = [n for k, n in (("COOL", "Cool Touch"), ("UV", "UV-Protection"), ("QUICK", "Quick drying"), ("WATER", "Water repellent"),
+                         ("BACTER", "Anti-Bacterial")) if k in s]
+    return " + ".join(f) if f else "기타"
+
+
+def blend_g(v):
+    """원단 혼용 묶음 — 스판 혼방 / 면 100 / 면·폴리 / 합성."""
+    s = L.norm(v).upper().replace(" ", "")
+    if s == L.TBA.upper():
+        return L.TBA
+    if "SP" in s:
+        return "스판 혼방(Span)"
+    if s in ("C100",):
+        return "C100"
+    if s in ("C/P", "CP"):
+        return "C/P"
+    return "합성·기타(P100·Viscose 등)"
+
+
+def _sw_axes(item):
+    gfx = item != "PT"
+    ax = [("lifestyle", "라이프스타일", _ax("lifestyle")), ("gender", "성별", _ax("gender")), ("FIT_INFO1", "핏", _ax("FIT_INFO1")),
+          ("LENGTH_NM", "기장", _ax("LENGTH_NM"))]
+    if gfx:
+        ax += [("GRAPHIC", "그래픽", _ax("GRAPHIC")), ("GRAPHIC_DETAIL", "그래픽 세부", _ax("GRAPHIC_DETAIL")),
+               ("GFX_SIZE", "그래픽 크기", lambda r, it: gfx_size(r.get("GRAPHIC_DETAIL"), r.get("GRAPHIC"))),
+               ("GFX_POS", "그래픽 위치", lambda r, it: gfx_pos(r.get("GRAPHIC_DETAIL")))]
+    else:
+        pass   # PT: 26S 그래픽 세부 칸에 원단 이름이 적혀 있어 축에서 뺌(12/20)
+    ax += [("FB_BAND", "원단 중량(g)", lambda r, it: fb_band_sw(r.get("FB_WEIGHT"))),
+           ("PRDT_WEIGHT", "제품 무게감", _ax("PRDT_WEIGHT")),
+           ("WEAVE", "조직", lambda r, it: weave_sw(r.get("WEAVE"))),
+           ("SLOT2_NM", "원단 종류", lambda r, it: weave_sw(r.get("SLOT2_NM"))),
+           ("YARN_BAND", "원사 굵기", lambda r, it: yarn_band(r.get("DENIER_YARN"))),
+           ("RA", "텍스처(터치감)", lambda r, it: _upper_canon(r.get("RA"))),
+           ("STRECH", "스트레치", _ax("STRECH")),
+           ("FINISHING_G", "후가공(주 공정)", lambda r, it: finishing_sw(r.get("FINISHING"))),
+           ("WASHED", "워싱(빈티지)", lambda r, it: _upper_canon(r.get("WASHED"))),
+           ("FUNCTION_G", "기능", lambda r, it: function_sw(r.get("FUNCTION"))),
+           ("SLOT1_NM", "시즌감", lambda r, it: _upper_canon(r.get("SLOT1_NM"))),
+           ("UPF", "UPF", lambda r, it: _upper_canon(r.get("UPF"))),
+           ("FABRIC_BLEND", "혼용", lambda r, it: blend_g(r.get("FABRIC_BLEND")))]
+    if item in ("TR", "PT"):
+        ax += [("SHEER", "비침", _ax("SHEER"))]
+    if item != "PT":
+        ax += [("NECK_TYPE", "넥 타입", lambda r, it: _upper_canon(r.get("NECK_TYPE")))]
+    ax += [("LIFESTYLE2_NM", "무드", _ax("LIFESTYLE2_NM")),
+           ("PRICE_BAND", "가격대(정가)", lambda r, it: price_band_common(r.get("tag_price")))]
+    return ax
+
+
+for _it in ("MT", "HD", "TR", "PT"):
+    INNER_AXES[_it] = _sw_axes(_it)
+
+
+def _raw_canon(v):
+    s = _upper_canon(v)
+    return re.sub(r"\s*,\s*", ", ", s) if isinstance(s, str) else s
+
+
+def _pick_axes(item):
+    ax = [("lifestyle", "라이프스타일", _ax("lifestyle")), ("gender", "성별", _ax("gender")), ("FIT_INFO1", "핏", _ax("FIT_INFO1")),
+          ("LENGTH_NM", "기장", _ax("LENGTH_NM"))]
+    for c in _PICK[item]:
+        if c == "LENGTH_NM":
+            continue
+        if c == "FUNCTION":
+            ax.append(("FUNCTION_G", "기능", lambda r, it: function_sw(r.get("FUNCTION"))))
+        else:
+            ax.append((c, c, (lambda col: (lambda r, it: _raw_canon(r.get(col))))(c)))
+    ax += [("LIFESTYLE2_NM", "무드", _ax("LIFESTYLE2_NM")), ("PRICE_BAND", "가격대(정가)", lambda r, it: price_band_common(r.get("tag_price")))]
+    return ax
+
+
+for _it in _PICK:
+    INNER_AXES[_it] = _pick_axes(_it)
+
 AXES["UBC"] = [a if a[0] != "PRICE_BAND" else ("PRICE_BAND", "가격대(정가)", lambda r, it: price_band_acc(r.get("tag_price"))) for a in AXES_COMMON]
 
 
 # ═══ ACC 그룹 축(12/6 2차) — plan/acc_groups.json groups.*.axes(하위 카테고리 axes 가 있으면 그것). PREP 칸 뜻이 그룹마다 다르다(가방 NECK_TYPE=경도 등)
-ACC_LEGACY = {"UBC_28S"}                             # 완료 페이지(STEM): 기존 축(공통 축 + ACC 가격대) 그대로 — UBC_28S 팩 불변. UBC F/W 는 그룹 축
+ACC_LEGACY = set() if __import__("os").environ.get("NE_ACC") else {"UBC_28S"}  # 12/22 새 판 용품(ne_run_front.sh 가 NE_ACC=1): UBC_28S 도 그룹 축(챙 길이 등) — 공식 팩(packs/)은 그대로                           # 완료 페이지(STEM): 기존 축(공통 축 + ACC 가격대) 그대로 — UBC_28S 팩 불변. UBC F/W 는 그룹 축
 
 
 def acc_grouped(item, stem=None):
@@ -342,7 +603,14 @@ def acc_axes(item):
     return [(a["key"], a["name"], _acc_axis_fn(a)) for a in acc_axes_cfg(item) if a.get("col")]
 
 
+def inner_on(item):
+    """12/18 사용자: 이너 라벨 축은 S/S 시즌 페이지부터(F/W 는 기존 축 유지)."""
+    return item in INNER_COLS and item in INNER_AXES and str(CY).endswith("S")
+
+
 def axes_for(item):
+    if inner_on(item):
+        return INNER_AXES[item]
     if acc_grouped(item):
         return acc_axes(item)
     return AXES.get(item) or AXES_COMMON
@@ -353,6 +621,9 @@ def _labels(item, s):
     d = {c: L.norm(s.get(c)) for c in LABEL_COLS if c not in ("FABRIC_NM", "FIBER_CONTENT")}
     if acc_grouped(item):
         for k, _, fn in acc_axes(item):
+            d[k] = fn(s, item)
+    if inner_on(item):                               # 12/18 이너 라벨 축 값(정리된 값)도 품번 라벨에
+        for k, _, fn in INNER_AXES[item]:
             d[k] = fn(s, item)
     return d
 
@@ -380,7 +651,7 @@ def f0(x):
 
 # ═══ 사내 ═══════════════════════════════════════════════════════
 def latest_cache():
-    fs = sorted(CAT.glob("cache/rows_*.pkl"))
+    fs = sorted(CAT.glob("cache/rows_20[0-9][0-9]-*.pkl"))   # 12/21: rows_SS_·rows_SS27_ 같은 다른 시즌 파일이 같은 폴더에 생겨 날짜 이름만 고름
     if not fs:
         raise SystemExit("카테고리 분석 캐시 없음")
     return fs[-1], fs[-1].stem.split("_", 1)[1]
@@ -471,6 +742,18 @@ def resolve_base(conn, item, base_arg=None):
     return CY, "실적", None, False
 
 
+def prep_inner(conn, item, sesns, cols):
+    """{(시즌, PART_CD): {칸: 값}} — 품번의 컬러 줄 중 가장 많은 값(MODE). 이너 라벨 축용. SELECT 만."""
+    if not all(re.fullmatch(r"[A-Z0-9_]+", c) for c in cols):
+        raise SystemExit(f"PREP 칸 이름이 이상함: {cols}")
+    sel = ", ".join(f'MODE(NULLIF(TRIM(p."{c}"::string),\'\'))' for c in cols)
+    cur = conn.cursor()
+    cur.execute(f"SELECT REPLACE(UPPER(TRIM(p.SESN)),'SS','S'), p.PART_CD, {sel} FROM FNF.DASHFF.PREP_PRDT_PLAN p "
+                f"WHERE p.BRD_CD='M' AND p.ITEM IN ({','.join(['%s'] * len(CODES.get(item, [item])))}) AND REPLACE(UPPER(TRIM(p.SESN)),'SS','S') IN ({','.join(['%s'] * len(sesns))}) GROUP BY 1, 2",
+                list(CODES.get(item, [item])) + list(sesns))   # 12/21 SWT = KC+KP
+    return {(se, pc): dict(zip(cols, v)) for se, pc, *v in cur.fetchall()}
+
+
 def load_internal(conn, item, base_arg=None):
     global NY, NY_LBL
     src = source()
@@ -544,6 +827,11 @@ def load_internal(conn, item, base_arg=None):
         for (sesn, p), s in styles.items():
             if sesn == CY and s["reg"]["TTL"].get("stor", 0) > 0:
                 ny.append({k: v for k, v in s.items() if k not in ("reg", "st", "cl_st")})
+    if inner_on(item):                               # 12/18 이너 라벨 축: 엑셀 지정 칸을 PREP 품번별 값으로(판매 캐시 줄에 없는 칸 포함)
+        ex = prep_inner(conn, item, sesns, INNER_COLS[item])
+        for s in list(styles.values()) + ny:
+            for c, v in (ex.get((s["sesn"], s["part_cd"])) or {}).items():
+                s[c] = v
     if acc_grouped(item):                            # 그룹 축 칸 중 스타일 줄(LABEL_COLS)에 없는 것(FABRIC_BLEND·UPF·SLOT3_NM·WASHED·FINISHING …)
         need = [a["col"] for a in acc_axes_cfg(item) if a.get("col") and a["col"] not in LABEL_COLS and a["col"] != "tag_price"]
         ex = AS.prep_extra(conn, _ACC, sesns, list(AS.EXTRA_COLS) + need)

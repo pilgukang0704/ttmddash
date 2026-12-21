@@ -1,0 +1,1 @@
+(()=>{const s=document.getElementById('s3');return [...s.querySelectorAll('img')].map(i=>{const r=i.getBoundingClientRect();return [(i.getAttribute('src')||'').slice(0,90),i.getAttribute('referrerpolicy'),i.naturalWidth,Math.round(r.width),Math.round(r.height),i.alt.slice(0,30)]})})()

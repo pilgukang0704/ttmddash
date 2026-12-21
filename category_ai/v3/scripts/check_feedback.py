@@ -60,7 +60,12 @@ def main():
     errs, warns = [], []
     asof = collections.Counter()
     for st in stems:
-        A = load(os.path.join(ROOT, "analysis", f"{st}.json"))
+        # 12/21 FW 새 판(site_round 화면에 data-r84, 줄기 끝 _28S 아님): 옛 원고·옛 배분(scale.py) 대신 새 판 override 원고를 본다
+        _ova = os.path.join(ROOT, "new/r79/override/analysis", f"{st}.json")
+        _sh = os.path.join(ROOT, "site_round", f"{st}.html")
+        fw_ne = (not st.endswith("_28S") and not st.startswith("GRP_") and os.path.exists(_ova) and os.path.exists(_sh)
+                 and "data-r84" in open(_sh, encoding="utf-8", errors="ignore").read())
+        A = load(_ova if fw_ne else os.path.join(ROOT, "analysis", f"{st}.json"))
         L = layout_of(st)
         head = ((L.get("category") or {}).get("head") or "").strip()
         if not head:
@@ -68,7 +73,7 @@ def main():
         elif "니다 — " in head or not REASON.search(head):
             errs.append(f"{st}: 맨 위 헤드라인이 근거→결론 순서 아님: {head[:60]}")
         asof[A.get("as_of")] += 1
-        cells, total = alloc_cells(st)
+        cells, total = ([], None) if fw_ne else alloc_cells(st)   # FW 새 판 물량은 ne_r79_override 결과(선발주 + 시험 상한)라 옛 배분 칸을 보지 않는다
         for name, calc in cells:
             for reg, c in calc.items():
                 if not isinstance(c, dict) or not c.get("vol"):
@@ -82,6 +87,33 @@ def main():
                 warns.append(f"{st}: 화면에 계산식 전체 물량 {total:,}pcs 가 없음(옛 숫자 의심)")
     if len(asof) > 1:
         warns.append(f"기준일(as_of)이 페이지마다 다름: {dict(asof)}")
+    # 8. 인용 상품 사진 (12/21 SWT 지적: '티몰 반팔 상위' 문장 옆에 긴팔 사진) — 분석이 인용한 시장 상품이 그 화면이 쓰는 자료 묶음에 없으면
+    #    화면은 그 상품 사진을 못 보여 준다. 새 판(new/r79/override)은 override 묶음, 나머지는 packs/ 를 본다.
+    def _cites(o, out):
+        if isinstance(o, dict):
+            for k, v in o.items():
+                if k in ("cites", "ref_market") and isinstance(v, list): out += [x for x in v if isinstance(x, str) and x.split(":")[0] in ("mu", "cn", "ct", "ig", "red")]
+                else: _cites(v, out)
+        elif isinstance(o, list):
+            for v in o: _cites(v, out)
+        return out
+    for st in stems:
+        ova, ovp = os.path.join(ROOT, "new/r79/override/analysis", f"{st}.json"), os.path.join(ROOT, "new/r79/override/packs", f"{st}.json")
+        use = os.path.exists(ova) and os.path.exists(ovp) and st != "TS_28S"
+        fa, fp = (ova, ovp) if use else (os.path.join(ROOT, "analysis", f"{st}.json"), os.path.join(ROOT, "packs", f"{st}.json"))
+        if not (os.path.exists(fa) and os.path.exists(fp)): continue
+        mi = load(fp).get("market_items") or {}
+        lost = sorted({c for c in _cites(load(fa), []) if c not in mi})
+        if use:   # 12/21 새 판 묶음이 기본 묶음보다 시장 상품이 적으면(갈라진 뒤 붙은 자료 누락) 막는다
+            bm = load(os.path.join(ROOT, "packs", f"{st}.json")).get("market_items") or {}
+            gap = [k for k in bm if not k.startswith("red:") and k not in mi]
+            if gap:
+                errs.append(f"{st}: 새 판 자료 묶음에 기본 묶음의 시장 상품 {len(gap)}개가 없음(예: {gap[:3]}) → scripts/ne_fill_cites.py")
+        rd = load(fp).get("red")
+        if rd is not None and not ((rd.get("season") or {}).get("posts") or (rd.get("latest") or {}).get("posts")):
+            warns.append(f"{st}: RED 게시물 0건 — RED 표의 항목 코드와 맞는지 확인(12/21 SWT는 KP·KC 코드라 0건이었음)")
+        if lost:
+            errs.append(f"{st}: 분석이 인용한 시장 상품 {len(lost)}개가 자료 묶음에 없음 → 화면에 사진이 안 나오거나 다른 상품이 보임 {lost[:4]} (새 판이면 scripts/ne_fill_cites.py)")
     if pub:
         for p in ["index"] + stems[:3]:
             loc = hashlib.md5(open(os.path.join(ROOT, "site_round", f"{p}.html"), "rb").read()).hexdigest()

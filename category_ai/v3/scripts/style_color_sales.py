@@ -294,7 +294,7 @@ def main():
     ap.add_argument("--group", action="append", default=[], help="계열 묶음 '이름=상품명 글자' (여러 번)")
     ap.add_argument("--dry", action="store_true")
     a = ap.parse_args()
-    pf = ROOT / f"packs/{a.stem}.json"
+    pf = (__import__("pathlib").Path(__import__("os").environ["NE_PACKS"]) if __import__("os").environ.get("NE_PACKS") else ROOT / "packs") / f"{a.stem}.json"
     pack = json.loads(pf.read_text(encoding="utf-8"))
     like = [x.strip() for x in a.like.split(",") if x.strip()]
     groups = dict(g.split("=", 1) for g in a.group if "=" in g)

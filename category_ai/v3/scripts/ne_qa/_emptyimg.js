@@ -1,0 +1,1 @@
+(()=>[...document.images].filter(i=>i.complete&&i.naturalWidth===0&&!i.src.startsWith('data:')).map(i=>[i.getAttribute('src'),i.alt,i.className,(i.closest('[id]')||{}).id,i.parentElement.outerHTML.slice(0,160)]))()

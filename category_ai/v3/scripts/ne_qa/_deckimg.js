@@ -1,0 +1,1 @@
+(()=>{const out={};document.querySelectorAll('section[id^=s]').forEach(s=>{const im=[...s.querySelectorAll('img')];out[s.id]=[im.length,im.filter(i=>i.complete&&i.naturalWidth===0).length,im.filter(i=>i.complete&&i.naturalWidth===0).slice(0,3).map(i=>(i.getAttribute('src')||'').slice(0,110))]});return out})()

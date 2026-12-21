@@ -41,7 +41,8 @@ def label_cuts(item, pack, axes_fns):
     tba = {a["key"]: a.get("tba_ny_pct") or 0 for a in pack["internal"]["axes"]}
     axis_rows = {a["key"]: {r["value"]: r for r in a["rows"]} for a in pack["internal"]["axes"]}
     fns = [(k, n, f) for k, n, f in axes_fns if k not in SKIP_AXES]
-    val = {s["part_cd"]: {k: f(_row(s), item) for k, _, f in fns} for s in styles}
+    # 12/18: 파생 축(FB_BAND·FINISHING_G 등)은 원본 칸이 styles.labels 에 없어 다시 계산하면 TBA 가 된다 → 저장된 라벨값을 먼저 쓴다
+    val = {s["part_cd"]: {k: ((s.get("labels") or {}).get(k) if k in (s.get("labels") or {}) else f(_row(s), item)) for k, _, f in fns} for s in styles}
     # 축 값이 pack 표(axes)와 같은 비중인지 확인 — 다르면 그 축은 쓰지 않는다
     T = sum(s["sale"] or 0 for s in styles)
     ok_axes = []

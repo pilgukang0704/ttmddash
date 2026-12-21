@@ -1,0 +1,1 @@
+(()=>{const res={base:document.documentElement.scrollWidth};const els=[...document.querySelectorAll('body > *, main > *, main > * > *')];for(const e of els){const d=e.style.display;e.style.display='none';const w=document.documentElement.scrollWidth;e.style.display=d;if(w<res.base)res[(e.tagName+'#'+e.id+'.'+String(e.className).slice(0,20))]=w}return res})()

@@ -1,0 +1,152 @@
+"""28S 새 판 — Summary 맨 위 '핵심 인사이트' 블록(12/21 사용자 요청: 근거·물량 문단 위에 짧은 핵심 방향).
+입력  new/r79/<STEM>_r84.html (ne_r84_fix.py 결과) · scripts/ne_assets/insight_spec.json(문장 틀) · new/r79/override/analysis/<STEM>.json(숫자 원천)
+출력  new/r79/<STEM>_r84.html 을 고쳐 씀(다시 돌려도 한 번만 들어감). 이 뒤에 ne_pres_entry 가 site_round 로 복사한다.
+숫자는 문장 틀에 적지 않는다. 틀의 {이름} 은 분석 JSON 에서 읽는다:
+  ls   [라이프스타일, 필드]        plan_top.lifestyles 의 models_base·models_to·KOR.volume_base 같은 값
+  rx   [정규식, 그룹]              분석 JSON 전체 문장에서 찾기(찾은 값이 모두 같아야 함)
+  lsrx [라이프스타일, 정규식, 그룹] 그 라이프스타일의 why 문장에서만 찾기
+  path [최상위 키, 정규식, 그룹]   그 키 아래 문장에서만 찾기
+need 정규식은 문장이 기대는 사실이 분석 JSON 에 있는지 확인한다. 하나라도 어긋나면 멈춘다(문장을 넣지 않음).
+  python scripts/ne_insight.py TS_28S MT_28S ...
+"""
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
+from ne_season import SN as _SN   # 12/21 A2 시즌 매핑(scripts/ne_season.py)
+import html as H
+import json
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+SPEC = json.loads((ROOT / "scripts/ne_assets/insight_spec.json").read_text(encoding="utf-8"))
+
+
+def strings(o):
+    if isinstance(o, dict):
+        for v in o.values():
+            yield from strings(v)
+    elif isinstance(o, list):
+        for v in o:
+            yield from strings(v)
+    elif isinstance(o, str):
+        yield o
+
+
+def fmt_num(x):
+    f = float(str(x).replace(",", ""))
+    return f"{int(round(f)):,}"
+
+
+def find(texts, pat, grp, what):
+    vals = {m.group(grp) for t in texts for m in re.finditer(pat, t)}
+    if len(vals) != 1:
+        raise SystemExit(f"{what}: '{pat}' 값 {len(vals)}개 {sorted(vals)[:4]}")
+    return vals.pop()
+
+
+def resolve(stem, a, spec):
+    lss = {l["value"]: l for l in a["plan_top"]["lifestyles"]}
+    alls = list(strings(a))
+    out_items = []
+    for it in spec["items"]:
+        for pat in it.get("need", []):
+            if not any(re.search(pat, t) for t in alls):
+                raise SystemExit(f"{stem}: 근거 문장 없음 — {pat}")
+        if it.get("max_ls"):   # 그 라이프스타일의 26S 판매율이 모든 라이프스타일 중 가장 높은지 계산으로 확인
+            st = {}
+            for n, l in lss.items():
+                m = re.search(fr"{_SN.sales} \S+ 전체 판매율은 ([\d.]+)%", l.get("why") or "")
+                if m:
+                    st[n] = float(m.group(1))
+            if max(st, key=st.get) != it["max_ls"]:
+                raise SystemExit(f"{stem}: {_SN.sales} 판매율 1위가 {it['max_ls']}가 아님 {st}")
+        for ls, reg, op in it.get("check", []):   # "키운다·지킨다" 문장이 실제 물량 방향과 맞는지 계산으로 확인(화면에는 물량을 쓰지 않음)
+            r = lss[ls]["regions"][reg]
+            v0, v1 = float(r["volume_base"] or 0), float(r["volume_to"] or 0)
+            ok = {"up": v1 > v0, "down": v1 < v0, "same": abs(v1 - v0) < 0.5}[op]
+            if not ok:
+                raise SystemExit(f"{stem}: {ls} {reg} 물량 방향 {op} 아님 ({v0:,.0f}→{v1:,.0f})")
+        vals = {}
+        for k, d in it["v"].items():
+            kind = d[0]
+            if kind == "ls":
+                l = lss[d[1]]
+                f = d[2]
+                v = l["regions"][f.split(".")[0]][f.split(".")[1]] if "." in f else l[f]
+                vals[k] = fmt_num(v)
+            elif kind == "rx":
+                vals[k] = find(alls, d[1], d[2], f"{stem}.{k}")
+            elif kind == "lsrx":
+                vals[k] = find([lss[d[1]].get("why") or ""], d[2], d[3], f"{stem}.{k}")
+            elif kind == "path":
+                vals[k] = find(list(strings(a[d[1]])), d[2], d[3], f"{stem}.{k}")
+            else:
+                raise SystemExit(f"{stem}.{k}: 모르는 종류 {kind}")
+        miss = set(re.findall(r"\{(\w+)\}", it["t"])) - set(vals)
+        if miss:
+            raise SystemExit(f"{stem}: 값 없는 자리 {miss}")
+        out_items.append(it["t"].format(**vals))
+    return spec["main"], out_items
+
+
+CSS = ("<style id=neInsCss>#neIns{margin:0 0 16px;padding:18px 22px;border:1px solid #d6e0f5;border-left:5px solid #234896;border-radius:14px;background:#f7f9ff}"
+       "#neIns .k{font-size:12px;font-weight:800;letter-spacing:.06em;color:#234896;margin-bottom:6px}"
+       "#neIns .h{font-size:18px;font-weight:800;line-height:1.5;color:#111827;margin:0 0 10px;word-break:keep-all}"
+       "#neIns ul{margin:0;padding-left:18px}#neIns li{font-size:14.5px;line-height:1.7;color:#1f2937;margin:4px 0;word-break:keep-all}"
+       "@media(max-width:700px){#neIns{padding:14px 14px}#neIns .h{font-size:16px}#neIns li{font-size:13.5px}}</style>")
+
+
+def main(stems):
+    for stem in stems:
+        if stem not in SPEC:
+            print("skip", stem, "(문장 틀 없음)")
+            continue
+        a = json.loads((ROOT / "new/r79/override/analysis" / f"{stem}.json").read_text(encoding="utf-8"))
+        head, items = resolve(stem, a, SPEC[stem])
+        # 12/21 시장 라벨 밑줄 이름(fine_knit)은 화면 표기(Fine Knit)로 — r84 화면 정리 뒤에 붙는 칸이라 여기서 바꾼다(발표본도 이 파일을 읽음)
+        _sk = lambda s: re.sub(r"(?<![A-Za-z0-9_])[a-z]+(?:_[a-z0-9]+)+(?![A-Za-z0-9_])", lambda m: " ".join(x[:1].upper() + x[1:] for x in m.group(0).split("_")), s) if isinstance(s, str) else s
+        if _SN.fw:   # 12/22 FW 공통: 소문자 시장 라벨(track jacket)·경쟁사 라이프스타일(Sportive street)도 화면 표기(Title Case)로
+            import ne_season as _nsn
+            _mt = _nsn.market_titles(stem)
+            def _sk2(x, _f=_sk):
+                if not isinstance(x, str):
+                    return x
+                x = _f(x)
+                for o_, n_ in _mt.items():
+                    x = re.sub(r"(?<![A-Za-z-])" + re.escape(o_) + r"(?![A-Za-z-])", n_, x)
+                return re.sub(r"\b(Sportive|Oldmoney|Wellness|Outdoor|Street) street\b", r"\1 Street", x)
+            _sk = _sk2
+        head = _sk(head)
+        items = json.loads(_sk(json.dumps(items, ensure_ascii=False)))
+        # 12/21 사용자: 따로 블록을 만들지 말고 "28S 상품 제안" 칸(#ptH)을 핵심 인사이트로 바꾼다.
+        D = {"label": f"{_SN.plan} 핵심 인사이트", "head": head, "items": items}
+        js = ("<script id=neInsJs>window.__NEINS=1;(function(){var D=" + json.dumps(D, ensure_ascii=False).replace("</", "<\\/") + ";"
+              "var t=setInterval(function(){var b=document.body;if(!b||b.getAttribute('data-r84')!=='1')return;clearInterval(t);"
+              "try{var P=document.getElementById('ptH'),L=P&&P.querySelector('.brief-label'),BL=P&&P.querySelector('.brief-lead');"
+              "if(L&&BL&&!BL.getAttribute('data-ins')){L.textContent=D.label;BL.textContent='';"
+              "var h=document.createElement('span');h.className='hl0';h.textContent=D.head;BL.appendChild(h);"
+              "D.items.forEach(function(x){var s=document.createElement('span');s.className='hl1';s.textContent=x;BL.appendChild(s);});BL.setAttribute('data-ins','1');}"
+              "else if(!BL){console.error('neIns: #ptH .brief-lead 없음');}}catch(e){console.error(e);}"
+              "b.setAttribute('data-ins','1');},20);})();</script>")
+        f = ROOT / "new/r79" / f"{stem}_r84.html"
+        t = f.read_text(encoding="utf-8")
+        t = re.sub(r"<style id=neInsCss>.*?</style>", "", t, flags=re.S)
+        t = re.sub(r"<script id=neInsJs>.*?</script>", "", t, flags=re.S)
+        assert t.count("</head>") >= 1 and t.count("</body>") >= 1
+        i = t.rfind("</body>")
+        t = t[:i] + js + t[i:]
+        f.write_text(t, encoding="utf-8")
+        rows = []
+        for x in items:   # 발표본(ne_deck_v7)용: 근거 문장과 "그래서 …" 방향 문장을 나눠 저장
+            reason, _, action = x.partition(" 그래서 ")
+            m = re.search(r"^(\S+?) 라이프스타일", action)
+            rows.append({"ls": m.group(1) if m else "", "reason": reason, "action": action})
+        (ROOT / "new/r79" / f"{stem}_insight.json").write_text(json.dumps({"head": head, "items": rows}, ensure_ascii=False, indent=1), encoding="utf-8")
+        print("ok", stem, "인사이트", len(items), "줄")
+        print("  ", head)
+        for x in items:
+            print("   -", x)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

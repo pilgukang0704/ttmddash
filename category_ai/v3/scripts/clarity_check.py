@@ -2,7 +2,7 @@
   python -X utf8 scripts/clarity_check.py --stem TR_28S            # 원천(분석·layout·발표본 JSON) + 화면 코드 + 빌드 결과
   python -X utf8 scripts/clarity_check.py --stem TR_28S --site site_round
   python -X utf8 scripts/clarity_check.py --all                    # 전 페이지 건수 표
-오류 = 기준서 1번 표의 '쓰지 않는 말'. 경고 = 비교 기준 없는 n배 · 숫자 없는 헤드라인.
+오류 = 기준서 1번 표의 '쓰지 않는 말'. 경고 = 비교 기준 없는 n배 · 숫자 없는 헤드라인 · 숫자 앞 대상 이름 없음(12/18, 'A·B%로'·'n개에서 m개로').
 """
 import argparse, glob, html, json, os, re, sys
 
@@ -26,6 +26,10 @@ BAN = [
 ]
 BAN = [(re.compile(p), r) for p, r in BAN]
 TIMES = re.compile(r"\d+(\.\d+)?배")
+# 12/18 R78: 숫자 앞에 대상 이름이 없는 문장(빠진 말) — 경고만
+PAIR = re.compile(r"(보면|에서는?|만)\s+\d[\d.,]*%·\d[\d.,]*%")
+CNT = re.compile(r"\d[\d,]*개에서 \d[\d,]*개로")
+CNT_NOUN = re.compile(r"모델|품번|스타일|SKU|게시물|건|컬러|라벨|조합|브랜드|상품|발주")
 HANGUL = re.compile(r"[가-힣]")
 
 
@@ -45,8 +49,17 @@ def strings(o, path=""):
 def scan_text(src, path, t, errs, warns):
     for rx, rep in BAN:
         for m in rx.finditer(t):
+            if m.start() > 0 and t[m.start() - 1] == "요" and m.group(0).startswith("약"):
+                continue  # 12/21 '요약했습니다'·'요약한' 오탐
+            if t[max(0, m.start() - 4):m.end() + 3].find("Lv3 약한 텍스처") >= 0:
+                continue  # 12/21 DJ: RA_BAND 라벨값 'Lv3 약한 텍스처'(RAW 라벨값은 그대로 쓴다 — 라벨값 규칙)
             a = max(0, m.start() - 25)
             errs.append(f"{src}{path}: '{m.group(0)}' → {rep} | …{t[a:m.end() + 25]}…")
+    for m in PAIR.finditer(t):
+        warns.append(f"{src}{path}: '{m.group(0)}' 두 숫자가 각각 무엇의 수치인지 없음(빠진 말) | …{t[max(0, m.start() - 30):m.end() + 10]}…")
+    for m in CNT.finditer(t):
+        if not CNT_NOUN.search(t[max(0, m.start() - 30):m.start()]):
+            warns.append(f"{src}{path}: '{m.group(0)}' 무엇의 개수인지 없음(빠진 말) | …{t[max(0, m.start() - 30):m.end() + 10]}…")
     for m in TIMES.finditer(t):
         if "대비" not in t[max(0, m.start() - 40):m.end() + 5]:
             warns.append(f"{src}{path}: '{m.group(0)}' 무엇 대비인지 없음 | …{t[max(0, m.start() - 30):m.end() + 10]}…")

@@ -1,0 +1,1 @@
+(()=>{const o=[];document.querySelectorAll('*').forEach(e=>{const r=e.getBoundingClientRect();if(Math.round(r.right)>=400&&Math.round(r.right)<=410)o.push([e.tagName,e.id,String(e.className).slice(0,30),Math.round(r.left),Math.round(r.right),getComputedStyle(e).position,(e.closest('[id]')||{}).id,e.textContent.slice(0,30)])});return o.slice(0,12)})()

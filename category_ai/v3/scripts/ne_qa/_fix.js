@@ -1,0 +1,1 @@
+(()=>[...document.querySelectorAll('*')].filter(e=>{const s=getComputedStyle(e);return (s.position==='fixed'||s.position==='absolute')}).map(e=>{const r=e.getBoundingClientRect();return [e.tagName,e.id,String(e.className).slice(0,25),getComputedStyle(e).position,getComputedStyle(e).display,Math.round(r.left),Math.round(r.right),Math.round(r.width)]}).filter(x=>x[6]>390))()

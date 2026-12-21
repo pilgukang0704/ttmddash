@@ -729,7 +729,7 @@ def validate(item):
     if not core:
         # 1막 현재 상황 · 2막 방향성
         pack_txt = json.dumps(pack, ensure_ascii=False)
-        SRC = ["자사 판매", "지역", "라벨", "한국 시장", "중국 시장", "경쟁사", "SNS", "VOC"]
+        SRC = ["자사 판매", "지역", "라벨", "한국 시장", "중국 시장", "경쟁사", "SNS", "RED", "VOC"]   # 12/18 RED(샤오훙수) 추가
         sit = an.get("situation") or {}
         if not sit.get("headline"):
             errs.append("situation.headline 없음 — 화면 맨 위 '현재 상황' 제목")

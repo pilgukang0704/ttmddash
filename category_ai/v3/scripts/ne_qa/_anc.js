@@ -1,0 +1,1 @@
+(()=>{let e=document.querySelector('.cnm span');const o=[];while(e&&e!==document.body){const r=e.getBoundingClientRect(),s=getComputedStyle(e);o.push([e.tagName,e.id,String(e.className).slice(0,25),Math.round(r.width),s.display,s.overflowX,s.minWidth,s.gridTemplateColumns&&s.gridTemplateColumns.slice(0,40)]);e=e.parentElement}return o})()

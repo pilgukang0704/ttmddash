@@ -1,0 +1,1 @@
+(()=>{const c={};document.querySelectorAll('img').forEach(i=>{const s=i.getAttribute('src')||'';const k=s.includes('rednote')?'RED':s.includes('trend_dashboard')?'IG':(s.includes('msscdn')||s.includes('musinsa'))?'무신사':s.includes('alicdn')?'티몰':null;if(k)c[k]=(c[k]||0)+1});return c})()

@@ -25,7 +25,10 @@ def rich(t):
 
 
 def head_html(t):
-    return re.sub(r"\[\[(.+?)\]\]", r"<span>\1</span>", E(t))
+    h = re.sub(r"\[\[(.+?)\]\]", r"<span>\1</span>", E(t))
+    if len(re.sub(r"\[\[|\]\]", "", t)) > 45:   # 12/17 긴 헤드라인은 "때문에," 뒤 줄바꿈(근거 줄 → 결론 줄)
+        h = h.replace("때문에, ", "때문에,<br>", 1)
+    return h
 
 
 def load(stem, src):
@@ -104,6 +107,9 @@ footer a{border:1px solid #d5dce5;border-radius:6px;padding:6px 12px;color:#2636
 .mc figure.nw img{outline:2px solid var(--g)}.mc figure.nw:after{content:"NEW";position:absolute;left:3px;top:3px;background:var(--g);color:#fff;font-size:10px;font-weight:800;padding:0 5px;border-radius:3px}
 .lgd{display:flex;gap:22px;font-size:14px;color:#4d5b6c}
 /* 물량 결정 */
+.cnm{display:grid;grid-template-columns:1fr 1.35fr;gap:22px;flex:1;min-height:0;overflow:auto}.cnm h4{margin:0 0 8px;font-size:15px}.cnm small{display:block;color:#6b7684;margin:10px 0 4px;font-size:12.5px}
+.cb{display:grid;grid-template-columns:150px 1fr 52px;align-items:center;gap:8px;font-size:13px;margin:3px 0}.cb i{display:block;height:9px;background:#3182f6;border-radius:3px}.cb b{text-align:right;font-weight:700}
+.cg{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}.cg a{color:inherit;text-decoration:none;font-size:12px}.cg img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px;background:#f2f4f6}.cg b{display:block;margin-top:4px}.cg span{color:#6b7684}
 .pl{display:grid;grid-template-columns:1.05fr 1.2fr 1fr;gap:18px;flex:1;min-height:0}
 .pl>div{background:#f4f6f9;border-radius:10px;padding:18px 22px;display:flex;flex-direction:column;gap:10px;min-height:0}.pl h4{font-size:18px;font-weight:850}
 .vb{display:grid;grid-template-columns:96px 1fr;gap:22px 12px;align-items:center;font-size:15px}.vb>b{font-size:17px}.vb .ln span{white-space:nowrap}
@@ -153,10 +159,13 @@ addEventListener('keydown',e=>{if(e.key==='Escape')md.hidden=true},true);
 </script>"""
 
 
+VARIANT = ""
+
+
 def build(stem, src, out):
     A, P = load(stem, src)
     PK = json.loads((ROOT / "packs" / f"{stem}.json").read_text(encoding="utf-8"))
-    D = json.loads((ROOT / "analysis/deck" / f"{stem}_v2.json").read_text(encoding="utf-8"))
+    D = json.loads((ROOT / "analysis/deck" / f"{stem}_v2{VARIANT}.json").read_text(encoding="utf-8"))   # 12/17 --variant h = 문장 다듬기 비교본
     D1 = json.loads((ROOT / "analysis/deck" / f"{stem}.json").read_text(encoding="utf-8"))
     SE = (P.get("meta") or {}).get("seasons") or {}
     S0, PL, B, LY = SE.get("sales", "26S"), SE.get("plan", "28S"), SE.get("base_label", "27S"), SE.get("ly", "25S")
@@ -211,6 +220,10 @@ def build(stem, src, out):
 
     # 장 목록(nav)
     order = [("cover", "표지"), ("summary", "기획 요약"), ("sales", "판매 변화")] + [(s["id"], s["nav"]) for s in D["slides"]] + [("matrix", D["matrix"]["nav"]), ("plan", D["plan"]["nav"])]
+    _cf = ROOT / "plan" / "cn_market.json"   # 12/17 RED·티몰 부록 장(scripts/cn_market.py)
+    CN = (json.loads(_cf.read_text(encoding="utf-8")).get("stems") or {}).get(stem) if _cf.exists() else None
+    if CN and (CN.get("red") or CN.get("tmall")):
+        order.append(("cnm", "중국 시장"))
     N = len(order)
 
     def header(i):
@@ -377,9 +390,38 @@ def build(stem, src, out):
     decs = "".join(f'<div><span class="q">결정 {E(str(d.get("id") or "").lstrip("D"))} · {E(d.get("question"))}</span><b>{E(d.get("recommend"))}</b></div>' for d in (A.get("decisions") or [])[1:4])
     risks = "".join(f'<div><b>{E(r.get("check"))}</b>{E(r.get("then"))}</div>' for r in ((A.get("plan_top") or {}).get("risks") or [])[:3])
     pages.append(wrap(i, hd(i, pj["eyebrow"], pj["head"]) + f'<div class="pl"><div><h4>라이프스타일별 물량 — {E(B)} 발주 → {E(PL)}</h4><div class="vb">{vb}</div><small>한국 · 중국 합계 {E(B)} 발주 {n0(sum(x[1] for x in vrows))} → {E(PL)} {n0(sum(x[2] for x in vrows))}pcs · 기타 지역 {n0((alloc.get("_plan") or {}).get("ETC") or ot.get("sea"))}pcs 별도</small></div>'
-                      f'<div><h4>결정 1 · 모델 수 세 가지 안</h4><div class="scs">{sc}</div><h4>나머지 결정 (권고)</h4><div class="dc">{decs}</div></div>'
+                      f'<div><h4>결정 1 · 모델 수 세 가지 안</h4><div class="scs">{sc}</div><h4>나머지 결정 (제안)</h4><div class="dc">{decs}</div></div>'
                       f'<div><h4>{E(PL)} 확정 전 확인 — {E(B)} 판매(2월 이후)</h4><div class="ck">{risks}</div></div></div>'
                       + foot("물량 계산식 전문은 'ⓘ 기준'에 있습니다(한국 · 중국 각각 계산).")))
+
+    # ── 부록: 중국 시장(RED 게시물 · 티몰 판매 상위) — 숫자는 plan/cn_market.json 그대로
+    if order[-1][0] == "cnm":
+        i = len(order) - 1
+        R, T = CN.get("red"), CN.get("tmall")
+        d8 = lambda x: f"{int(x[5:7])}/{int(x[8:10])}"
+        def bars(rows):
+            return "".join(f'<div class="cb"><span>{E(k)}</span><i style="width:{max(.5, v or 0) * .55:.1f}%"></i><b>{v:.1f}%</b></div>' for k, v in rows)
+        head, left, right = [], "", ""
+        if R:
+            t0 = R["terms"][0]
+            head.append(f"RED {d8(R['period'][0])}~{d8(R['period'][1])} {ko} 착장 게시물 {n0(R['posts'])}건 중 {t0['label']}이 {n0(t0['n'])}건")
+            left = (f'<h4>RED 착장 게시물 — {d8(R["period"][0])}~{d8(R["period"][1])} · {n0(R["posts"])}건 · 계정 {n0(R["authors"])}개</h4>'
+                    f'<small>디자인 타입별 게시물 비중</small>{bars([(x["label"], x["pct"]) for x in R["terms"][:5]])}'
+                    + (f'<small>핏 — 착장 아이템 {n0(R["fit"]["n"])}개</small>{bars(list(R["fit"]["dist"].items()))}' if R.get("fit") else "")
+                    + (f'<small>기장 — 착장 아이템 {n0(R["len"]["n"])}개</small>{bars(list(R["len"]["dist"].items()))}' if R.get("len") else ""))
+        if T:
+            mo = "·".join(f"{int(m[5:7])}월" for m in T["months"])
+            g0 = T["top"][0]
+            head.append(f"티몰 {mo} 판매액 1위는 {g0['brand']}({n0(g0['qty'])}개)입니다")
+            ax = "".join(f'<small>{E(a["axis"])} — 판매액 비중</small>{bars([(x["label"], x["pct"]) for x in a["dist"][:3]])}' for a in (T.get("axes") or [])[:3])
+            gal = "".join(f'<a href="{E(g["url"])}" target="_blank" rel="noopener"><img loading="lazy" referrerpolicy="no-referrer" src="{E(str(g["photo"] or "").replace("http:", "https:", 1))}" alt="">'
+                          f'<b>{E(g["brand"])}{" (MLB)" if g["mlb"] else ""}</b><span>{n0(g["qty"])}개 · {n0(g["price"])}위안</span></a>' for g in T["top"][:6])
+            mlb = (f'MLB 상위 20위 안 {T["mlb"]["n"]}개 · {n0(T["mlb"]["qty"])}개 · 최고 {T["mlb"]["best"]}위' if T["mlb"]["n"] else "MLB는 월간 상위 20위 안에 없음")
+            right = (f'<h4>티몰 월간 판매 상위 — {mo} 합계 · 카테고리 전체 {n0(T["item_qty"])}개</h4><div class="cg">{gal}</div><small>{E(mlb)}</small>{ax}')
+        W = CN.get("window") or ["", ""]
+        note = f"판매 시즌 창 {W[0]}~{W[1]} 중 자료가 있는 기간만 · 출처 FNF.ORG_MLB_AX(RED V_XHS_TREND_ITEM, 티몰 V_TMALL_RANKING_LABEL·LABEL_SHARE 월간)"
+        pages.append(wrap(i, hd(i, "부록 · 중국 시장 자료", ", ".join(head) + ("" if head and head[-1].endswith("니다") else "입니다")) +
+                          f'<div class="cnm"><div>{left or "<small>RED 자료 없음</small>"}</div><div>{right or "<small>티몰 자료 없음</small>"}</div></div>' + foot(note)))
 
     # ── 클릭 상세(코덱스 V9 방식: 상품 = 판매 · 발주 실적, 시장 = 가격 · 순위, 착장 = 원문)
     rm_why = {}
@@ -559,6 +601,9 @@ def build(stem, src, out):
 
     doc = (f'<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
            f'<title>MLB {E(PL)} {E(ko)} | 상품 구성 제안</title><style>{CSS}</style></head><body>{"".join(pages)}{JS}</body></html>')
+    for a, b in D.get("_replace", []):   # 원고 밖(분석 JSON)에서 오는 문구를 비교본에서만 고칠 때
+        assert a in doc, a
+        doc = doc.replace(a, b)
     (ROOT / out).mkdir(exist_ok=True)
     (ROOT / out / f"{stem}.html").write_text(doc, encoding="utf-8")
     print(f"[{stem}] {out}/{stem}.html · {len(pages)}장")
@@ -569,6 +614,8 @@ if __name__ == "__main__":
     ap.add_argument("stems", nargs="+")
     ap.add_argument("--src", default="site_round")
     ap.add_argument("--out", default="site_deck")
+    ap.add_argument("--variant", default="")
     a = ap.parse_args()
+    VARIANT = a.variant
     for s in a.stems:
         build(s, a.src, a.out)

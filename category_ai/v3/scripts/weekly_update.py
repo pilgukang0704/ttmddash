@@ -204,6 +204,14 @@ def main():
                 rc3, out3 = run([S / "scale.py", s])
                 out += out2 + out3
                 ok = rc2 == 0 and rc3 == 0
+                # 12/18 R78: 분석이 RED·이너 라벨 확인표를 인용하는 페이지는 새 팩에도 다시 넣는다(빠지면 근거 경로가 깨짐)
+                atxt = (V3 / f"analysis/{s}.json").read_text(encoding="utf-8") if (V3 / f"analysis/{s}.json").exists() else ""
+                if ok and '"red.' in atxt:
+                    rc4, out4 = run([S / "red_trend.py", s]); out += out4; ok = ok and rc4 == 0
+                if ok and "inner_check" in atxt:
+                    rc5, out5 = run([S / "inner_check.py", s]); out += out5; ok = ok and rc5 == 0
+                if ok and "inner_combo" in atxt:
+                    rc6, out6 = run([S / "inner_combo.py", s]); out += out6; ok = ok and rc6 == 0
             with open(log, "a", encoding="utf-8") as f:
                 f.write(f"\n===== build {s} rc={rc}\n{out[-4000:]}")
             return s, ok, out.strip().splitlines()[-1:] if out.strip() else []

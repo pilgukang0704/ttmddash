@@ -1,0 +1,13 @@
+{
+ "_note": "12/22 신발 발표본 4쪽 시장 추가 카드 경쟁사 사진. 키 = 축:값|경쟁사 라이프스타일. FNF.ORG_MLB_AX.BRAND_CATALOG_PRODUCT VLM 라벨(DESIGN_TYPE_LABEL Low-top Sneaker · MATERIAL mesh)로 고르고 사진에 신발이 크게 보이는 상품 컷만 둠",
+ "SNK_28S": {
+  "mat:mesh|Sportive street": {"photos": [
+   {"src": "경쟁사", "who": "FILA Korea", "name": "휠라 인터런 슬릭 LX", "img": "https://static-dashff.fnf.co.kr/mlb_ax/brand_crawling/media/fila_korea/originals/5e2c2daa13c89c60_5e9a3b8d45cb.jpg", "url": "https://www.fila.co.kr/products/1100fs263ru03x030033"},
+   {"src": "경쟁사", "who": "Adidas", "name": "BB F50 GHOST SPRINT", "img": "https://static-dashff.fnf.co.kr/mlb_ax/brand_crawling/media/adidas/originals/195bc405f05a5417_f03883a2aa86.jpg", "url": "https://www.adidas.co.kr/bb-f50-ghost-sprint/HP4218.html"}]}
+ },
+ "SNK": {
+  "mat:mesh|Wellness": {"photos": [
+   {"src": "경쟁사", "who": "Alo Yoga", "name": "ALO Sunset Sneaker (Unisex) - Candlelight Yellow", "img": "https://static-dashff.fnf.co.kr/mlb_ax/brand_crawling/media/alo_yoga/originals/c2a8c400287977a9_bb9e42946454.jpg", "url": "https://www.aloyoga.com/products/a0891u-alo-sunset-sneaker-candlelight-yellow"},
+   {"src": "경쟁사", "who": "On Running", "name": "Men's Cloud 6 White | Black", "img": "https://static-dashff.fnf.co.kr/mlb_ax/brand_crawling/media/on_running/originals/af8c5da6dcf63a0a_d6e8178d3542.png", "url": "https://www.on.com/en-us/products/cloud-6-m-3mf1007/mens/white-black-shoes-3MF10070462"}]}
+ }
+}

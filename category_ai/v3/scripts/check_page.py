@@ -149,7 +149,7 @@ def check(stem):
     labels = label_words(pack) if pack else set()
     ss = stem.endswith("_28S")
     out = []
-    _dc = ROOT / "review/_decision_check.json"   # 12/6: build_site 가 남긴 '선택지 문장 물량 ≠ 계산식 물량'
+    _dc = ROOT / ("review/_decision_check_ne.json" if "data-r84" in (SITE_DIR / f"{stem}.html").read_text(encoding="utf-8", errors="ignore") else "review/_decision_check.json")   # 12/21 새 판 페이지는 새 판 빌드의 기록으로   # 12/6: build_site 가 남긴 '선택지 문장 물량 ≠ 계산식 물량'
     if _dc.exists():
         for it in (json.loads(_dc.read_text(encoding="utf-8")).get(stem) or []):
             out.append(("✗", 0, "선택지 문장 물량 ≠ 계산식 물량(빠지는 칸을 cells 에 모델 0 으로 적었나)", f"{it['decision']} '{it['option']}' 계산식 {it.get('key','total')} {it['calc_total']:,.0f}pcs · 문장: {it['effect']}"))
