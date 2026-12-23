@@ -16,8 +16,10 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from ne_write_acc import Acc, Blk, run, RG
-from ne_fw_lower import f1, md, grade_claims
+from ne_fw_lower import f1, n0, md, grade_claims
 from ne_write_hat_kit import fix_more, nm, ST, SUM, colors, CF, rec_groups, prop_sum, PR, has_prop, qty_pool, pool_block, pool_rules, pool, readd_text
+from ne_write_hat_kit import AP, ud, accp_get as _ag   # 12/22 용품 v2: 기간 판매 계산값(accp)·새 판정
+X_ap = lambda path: _ag('SBC_28S', path)
 
 STEM = "SBC_28S"
 A = Acc(STEM, "스트럭처 볼캡")
@@ -68,19 +70,16 @@ b = Blk()
 cnt = A.ACC["counts"]
 cd = row("CHN", "Daily", "A Fit")
 cells_b = b.out(
-    f"{S26} 스타일 등급은 한국 호조 {b.n(cnt['KOR']['호조'], '한국 · 호조 스타일 수', 'calc.plan.acc.counts.KOR.호조')}개·보통 {b.n(cnt['KOR']['보통'], '한국 · 보통 스타일 수', 'calc.plan.acc.counts.KOR.보통')}개·부진 {b.n(cnt['KOR']['부진'], '한국 · 부진 스타일 수', 'calc.plan.acc.counts.KOR.부진')}개, "
+    f"{S26} 스타일 등급(모델 주평균 기간 판매·재고 주수)은 한국 호조 {b.n(cnt['KOR']['호조'], '한국 · 호조 스타일 수', 'calc.plan.acc.counts.KOR.호조')}개·보통 {b.n(cnt['KOR']['보통'], '한국 · 보통 스타일 수', 'calc.plan.acc.counts.KOR.보통')}개·부진 {b.n(cnt['KOR']['부진'], '한국 · 부진 스타일 수', 'calc.plan.acc.counts.KOR.부진')}개, "
     f"중국 호조 {b.n(cnt['CHN']['호조'], '중국 · 호조 스타일 수', 'calc.plan.acc.counts.CHN.호조')}개·부진 {b.n(cnt['CHN']['부진'], '중국 · 부진 스타일 수', 'calc.plan.acc.counts.CHN.부진')}개입니다. "
-    f"Sportive × 5 Panel 칸은 한국 판매율 {A.AR(b, 'KOR', 'Sportive', '5 Panel', 'st', '기간 판매율(%)')}%·재고 주수 {A.AR(b, 'KOR', 'Sportive', '5 Panel', 'woc', '재고 주수(주)')}주, "
-    f"중국 {A.AR(b, 'CHN', 'Sportive', '5 Panel', 'st', '기간 판매율(%)')}%·{A.AR(b, 'CHN', 'Sportive', '5 Panel', 'woc', '재고 주수(주)')}주로 두 지역 모두 호조이고, Sportive × A Fit 칸도 두 지역 모두 호조입니다. "
-    f"Daily × A Fit 칸은 한국 판매율 {A.AR(b, 'KOR', 'Daily', 'A Fit', 'st', '기간 판매율(%)')}%로 호조였지만, 중국은 판매율 {A.AR(b, 'CHN', 'Daily', 'A Fit', 'st', '기간 판매율(%)')}%·재고 주수 {A.AR(b, 'CHN', 'Daily', 'A Fit', 'woc', '재고 주수(주)')}주로 "
-    f"중국 가운데값({A.med(b, 'CHN', 'st', '기간 판매율 가운데값(%)')}%·{A.med(b, 'CHN', 'woc', '재고 주수 가운데값(주)')}주)보다 판매율이 낮고 재고 주수가 길어 부진입니다. "
-    f"다만 중국 판매율의 분모인 입고에는 이전 시즌 이월 물량이 섞여 있어, PART 5에서 이월을 뺀 판매로 다시 봅니다.",
+    f"Sportive × 5 Panel 칸은 모델 한 주당 기간 판매가 한국 {AP(b, 'SBC_28S', 'regions.KOR.cells[Sportive|5 Panel].cy.wk_avg', '한국 · Sportive × 5 Panel · 모델 한 주당 기간 판매(pcs)', 'p')}pcs·중국 {AP(b, 'SBC_28S', 'regions.CHN.cells[Sportive|5 Panel].cy.wk_avg', '중국 · Sportive × 5 Panel · 모델 한 주당 기간 판매(pcs)', 'p')}pcs로 두 지역 모두 호조입니다. "
+    f"Daily × A Fit 칸은 중국에서 모델 한 주당 {AP(b, 'SBC_28S', 'regions.CHN.cells[Daily|A Fit].cy.wk_avg', '중국 · Daily × A Fit · 모델 한 주당 기간 판매(pcs)', 'p')}pcs를 팔았지만 재고 주수가 {AP(b, 'SBC_28S', 'regions.CHN.cells[Daily|A Fit].cy.woc', '중국 · Daily × A Fit · 재고 주수(주)', 'p')}주로 중국 가운데값보다 조금 길어 보통입니다.",
     tag="칸 등급 · 호조·보통·부진")
 b = Blk()
 top_b = b.out(
     f"{S26} 판매 상위 3개는 " + ", ".join(f"{nm(s)}({s['part_cd']}, {LB(s, 'lifestyle')} × {LB(s, 'FIT_INFO1')}, {ST(b, s, 'sale', f'{S26} 판매(pcs)', 'q')}pcs)" for s in TOP[:3]) +
     f"이고, 세 모델이 {S26} 판매 수량의 {share(b)}%를 차지했습니다. 세 모델의 칸(Daily × A Fit·Sportive × 5 Panel·Daily × R Fit)은 {S27} 발주에 모델이 없습니다. "
-    f"{nm(GO)}의 판매는 중국에 몰려 있었고, 한국 판매율은 {ST(b, GO, 'kor_st', '한국 판매율(%)')}%, 중국 판매율은 {ST(b, GO, 'chn_st', '중국 판매율(%)')}%였습니다.",
+    f"{nm(GO)}의 기간 판매는 중국 {AP(b, 'SBC_28S', 'styles[' + GO['part_cd'] + '].regions.CHN.sale', nm(GO) + ' · 중국 26S 기간 판매(pcs)')}pcs에 몰려 있었고, 한국은 {AP(b, 'SBC_28S', 'styles[' + GO['part_cd'] + '].regions.KOR.sale', nm(GO) + ' · 한국 26S 기간 판매(pcs)')}pcs였습니다.",
     tag=f"{S26} 판매 상위 모델")
 singles = [x for x in (ls_b, fit_b, cells_b, top_b) if x]
 b = Blk()
@@ -96,8 +95,8 @@ effects = X.effect_blocks()
 b = Blk()
 cells_note = b.out(
     f"{S26}에 판매가 있었는데 {S27} 발주에 모델이 없는 칸은 Daily × A Fit({nm(GO)} {ST(b, GO, 'sale', f'{S26} 판매(pcs)', 'q')}pcs), Sportive × 5 Panel({nm(P5)} {ST(b, P5, 'sale', f'{S26} 판매(pcs)', 'q')}pcs), "
-    f"Daily × R Fit({nm(NR)} {ST(b, NR, 'sale', f'{S26} 판매(pcs)', 'q')}pcs), Street × R Fit입니다. 이 가운데 호조 칸(한국 Daily × A Fit, 두 지역 Sportive × 5 Panel)은 "
-    f"모델 1개를 다시 넣을 때의 칸 물량을 PART 5에 계산했습니다. 보통·부진 칸 가운데 Daily × R Fit·Street × R Fit은 다시 넣지 않고, 중국 Daily × A Fit은 이월 물량 때문에 판매율이 낮게 잡혀, 중국에도 다시 넣을지를 결정에 올립니다.")
+    f"Daily × R Fit({nm(NR)} {ST(b, NR, 'sale', f'{S26} 판매(pcs)', 'q')}pcs), Street × R Fit입니다. 이 가운데 호조 칸(두 지역 Sportive × 5 Panel)은 "
+    f"모델 1개를 다시 넣을 때의 칸 물량을 PART 5에 계산했습니다. Daily × R Fit·Street × R Fit은 다시 넣지 않고, 판매 1위 모델이 만든 Daily × A Fit은 두 지역 모두 보통이라 칸 계산식 다시 넣기에서 빠졌지만, 다시 넣을지를 결정에 올립니다.")
 
 # ── PART 2 시장 ──────────────────────────────────────────────────
 tm, mu, ig, rd, br = MK["tmall"], MK["musinsa"], MK["insta"], MK["red"]["season"], MK["brands"]
@@ -117,7 +116,7 @@ p2.append(dict(src="티몰", title="티몰 스트럭처 볼캡은 그래픽 상�
                saw=f"丰潮 API로 {S26} 판매 기간({md(X.SN.tmall_win[0])}~{md(X.SN.tmall_win[1])}) 티몰 스트럭처 볼캡 신상 판매량 상위 {b.n(tm['n'], '티몰 상품 수', 'calc.market.tmall.n')}개(MLB 제외)를 상품명 키워드로 나눴습니다. "
                    f"그래픽(印花·图案·字母) 상품은 상품 수의 {b.p(TK[gk]['n_pct'], '티몰 그래픽 · 상품 수 비중(%)', f'calc.market.tmall.kw.{gk}.n_pct')}%, 판매량의 {b.p(TK[gk]['qty_pct'], '티몰 그래픽 · 판매량 비중(%)', f'calc.market.tmall.kw.{gk}.qty_pct')}%였고, "
                    f"상품당 판매량은 전체 평균을 {b.n(100, '상품당 판매량 기준값(전체 평균)', '정의')}으로 놓으면 {b.n(TK[gk]['per_vs_all'], '티몰 그래픽 · 상품당 판매량(전체 평균 100)', f'calc.market.tmall.kw.{gk}.per_vs_all')}이었습니다.",
-               compare=f"MLB {S26} 중국 판매율은 {f1(sn['CHN'])}%로 {S25} 마감 {f1(scl['CHN'])}%보다 높았습니다. 티몰 상위 그래픽 상품은 앞판에 레터링·자수를 크게 넣은 볼캡이 많아, MLB 팀 로고 기본형과 모양이 다릅니다.",
+               compare=f"MLB {S26} 중국 기간 판매는 {n0(X_ap('regions.CHN.item.cy.sale'))}pcs로 {S25} 같은 기간보다 {f1(abs(X_ap('regions.CHN.item.growth')))}% {ud('SBC_28S', 'regions.CHN.item.growth')}았습니다. 티몰 상위 그래픽 상품은 앞판에 레터링·자수를 크게 넣은 볼캡이 많아, MLB 팀 로고 기본형과 모양이 다릅니다.",
                use=f"{PLAN} 중국 구성은 Sportive × 5 Panel·U Fit·A Fit 호조 칸을 중심에 두고, 그래픽을 크게 넣은 모델은 {S27} 발주의 Street 모델 판매를 보고 정합니다.",
                ev=list(b.ev) + [X.now_ev[2], X.cl_ev[2]], imgs=TK[gk]["top"][:3], verdict={"Five-panel": "자료 없음", "canvas": "자료 없음", "black": "자료 없음"}))
 b = Blk()
@@ -184,12 +183,11 @@ pS, _ = prop_sum(A, Blk(), "SEA", "")
 b = Blk()
 bad = CO["KOR"]["bad"]
 d1 = b.out(
-    f"방향 1(호조 상품 새 컬러): {S26} 호조 칸인데 {S27} 발주에 없는 칸은 한국 Daily × A Fit({nm(GO)}, 한국 판매율 {ST(b, GO, 'kor_st', '한국 판매율(%)')}%)과 "
-    f"두 지역 Sportive × 5 Panel({nm(P5)}, 한국 {ST(b, P5, 'kor_st', '한국 판매율(%)')}%·중국 {ST(b, P5, 'chn_st', '중국 판매율(%)')}%)입니다. "
-    f"두 칸에 모델을 1개씩 다시 넣으면 칸 계산식 물량은 한국 Daily × A Fit {PR(A, b, 'KOR', 'Daily', 'A Fit', '모델 1개 다시 넣을 때 칸 물량(pcs)')}pcs, "
-    f"Sportive × 5 Panel 한국 {PR(A, b, 'KOR', 'Sportive', '5 Panel', '모델 1개 다시 넣을 때 칸 물량(pcs)')}pcs·중국 {PR(A, b, 'CHN', 'Sportive', '5 Panel', '모델 1개 다시 넣을 때 칸 물량(pcs)')}pcs, "
+    f"방향 1(호조 상품 새 컬러): {S26} 호조 칸인데 {S27} 발주에 없는 칸은 두 지역 Sportive × 5 Panel입니다. 이 칸의 {nm(P5)}({P5['part_cd']})는 기간 판매 한국 {AP(b, 'SBC_28S', 'styles[' + P5['part_cd'] + '].regions.KOR.sale', nm(P5) + ' · 한국 26S 기간 판매(pcs)')}pcs·중국 {AP(b, 'SBC_28S', 'styles[' + P5['part_cd'] + '].regions.CHN.sale', nm(P5) + ' · 중국 26S 기간 판매(pcs)')}pcs, "
+    f"재고 주수 한국 {AP(b, 'SBC_28S', 'styles[' + P5['part_cd'] + '].regions.KOR.woc', nm(P5) + ' · 한국 재고 주수(주)', 'p')}주·중국 {AP(b, 'SBC_28S', 'styles[' + P5['part_cd'] + '].regions.CHN.woc', nm(P5) + ' · 중국 재고 주수(주)', 'p')}주로 두 지역 모두 호조였습니다. "
+    f"모델을 1개 다시 넣으면 칸 계산식 물량은 한국 {PR(A, b, 'KOR', 'Sportive', '5 Panel', '모델 1개 다시 넣을 때 칸 물량(pcs)')}pcs·중국 {PR(A, b, 'CHN', 'Sportive', '5 Panel', '모델 1개 다시 넣을 때 칸 물량(pcs)')}pcs, "
     f"동남아 등 Daily × A Fit {PR(A, b, 'SEA', 'Daily', 'A Fit', '모델 1개 다시 넣을 때 칸 물량(pcs)')}pcs입니다. "
-    f"{S26}·{S25} 모두 지역 평균보다 판매율이 높았던 컬러가 한국·중국 모두 없어, 새 컬러는 정하지 않고 {S26} 컬러에서 시작합니다. "
+    f"{S26}·{S25} 모두 지역 평균보다 판매율(보조 지표)이 높았던 컬러가 한국·중국 모두 없어, 새 컬러는 정하지 않고 {S26} 컬러에서 시작합니다. "
     + (f"한국 " + "·".join(f"{f}({CF(b, 'KOR', f, v, S26)}%)" for f, v in bad) + f"은 두 해 모두 한국 평균 {b.p(X.C['color']['region']['KOR']['avg'], f'한국 · {S26} 컬러 평균 판매율(%)', 'calc.color.region.KOR.avg')}%보다 낮아 비중을 늘리지 않습니다." if bad else ""))
 b = Blk()
 cv = GA["mat"]["canvas"]["mkt"]
@@ -205,7 +203,7 @@ d3 = b.out(
     f"{S25} {b.p(SM['KOR']['ly_st'], f'Small & Medium Logo · 한국 {S25} 판매율(%)', 'calc.own.singles.GRAPHIC.Small & Medium Logo.KOR.ly_st')}%로 두 해 모두 한국 평균보다 높았습니다. "
     f"챙 5~5.9cm 모델의 한국 판매율도 {b.p(BR5['KOR']['st'], f'5~5.9cm · 한국 {S26} 판매율(%)', 'calc.own.singles.BRIM.5~5.9cm.KOR.st')}%로 ≥6cm 모델 {b.p(BR6['KOR']['st'], f'≥6cm · 한국 {S26} 판매율(%)', 'calc.own.singles.BRIM.≥6cm.KOR.st')}%보다 높았지만, "
     f"{S27} 발주에는 ≥6cm 모델이 {b.n(BR6['ny_n'], f'≥6cm · {S27} 발주 모델 수', 'calc.own.singles.BRIM.≥6cm.ny_n')}개, 5~5.9cm 모델이 {b.n(BR5['ny_n'], f'5~5.9cm · {S27} 발주 모델 수', 'calc.own.singles.BRIM.5~5.9cm.ny_n')}개입니다. "
-    f"{PLAN}에 다시 넣는 호조 기본형은 Small & Medium Logo·챙 5~5.9cm 사양을 유지하고, 앞판 원단이나 자수 패치를 바꾼 업그레이드는 {S27} 프리미엄 스포티브(Sportive × A Fit) 판매율을 보고 더할지 정합니다.")
+    f"{PLAN}에 다시 넣는 호조 기본형은 Small & Medium Logo·챙 5~5.9cm 사양을 유지하고, 앞판 원단이나 자수 패치를 바꾼 업그레이드는 {S27} 프리미엄 스포티브(Sportive × A Fit) 기간 판매를 보고 더할지 정합니다.")
 b = Blk()
 P_ = pool(A)
 UD = lambda v: "적고" if v < 0 else "많고"
@@ -223,23 +221,23 @@ cc = CA["cells"][ci]["reg"]["CHN"]
 CREF = f"pack.internal.scale.category.acc.cells.{ci}.reg.CHN"
 b = Blk()
 cn_b = b.out(
-    f"중국 Daily × A Fit은 {nm(GO)}({GO['part_cd']})가 {S26} 판매 1위를 만든 칸인데, 칸 등급은 중국 판매율 {A.AR(b, 'CHN', 'Daily', 'A Fit', 'st', '기간 판매율(%)')}%·재고 주수 {A.AR(b, 'CHN', 'Daily', 'A Fit', 'woc', '재고 주수(주)')}주로 부진입니다. "
-    f"그런데 이 칸 중국 판매 {b.q(cc['sale_raw'], '중국 Daily × A Fit 판매(이월 포함, pcs)', CREF + '.sale_raw')}pcs 중 {b.q(cc['carry'], '중국 Daily × A Fit 이월 물량 판매(pcs)', CREF + '.carry')}pcs는 이전 시즌 이월 물량 판매였고, "
-    f"입고도 이월 물량이 섞여 판매율이 낮게 잡혔습니다. 이월을 뺀 판매 {b.q(cc['sale'], '중국 Daily × A Fit 판매(이월 뺀 값, pcs)', CREF + '.sale')}pcs는 {S26} 중국 이니셜 {b.q(cc['init'], f'중국 Daily × A Fit {S26} 이니셜(pcs)', CREF + '.init')}pcs의 "
-    f"{b.p(round(cc['sale'] / cc['init'] * 100, 1), '이월 뺀 판매 ÷ 이니셜(%)', CREF + '.sale ÷ .init')}%입니다. 칸 등급만 따르면 중국에는 다시 넣지 않지만, 판매가 이니셜 대부분을 소진했기 때문에 "
-    f"중국에도 1개를 다시 넣는 안을 추천합니다. 이 칸은 판매 이력이 있어 시험 상한을 쓰지 않고, 다시 넣어도 중국 합계는 그대로이고, 이 칸이 칸 계산값 비중만큼 중국 합계 안에서 몫을 받습니다.")
+    f"Daily × A Fit은 {nm(GO)}({GO['part_cd']})가 {S26} 판매 1위를 만든 칸입니다. 중국에서는 기간 판매 {AP(b, 'SBC_28S', 'regions.CHN.cells[Daily|A Fit].cy.sale', '중국 · Daily × A Fit · 26S 기간 판매(pcs)')}pcs, 모델 한 주당 {AP(b, 'SBC_28S', 'regions.CHN.cells[Daily|A Fit].cy.wk_avg', '중국 · Daily × A Fit · 모델 한 주당 기간 판매(pcs)', 'p')}pcs로 중국 가운데값 {AP(b, 'SBC_28S', 'regions.CHN.medians.wk_avg', '중국 · 모델 주평균 기간 판매 가운데값(pcs)', 'p')}pcs를 크게 넘었지만, "
+    f"재고 주수가 {AP(b, 'SBC_28S', 'regions.CHN.cells[Daily|A Fit].cy.woc', '중국 · Daily × A Fit · 재고 주수(주)', 'p')}주로 가운데값 {AP(b, 'SBC_28S', 'regions.CHN.medians.woc', '중국 · 재고 주수 가운데값(주)', 'p')}주보다 조금 길어 보통입니다. "
+    f"이 판매 가운데 {AP(b, 'SBC_28S', 'regions.CHN.cells[Daily|A Fit].cy.carry_sale', '중국 · Daily × A Fit · 이월 재고 판매(pcs)')}pcs는 이전 시즌 이월 재고에서 팔렸습니다. "
+    f"한국은 기간 판매 {AP(b, 'SBC_28S', 'regions.KOR.cells[Daily|A Fit].cy.sale', '한국 · Daily × A Fit · 26S 기간 판매(pcs)')}pcs로 보통이지만, 재고가 떨어져 {AP(b, 'SBC_28S', 'styles[' + GO['part_cd'] + '].regions.KOR.lost', nm(GO) + ' · 한국 품절 손실(pcs)')}pcs를 못 판 것으로 추정됩니다. "
+    f"새 판정으로는 칸 계산식 다시 넣기에서 빠져 이 칸 물량은 계산하지 않았습니다. 판매 1위 모델 칸이라 다시 넣는 안을 결정에 올리고, 넣으면 각 지역 합계 안에서 몫을 나눕니다.")
 
 b = Blk()
 top_new = [b.out(
     f"{S26} 판매 상위 기본형 {b.n(len(BASIC), '판매 상위 기본형 모델 수', 'pack.internal.styles.cy_all (센 수)')}개가 판매 수량의 {share(b)}%였는데 {S27} 발주에 같은 칸이 없기 때문에, {PLAN}는 {S27} 발주 {b.n(CNT['n27'], f'{S27} 발주 모델 수', 'calc.models27 (센 수)')}개를 유지하고 "
-    f"호조 칸인 한국 Daily × A Fit과 두 지역 Sportive × 5 Panel에 모델을 다시 넣습니다.")]
+    f"호조 칸인 두 지역 Sportive × 5 Panel에 모델을 다시 넣습니다.")]
 b = Blk()
 top_new.append(b.out(
-    f"Sportive × A Fit이 두 지역 모두 호조이고 Sportive × U Fit이 중국 호조였기 때문에, {PLAN} 구성은 이 칸의 {S27} 발주 확대 후보 {b.n(CNT['up'], '확대 후보 모델 수', 'calc.models27 (센 수)')}개를 먼저 늘리고, "
+    f"한국 Sportive × B Fit 칸이 모델 한 주당 {AP(b, 'SBC_28S', 'regions.KOR.cells[Sportive|B Fit].cy.wk_avg', '한국 · Sportive × B Fit · 모델 한 주당 기간 판매(pcs)', 'p')}pcs로 호조였기 때문에, {PLAN} 구성은 이 칸의 {S27} 발주 확대 후보 {b.n(CNT['up'], '확대 후보 모델 수', 'calc.models27 (센 수)')}개를 먼저 늘리고, "
     f"판매 이력이 없는 Street·Wellness 칸 모델은 품목 모델당 평균 물량으로 계산합니다."))
 b = Blk()
 top_new.append(b.out(
-    f"한국 그래픽 Small & Medium Logo 판매율이 두 해 모두 한국 평균보다 높았고({S26} {b.p(SM['KOR']['st'], f'Small & Medium Logo · 한국 {S26} 판매율(%)', 'calc.own.singles.GRAPHIC.Small & Medium Logo.KOR.st')}%), "
+    f"한국 그래픽 Small & Medium Logo 모델은 두 해 모두 한국 평균보다 판매율(보조 지표)이 높았고({S26} {b.p(SM['KOR']['st'], f'Small & Medium Logo · 한국 {S26} 판매율(%)', 'calc.own.singles.GRAPHIC.Small & Medium Logo.KOR.st')}%), "
     f"두 해 모두 높았던 컬러는 없기 때문에, {PLAN} 다시 넣는 기본형은 작은 로고 사양을 유지하고 새 컬러는 정하지 않습니다."))
 b = Blk()
 top_new.append(b.out(
@@ -260,34 +258,34 @@ gaps = [
 ]
 b = Blk()
 head_lines = [
-    f"{S26} 판매 상위 기본형 {b.n(len(BASIC), '판매 상위 기본형 모델 수', 'pack.internal.styles.cy_all (센 수)')}개(판매 수량의 {share(b)}%)가 {S27} 발주에 없고 그중 한국 Daily × A Fit·두 지역 Sportive × 5 Panel이 호조였기 때문에, "
+    f"{S26} 판매 상위 기본형 {b.n(len(BASIC), '판매 상위 기본형 모델 수', 'pack.internal.styles.cy_all (센 수)')}개(판매 수량의 {share(b)}%)가 {S27} 발주에 없고 그중 두 지역 Sportive × 5 Panel이 호조였기 때문에, "
     f"{PLAN}는 {S27} 발주 {b.n(CNT['n27'], f'{S27} 발주 모델 수', 'calc.models27 (센 수)')}개를 유지하고 호조 칸에 모델을 다시 넣습니다.",
-    f"· 구성 — Sportive × A Fit·U Fit 확대 후보 {b.n(CNT['up'], '확대 후보 모델 수', 'calc.models27 (센 수)')}개를 늘리고, 중국 Daily × A Fit은 이월 물량 때문에 판매율이 낮게 잡혀 중국에도 다시 넣는 안을 올립니다.",
+    f"· 구성 — Sportive × B Fit 확대 후보 {b.n(CNT['up'], '확대 후보 모델 수', 'calc.models27 (센 수)')}개를 늘리고, 판매 1위 모델이 만든 Daily × A Fit은 다시 넣는 안을 결정에 올립니다.",
     f"· 물량 — 칸 계산식(목표 재고 주수 {b.n(LEAD, '목표 재고 주수(주)', 'calc.plan.acc.lead_weeks')}주)으로 합계 {A.AT(b, 'total', 'total', f'{PLAN} 물량 합계(pcs)')}pcs이고, 호조 칸 다시 넣기는 이 합계 안에서 몫을 나눕니다.",
     "· 시장 — Five-panel Cap은 호조 칸 다시 넣기로, canvas는 후보로만 둡니다.",
 ]
 headline = b.out("\n".join(head_lines))
 
 insight_so = {f"I{i}": Blk().out(t) for i, t in enumerate([
-    f"{PLAN}는 {S26} 판매 상위 기본형 칸 가운데 호조인 한국 Daily × A Fit·Sportive × 5 Panel에 모델을 다시 넣는 안을 방향 1로 둡니다.",
-    f"중국 Daily × A Fit은 이월 물량 때문에 판매율이 낮게 잡혔고 이월을 뺀 판매는 이니셜 대부분을 소진해, 중국에도 모델 하나를 다시 넣는 안을 결정에 올렸습니다.",
+    f"{PLAN}는 {S26} 판매 상위 기본형 칸 가운데 두 지역 호조인 Sportive × 5 Panel에 모델을 다시 넣는 안을 방향 1로 둡니다.",
+    f"Daily × A Fit은 중국 모델 한 주당 판매가 가운데값을 크게 넘었지만 재고 주수가 조금 길어 보통이고, 판매 1위 모델 칸이라 다시 넣는 안을 결정에 올렸습니다.",
     f"한국과 중국의 {PLAN} 물량은 이니셜이 아니라 리오더까지 합한 칸 계산식으로 다시 정했습니다.",
     None,
-    f"한국 Sportive × B Fit은 보통 칸이라 {S27} 발주 모델 수를 유지하고 칸 계산식 물량 안에서 봅니다.",
+    f"한국 Sportive × B Fit은 호조 칸이라 {S27} 발주 확대 후보를 먼저 늘리고, 칸 계산식 물량 안에서 봅니다.",
     f"{PLAN} 물량은 시장 기사가 아니라 {S26} 판매와 목표 재고 주수로 계산했고, Five-panel Cap은 {S26} 호조 칸이라 칸 계산식 물량으로 다시 넣습니다.",
 ], start=1) if t}
 b = Blk()
-insight_so["I4"] = b.out(f"중국 Sportive × U Fit은 호조 칸이라 확대 후보로 두되, {PLAN} 중국 물량은 {S27} 발주가 아니라 칸 계산식({A.AR(b, 'CHN', 'Sportive', 'U Fit', 'vol', f'{PLAN} 칸 물량(pcs)', 'q')}pcs)으로 정합니다.")
+insight_so["I4"] = b.out(f"중국 Sportive × U Fit은 보통 칸이라 {S27} 발주 모델 수를 유지하고, {PLAN} 중국 물량은 {S27} 발주가 아니라 칸 계산식({A.AR(b, 'CHN', 'Sportive', 'U Fit', 'vol', f'{PLAN} 칸 물량(pcs)', 'q')}pcs)으로 정합니다.")
 
 out = dict(stem=STEM, title=f"{STEM} {PLAN} — {S26} 판매와 {S27} 발주(결과)로 본 {PLAN} 가이드", as_of=X.SN.sales_week, top1_label="구성",
            top=top_new, rec=dict(intro=rec_intro, groups=rec_groups_), headline=headline, color=color_blocks, col_rank=col_rank,
            p1=dict(intro=p1_intro, method=p1_method, singles=singles, combos=combos, effects=effects, cells_note=cells_note),
            p2=p2, p3=claims, p4=p4, p5=p5, gaps=gaps, rules=pool_rules(A), counts=CNT,
            decisions_extra=[
-               dict(question=f"호조인데 {S27} 발주에 없는 한국 Daily × A Fit·Sportive × 5 Panel에 모델을 다시 넣을까?", options=["칸마다 1개씩 다시 넣습니다", f"{S27} 발주 그대로 둡니다"],
-                    recommend="칸마다 1개씩 다시 넣습니다", why=d1["text"]),
-               dict(question=f"중국 Daily × A Fit({nm(GO)} 자리)에도 다시 넣을까?", options=["중국에도 1개 넣고 중국 합계 안에서 몫을 나눕니다", "중국은 넣지 않습니다"],
-                    recommend="중국에도 1개 넣고 중국 합계 안에서 몫을 나눕니다", why=cn_b["text"]),
+               dict(question=f"호조인데 {S27} 발주에 없는 Sportive × 5 Panel에 모델을 다시 넣을까?", options=["두 지역에 1개 다시 넣습니다", f"{S27} 발주 그대로 둡니다"],
+                    recommend="두 지역에 1개 다시 넣습니다", why=d1["text"]),
+               dict(question=f"판매 1위 {nm(GO)} 자리(Daily × A Fit)에 모델을 다시 넣을까?", options=["한국·중국에 1개 넣고 각 지역 합계 안에서 몫을 나눕니다", "넣지 않습니다"],
+                    recommend="한국·중국에 1개 넣고 각 지역 합계 안에서 몫을 나눕니다", why=cn_b["text"]),
                dict(question="canvas 소재 모델을 더할까?", options=["후보로만 둡니다", "지금 더합니다"], recommend="후보로만 둡니다", why=d2["text"]),
            ],
            cut_note=cut_note, insight_so=insight_so, fw_fix=[])

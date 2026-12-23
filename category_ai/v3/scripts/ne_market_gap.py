@@ -871,6 +871,8 @@ LS_N = {ml: len([m for m in BASE if flt(NY[m])]) for cl, (ml, flt) in LS_MAP.ite
 LS_CL = {ml: cl for cl, (ml, _) in LS_MAP.items()}
 adds = []
 for ml, xs in by_ls.items():
+    if _SN.acc and not LS_N.get(ml) and not any((s_.get("labels") or {}).get("lifestyle") == ml.split("(")[0] for s_ in CY):   # 12/22 용품 v2: 판매 모델도 기획 모델도 없는 라이프스타일엔 시장 추가를 두지 않는다(화면에 그 칸이 없음, ETC_28S Wellness 멈춤)
+        continue
     cl = LS_CL[ml]
     fits = sorted([x for x in xs if x["axis"] == "fit"], key=lambda x: -x["gap"])
     if _SN.acc:   # 12/22 ACC: 시장에 핏 라벨이 없다 → 칸 값은 그 라이프스타일 판매 시즌 판매가 가장 많은 칸(볼캡 = 핏 코드)

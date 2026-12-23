@@ -13,8 +13,10 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from ne_write_acc import Acc, Blk, run, RG
-from ne_fw_lower import f1, md, grade_claims
+from ne_fw_lower import f1, n0, md, grade_claims
 from ne_write_hat_kit import fix_more, nm, ST, colors, CF, PR, qty_pool, pool_block, pool_rules, pool, readd_text
+from ne_write_hat_kit import AP, ud, accp_get as _ag   # 12/22 용품 v2: 기간 판매 계산값(accp)·새 판정
+X_ap = lambda path: _ag('BNE', path)
 
 A = Acc("BNE", "비니")
 P_ = pool(A)
@@ -81,16 +83,14 @@ cnt = A.ACC["counts"]
 cells_b = b.out(
     f"{S26} 스타일을 지역 가운데값과 비교한 등급은 한국 호조 {b.n(cnt['KOR']['호조'], '한국 · 호조 스타일 수', 'calc.plan.acc.counts.KOR.호조')}개·보통 {b.n(cnt['KOR']['보통'], '한국 · 보통 스타일 수', 'calc.plan.acc.counts.KOR.보통')}개·부진 {b.n(cnt['KOR']['부진'], '한국 · 부진 스타일 수', 'calc.plan.acc.counts.KOR.부진')}개, "
     f"중국 호조 {b.n(cnt['CHN']['호조'], '중국 · 호조 스타일 수', 'calc.plan.acc.counts.CHN.호조')}개·보통 {b.n(cnt['CHN']['보통'], '중국 · 보통 스타일 수', 'calc.plan.acc.counts.CHN.보통')}개·부진 {b.n(cnt['CHN']['부진'], '중국 · 부진 스타일 수', 'calc.plan.acc.counts.CHN.부진')}개입니다. "
-    f"Street × Mid Beanie 칸은 한국 판매율 {A.AR(b, 'KOR', 'Street', 'Mid Beanie', 'st', '기간 판매율(%)')}%·재고 주수 {A.AR(b, 'KOR', 'Street', 'Mid Beanie', 'woc', '재고 주수(주)')}주, "
-    f"중국 {A.AR(b, 'CHN', 'Street', 'Mid Beanie', 'st', '기간 판매율(%)')}%·{A.AR(b, 'CHN', 'Street', 'Mid Beanie', 'woc', '재고 주수(주)')}주로 두 지역 모두 호조입니다. "
-    f"Outdoor × Mid Beanie 칸도 한국 {A.AR(b, 'KOR', 'Outdoor', 'Mid Beanie', 'st', '기간 판매율(%)')}%·{A.AR(b, 'KOR', 'Outdoor', 'Mid Beanie', 'woc', '재고 주수(주)')}주, "
-    f"중국 {A.AR(b, 'CHN', 'Outdoor', 'Mid Beanie', 'st', '기간 판매율(%)')}%·{A.AR(b, 'CHN', 'Outdoor', 'Mid Beanie', 'woc', '재고 주수(주)')}주로 두 지역 모두 호조였지만 {S27} RAW에 모델이 없습니다. "
-    f"Sportive × Mid Beanie 칸은 한국 판매율 {A.AR(b, 'KOR', 'Sportive', 'Mid Beanie', 'st', '기간 판매율(%)')}%로 부진입니다.",
+    f"Street × Mid Beanie 칸은 모델 한 주당 기간 판매가 한국 {AP(b, 'BNE', 'regions.KOR.cells[Street|Mid Beanie].cy.wk_avg', '한국 · Street × Mid Beanie · 모델 한 주당 기간 판매(pcs)', 'p')}pcs·중국 {AP(b, 'BNE', 'regions.CHN.cells[Street|Mid Beanie].cy.wk_avg', '중국 · Street × Mid Beanie · 모델 한 주당 기간 판매(pcs)', 'p')}pcs로 두 지역 모두 호조입니다. "
+    f"Outdoor × Mid Beanie 칸은 모델 한 주당 한국 {AP(b, 'BNE', 'regions.KOR.cells[Outdoor|Mid Beanie].cy.wk_avg', '한국 · Outdoor × Mid Beanie · 모델 한 주당 기간 판매(pcs)', 'p')}pcs·중국 {AP(b, 'BNE', 'regions.CHN.cells[Outdoor|Mid Beanie].cy.wk_avg', '중국 · Outdoor × Mid Beanie · 모델 한 주당 기간 판매(pcs)', 'p')}pcs로 지역 가운데값보다 적어 두 지역 모두 보통이고, {S27} RAW에 모델이 없습니다. "
+    f"Sportive × Mid Beanie 칸은 한국 모델 한 주당 {AP(b, 'BNE', 'regions.KOR.cells[Sportive|Mid Beanie].cy.wk_avg', '한국 · Sportive × Mid Beanie · 모델 한 주당 기간 판매(pcs)', 'p')}pcs로 부진입니다.",
     tag="칸 등급 · 호조·보통·부진")
 b = Blk()
 top_b = b.out(
     f"{S26} 판매 상위 3개는 " + ", ".join(f"{nm(s)}({s['part_cd']}, {ST(b, s, 'sale', f'{S26} 판매(pcs)', 'q')}pcs)" for s in TOP[:3]) +
-    f"로 모두 Street × Mid Beanie입니다. 1위 {nm(TOP[0])}는 한국 판매율 {ST(b, TOP[0], 'kor_st', '한국 판매율(%)')}%, 중국 판매율 {ST(b, TOP[0], 'chn_st', '중국 판매율(%)')}%였습니다.",
+    f"로 모두 Street × Mid Beanie입니다. 1위 {nm(TOP[0])}는 기간 판매 한국 {AP(b, 'BNE', 'styles[' + TOP[0]['part_cd'] + '].regions.KOR.sale', nm(TOP[0]) + ' · 한국 26F 기간 판매(pcs)')}pcs·중국 {AP(b, 'BNE', 'styles[' + TOP[0]['part_cd'] + '].regions.CHN.sale', nm(TOP[0]) + ' · 중국 26F 기간 판매(pcs)')}pcs로 두 지역 모두 호조였습니다.",
     tag=f"{S26} 판매 상위 모델")
 singles = [x for x in (ls_b, fit_b, cells_b, top_b) if x]
 b = Blk()
@@ -106,8 +106,8 @@ effects = X.effect_blocks()
 b = Blk()
 _odt = ", ".join(nm(s) + " " + ST(b, s, "sale", f"{S26} 판매(pcs)", "q") + "pcs" for s in OD)
 cells_note = b.out(
-    f"{S26}에 호조였는데 {S27} RAW에 모델이 없는 칸은 Outdoor × Mid Beanie({_odt})입니다. "
-    f"이 칸에 모델을 다시 넣을 때의 칸 물량을 PART 5에 계산했습니다. {S27} RAW의 Oldmoney × Mid Beanie 모델은 {S26} 판매 이력이 없는 칸이라 품목 모델당 평균 물량으로 계산합니다."
+    f"{S26}에 판매가 있었는데 {S27} RAW에 모델이 없는 칸은 Outdoor × Mid Beanie({_odt})입니다. "
+    f"이 칸은 두 지역 모두 보통이라 칸 계산식 다시 넣기에서 빠졌고, PART 5에서 시장 추가 시험 모델로 봅니다. {S27} RAW의 Oldmoney × Mid Beanie 모델은 {S26} 판매 이력이 없는 칸이라 품목 모델당 평균 물량으로 계산합니다."
     )
 
 # ── PART 2 시장 ──────────────────────────────────────────────────
@@ -124,7 +124,7 @@ p2.append(dict(src="티몰", title="티몰 비니는 기모 상품의 상품당 
                saw=f"丰潮 API로 {S26} 판매 기간({md(X.SN.tmall_win[0])}~{md(X.SN.tmall_win[1])}) 티몰 비니 신상 판매량 상위 {b.n(tm['n'], '티몰 상품 수', 'calc.market.tmall.n')}개(MLB 제외)를 상품명 키워드로 나눴습니다. "
                    f"기모(加绒·磨毛) 상품은 상품 수의 {b.p(TK[gk]['n_pct'], '티몰 기모 · 상품 수 비중(%)', f'calc.market.tmall.kw.{gk}.n_pct')}%, 판매량의 {b.p(TK[gk]['qty_pct'], '티몰 기모 · 판매량 비중(%)', f'calc.market.tmall.kw.{gk}.qty_pct')}%였고, "
                    f"상품당 판매량은 전체 평균을 {b.n(100, '상품당 판매량 기준값(전체 평균)', '정의')}으로 놓으면 {b.n(TK[gk]['per_vs_all'], '티몰 기모 · 상품당 판매량(전체 평균 100)', f'calc.market.tmall.kw.{gk}.per_vs_all')}이었습니다.",
-               compare=f"MLB {S26A} 중국 판매율은 {f1(sn['CHN'])}%로 {SW} {f1(sw['CHN'])}%와 비슷했고, 중국 판매량은 늘었습니다. 티몰 상품명 키워드로는 디자인(접단 여부)을 나눌 수 없어 디자인 비중은 비교하지 않았습니다.",
+               compare=f"MLB {S26} 중국 기간 판매는 {n0(X_ap('regions.CHN.item.cy.sale'))}pcs로 {SW}보다 {f1(abs(X_ap('regions.CHN.item.growth')))}% {ud('BNE', 'regions.CHN.item.growth')}았습니다. 티몰 상품명 키워드로는 디자인(접단 여부)을 나눌 수 없어 디자인 비중은 비교하지 않았습니다.",
                use=f"{PLAN} 중국 구성은 Street × Mid Beanie 호조 칸을 중심에 둡니다.",
                ev=list(b.ev) + [X.now_ev[2], X.sw_ev[2]], imgs=TK[gk]["top"][:3], verdict={k: "자료 없음" for k in VK}))
 b = Blk()
@@ -191,18 +191,17 @@ d1 = b.out(
     f"방향 1(호조 상품 새 컬러): 한국 grey 컬러 판매율은 {S26} {CF(b, 'KOR', 'grey', gK, S26)}%, {S25} {CLY(b, 'KOR', 'grey', f'한국 grey {S25} 판매율(%)')}%로 두 해 모두 한국 평균({S26} {CAV(b, 'KOR')}%)보다 높았고, "
     f"중국 black은 {S26} {CF(b, 'CHN', 'black', bC, S26)}%로 중국 평균 {CAV(b, 'CHN')}%보다 높았습니다. Street × Mid Beanie 확대 후보에 한국은 grey, 중국은 black을 먼저 겁니다. "
     f"한국 white({CF(b, 'KOR', 'white', wK, S26)}%)·pink({CF(b, 'KOR', 'pink', pK, S26)}%)는 두 해 모두 한국 평균보다 낮아 비중을 늘리지 않습니다. "
-    f"호조인데 {S27} RAW에 없는 Outdoor × Mid Beanie에 모델을 다시 넣으면 칸 계산식 물량은 한국 {PR(A, b, 'KOR', 'Outdoor', 'Mid Beanie', '모델 다시 넣을 때 칸 물량(pcs)')}pcs, "
-    f"중국 {PR(A, b, 'CHN', 'Outdoor', 'Mid Beanie', '모델 다시 넣을 때 칸 물량(pcs)')}pcs입니다.")
+    f"컬러 판단은 판매율(보조 지표)로 비교했습니다.")
 b = Blk()
 d2 = b.out(
     f"방향 2(시장에 있는데 MLB에 없는 상품): Uncuffed Beanie는 경쟁사 Outdoor 브랜드에서 MLB보다 {AE(b, iO, 'gap_max', 'Outdoor · Uncuffed Beanie 차이(%p)', 'p')}%p, Sportive 브랜드에서 {AE(b, iS, 'gap_max', 'Sportive · Uncuffed Beanie 차이(%p)', 'p')}%p 많았고, "
     f"인스타({GEV(b, 'design', 'Uncuffed Beanie', '인스타', '인스타 Uncuffed Beanie 비중(%)')}%)에서도 많았습니다. "
     f"Outdoor × Mid Beanie 시장 추가 모델의 시험 상한은 한국 {AE(b, iO, 'trial.KOR.total', 'Outdoor Uncuffed 시험 상한 · 한국(pcs)')}pcs, 중국 {AE(b, iO, 'trial.CHN.total', 'Outdoor Uncuffed 시험 상한 · 중국(pcs)')}pcs이고"
-    f"(참고 모델 {ADDS[iO]['ref']['name']}), 방향 1의 Outdoor 다시 넣기 모델을 Uncuffed Beanie로 만들면 두 안이 한 모델로 합쳐집니다. "
-    f"Sportive × Mid Beanie 시장 추가 모델은 참고 모델 {ADDS[iS]['ref']['name']}의 {S26} 판매율이 {AE(b, iS, 'ref.st', '참고 모델 판매율(%)', 'p')}%로 낮아 시험 상한이 한국 {AE(b, iS, 'trial.KOR.total', 'Sportive Uncuffed 시험 상한 · 한국(pcs)')}pcs로 작습니다. 이 수량으로 시험하고 팔리면 리오더합니다.")
+    f"(참고 모델 {ADDS[iO]['ref']['name']}), Outdoor × Mid Beanie는 두 지역 모두 보통 칸이라 칸 계산식 물량이 아니라 이 시험 상한까지만 넣고 팔리면 리오더합니다. "
+    f"Sportive × Mid Beanie 시장 추가 모델은 참고 모델 {ADDS[iS]['ref']['name']}의 {S26} 판매율(보조 지표)이 {AE(b, iS, 'ref.st', '참고 모델 판매율(%)', 'p')}%로 낮아 시험 상한이 한국 {AE(b, iS, 'trial.KOR.total', 'Sportive Uncuffed 시험 상한 · 한국(pcs)')}pcs로 작습니다. 이 수량으로 시험하고 팔리면 리오더합니다.")
 b = Blk()
 d3 = b.out(
-    f"방향 3(호조 상품 업그레이드): Ultra Thick 실 모델이 {S26} 판매 수량의 {ut_share(b)}%를 냈고 판매율도 한국 {SGv(b, 'DENIER_YARN', 'Ultra Thick', 'KOR', 'st', f'Ultra Thick · 한국 {S26} 판매율(%)')}%로 높았는데, "
+    f"방향 3(호조 상품 업그레이드): Ultra Thick 실 모델이 {S26} 판매 수량의 {ut_share(b)}%를 냈고 판매율(보조 지표)도 한국 {SGv(b, 'DENIER_YARN', 'Ultra Thick', 'KOR', 'st', f'Ultra Thick · 한국 {S26} 판매율(%)')}%로 높았는데, "
     f"{S27} RAW에는 Ultra Thick 모델이 없습니다. Street × Mid Beanie 확대 후보 가운데 Thin·Normal 실 모델의 실 두께를 Ultra Thick·Thick으로 올릴지 본발주 때 정합니다. "
     f"물량은 칸 계산식 안에서 나누므로 모델 사양만 바뀌고 칸 물량은 그대로입니다.")
 b = Blk()
@@ -221,14 +220,14 @@ top_new.append(b.out(
     f"Ultra Thick 실 모델이 {S26} 판매 수량의 {ut_share(b)}%를 냈는데 {S27} RAW에는 없기 때문에, {PLAN} Street × Mid Beanie 확대 후보의 실 두께를 본발주 때 올릴지 정합니다."))
 b = Blk()
 top_new.append(b.out(
-    f"한국 grey 판매율이 두 해 모두 한국 평균보다 높았고({S26} {CF(b, 'KOR', 'grey', gK, S26)}%), 중국 black도 중국 평균보다 높았기 때문에, {PLAN} 확대 후보 컬러는 한국 grey·중국 black을 먼저 겁니다."))
+    f"한국 grey 판매율(보조 지표)이 두 해 모두 한국 평균보다 높았고({S26} {CF(b, 'KOR', 'grey', gK, S26)}%), 중국 black도 중국 평균보다 높았기 때문에, {PLAN} 확대 후보 컬러는 한국 grey·중국 black을 먼저 겁니다."))
 b = Blk()
 top_new.append(b.out(
-    f"Outdoor × Mid Beanie가 두 지역 호조인데 {S27} RAW에 없고 경쟁사 Outdoor 브랜드는 Uncuffed Beanie가 많기 때문에, {PLAN}에 Outdoor Uncuffed Beanie 모델을 다시 넣는 안을 결정에 올립니다."))
+    f"경쟁사 Outdoor 브랜드는 Uncuffed Beanie가 많은데 MLB Outdoor × Mid Beanie는 두 지역 모두 보통이고 {S27} RAW에 모델이 없기 때문에, {PLAN}에 Outdoor Uncuffed Beanie를 시험 상한 물량으로 넣는 안을 결정에 올립니다."))
 
 p5 = [d1, d2, d3, reg_b, pool_block(A, '비니'), A.init_compare(), X.p5_tail()]
 gaps = [
-    f"{S26}는 시즌 진행 중({WK} 기준)이라 판매율이 마감 때보다 낮습니다. 칸 물량의 기간 판매는 전년 같은 주 진도로 나눠 시즌 전체로 늘린 값입니다.",
+    f"{S26} 기간 판매는 시즌 진행 중({WK} 기준) 값이고, {SW}와 비교합니다. 칸 물량의 기간 판매는 전년 같은 주 진도로 나눠 시즌 전체로 늘린 값입니다.",
     f"{S27} RAW 모델은 모두 새 품번이라 스타일 이력이 없고, 같은 칸 등급으로 판정했습니다. {S27} 선발주가 아직 없어 {PLAN} 컬러 비중은 비교하지 못했습니다.",
     f"{S27} RAW에 품번이 빈 줄이 있어 모델 수가 하나 많게 셌을 수 있습니다(확인 필요).",
     "시장 디자인 비교는 MLB 비니의 접단 칸(Cuff·No-Cuff)과 상품명으로 Cuffed·Uncuffed·Earflap Beanie를 맞춰 계산했습니다.",
@@ -239,13 +238,13 @@ head_lines = [
     f"Street × Mid Beanie가 두 지역 모두 호조였기 때문에, {PLAN}는 {S27} RAW를 모두 유지하고 이 칸의 확대 후보 {b.n(CNT['up'], '확대 후보 모델 수', 'calc.models27 (센 수)')}개를 먼저 늘립니다.",
     f"· 구성 — Ultra Thick 실 두께와 한국 grey·중국 black 컬러를 확대 후보에 먼저 겁니다.",
     f"· 물량 — 칸 계산식(목표 재고 주수 {b.n(LEAD, '목표 재고 주수(주)', 'calc.plan.acc.lead_weeks')}주)으로 합계 {A.AT(b, 'total', 'total', f'{PLAN} 물량 합계(pcs)')}pcs입니다.",
-    "· 시장 — Outdoor Uncuffed Beanie는 호조 칸 다시 넣기와 합쳐 결정에 올리고, Sportive Uncuffed Beanie는 작은 시험 물량으로 넣습니다.",
+    "· 시장 — Outdoor·Sportive Uncuffed Beanie는 시험 상한 물량으로 넣고, 팔리면 리오더합니다.",
 ]
 headline = b.out("\n".join(head_lines))
 
 insight_so = {
     "I1": Blk().out(f"{PLAN}는 {S27} RAW에 없는 Ultra Thick 실 두께를 Street × Mid Beanie 확대 후보에 넣을지 본발주 때 정하고, 물량은 칸 계산식 안에서 나눕니다."),
-    "I2": Blk().out(f"Uncuffed Beanie는 경쟁사 Sportive·Outdoor 브랜드에서 MLB보다 많아, Outdoor는 호조 칸 다시 넣기와 합쳐 결정에 올리고 Sportive는 작은 시험 물량으로 넣습니다."),
+    "I2": Blk().out(f"Uncuffed Beanie는 경쟁사 Sportive·Outdoor 브랜드에서 MLB보다 많아, 두 칸 모두 시험 상한 물량으로 넣고 팔리면 리오더합니다."),
     "I3": (lambda bb: bb.out(f"{PLAN} 물량은 이니셜이 아니라 리오더까지 합한 칸 계산식으로 다시 정해, 한국 {A.AT(bb, 'total', 'KOR', f'{PLAN} 물량(pcs)')}pcs·중국 {A.AT(bb, 'total', 'CHN', f'{PLAN} 물량(pcs)')}pcs입니다."))(Blk()),
     "I4": Blk().out(f"{S26}는 시즌 진행 중이라, {S26} 마감 판매가 나오면 칸 계산식을 다시 돌려 {PLAN} 물량을 확정합니다."),
     "I5": Blk().out(f"{PLAN} Street × Mid Beanie 확대 후보의 한국 컬러에 grey를 먼저 넣습니다."),
@@ -258,8 +257,8 @@ out = dict(stem="BNE", title=f"BNE {PLAN} — {S26} 판매({SW} 비교)와 {S27}
            p1=dict(intro=p1_intro, method=p1_method, singles=singles, combos=combos, effects=effects, cells_note=cells_note),
            p2=p2, p3=claims, p4=p4, p5=p5, gaps=gaps, rules=pool_rules(A), counts=CNT,
            decisions_extra=[
-               dict(question=f"호조인데 {S27} RAW에 없는 Outdoor × Mid Beanie에 Uncuffed Beanie 모델을 다시 넣을까?", options=["Uncuffed Beanie로 다시 넣습니다", f"{S27} RAW 그대로 둡니다"],
-                    recommend="Uncuffed Beanie로 다시 넣습니다", why=d1["text"] + " " + d2["text"]),
+               dict(question=f"{S27} RAW에 없는 Outdoor × Mid Beanie에 Uncuffed Beanie 모델을 시험으로 넣을까?", options=["시험 상한 물량으로 넣습니다", f"{S27} RAW 그대로 둡니다"],
+                    recommend="시험 상한 물량으로 넣습니다", why=d2["text"]),
                dict(question="Street × Mid Beanie 확대 후보의 실 두께를 Ultra Thick·Thick으로 올릴까?", options=["본발주 때 실 두께를 올립니다", f"{S27} RAW 그대로 둡니다"],
                     recommend="본발주 때 실 두께를 올립니다", why=d3["text"]),
                dict(question=f"{S27} RAW의 품번 빈 줄은 중복 입력인가?", options=["MD 확인 뒤 지웁니다", "별도 모델로 둡니다"],

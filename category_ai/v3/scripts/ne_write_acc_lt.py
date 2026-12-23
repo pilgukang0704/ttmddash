@@ -18,11 +18,41 @@ CONST_RX.extend([(r"(\d)족", "상품명 속 켤레 수"), (r"(\d)Pack", "라벨
 class AccLT(Acc):
     def __init__(self, stem, item_ko, cell_ko, cell_what):
         super().__init__(stem, item_ko)
+        self.stem = stem
         self.cell_ko = cell_ko          # 화면 칸 이름(길이 · 소품 종류)
         self.cell_what = cell_what      # 칸 설명(양말 길이 Low·Mid·Crew 등)
         # 칸 축이 비어 있는 품목(기타 ACC: 소품 세부 칸 FIT_INFO1이 모두 TBA)은 라이프스타일만 칸으로 쓴다
         self.cell_txt = f"라이프스타일 × {cell_ko}({cell_what})" if cell_ko else f"라이프스타일({cell_what})"
         self.cell_short = f"라이프스타일 × {cell_ko}" if cell_ko else "라이프스타일"
+
+    # 12/22 용품 v2: 기간 판매 계산(review/new/<STEM>_accp.json) 값을 근거와 함께 읽는다.
+    #   경로 예 "regions.KOR.cells[Daily|Crew].cy.wk_avg", "styles[3ASOCH16N].regions.CHN.woc", "regions.KOR.lifestyles[Daily].growth"
+    def accp_get(self, path):
+        import json as _json
+        import re as _re
+        from pathlib import Path as _P
+        if not hasattr(self, "_accp"):
+            self._accp = _json.loads((_P(__file__).resolve().parents[1] / "review/new" / f"{self.stem}_accp.json").read_text(encoding="utf-8"))
+        o = self._accp
+        for seg in path.split("."):
+            m = _re.fullmatch(r"(\w+)\[(.+)\]", seg)
+            if m:
+                key, sel = m.group(1), m.group(2).split("|")
+                f = {"cells": lambda x: (x.get("lifestyle"), x.get("cell")) == (sel[0], sel[1]),
+                     "lifestyles": lambda x: x.get("lifestyle") == sel[0],
+                     "styles": lambda x: x.get("part_cd") == sel[0]}[key]
+                xs = [x for x in o[key] if f(x)]
+                if len(xs) != 1:
+                    raise SystemExit(f"{self.stem}: accp '{path}' {seg} 일치 {len(xs)}개")
+                o = xs[0]
+            else:
+                o = o[seg]
+        if o is None:
+            raise SystemExit(f"{self.stem}: accp '{path}' 값 없음")
+        return o
+
+    def AP(self, b, path, label, kind="p"):
+        return getattr(b, kind)(self.accp_get(path), label, f"accp.{path}")
 
     def lead_txt(self, b):
         """리드타임 미정 문장(숫자 근거 포함)."""
@@ -31,11 +61,11 @@ class AccLT(Acc):
     def method(self):
         b = Blk()
         S26 = self.S26
-        t = (f"용품은 의류처럼 라벨값 하나씩 평균과 비교하지 않고, {self.cell_txt} 칸과 스타일마다 '{S26} 기간 판매율'과 '재고 주수(지금 재고 ÷ 최근 4주 평균 판매)'를 "
-             f"지역 가운데값과 비교해 호조·보통·부진으로 나눴습니다. 판매율이 가운데값 이상이고 재고 주수가 가운데값 이하이면 호조, 둘 다 반대이면 부진, 나머지는 보통입니다. "
-             f"지역 가운데값은 한국 판매율 {self.med(b, 'KOR', 'st', '기간 판매율 가운데값(%)')}%·재고 주수 {self.med(b, 'KOR', 'woc', '재고 주수 가운데값(주)')}주"
-             + (f", 중국 판매율 {self.med(b, 'CHN', 'st', '기간 판매율 가운데값(%)')}%·재고 주수 {self.med(b, 'CHN', 'woc', '재고 주수 가운데값(주)')}주입니다. "
-                if (self.ACC["medians"].get("CHN") or {}).get("st") is not None else f"입니다. 중국은 {S26} 입고가 없어 등급을 매기지 않았습니다. ") +
+        t = (f"{self.cell_txt} 칸과 스타일마다 '{S26} 모델 주평균 기간 판매(기간 판매 ÷ 판매 주수)'와 '재고 주수(지금 재고 ÷ 최근 4주 평균 판매)'를 "
+             f"지역 가운데값과 비교해 호조·보통·부진으로 나눴습니다. 주평균 기간 판매가 가운데값 이상이고 재고 주수가 가운데값 미만이면 호조, 둘 다 반대이면 부진, 나머지는 보통입니다. 리오더가 이어지는 용품은 입고 대비 판매율을 보조 지표로만 봅니다. "
+             f"지역 가운데값은 한국 주평균 기간 판매 {self.med(b, 'KOR', 'wk_avg', '모델 주평균 기간 판매 가운데값(pcs)')}pcs·재고 주수 {self.med(b, 'KOR', 'woc', '재고 주수 가운데값(주)')}주"
+             + (f", 중국 주평균 기간 판매 {self.med(b, 'CHN', 'wk_avg', '모델 주평균 기간 판매 가운데값(pcs)')}pcs·재고 주수 {self.med(b, 'CHN', 'woc', '재고 주수 가운데값(주)')}주입니다. "
+                if (self.ACC["medians"].get("CHN") or {}).get("wk_avg") is not None else f"입니다. 중국은 {S26} 입고가 없어 등급을 매기지 않았습니다. ") +
              f"{self.BASE} 모델은 이어지는 품번이면 그 스타일 등급으로, 새 품번이면 같은 칸 등급으로 판정했습니다. 칸에 판매 시즌 모델이 1개뿐이면 부진 칸이어도 제외 후보로 보지 않았습니다.")
         if self.fw:
             pr = self.ACC.get("progress") or {}
@@ -56,8 +86,7 @@ class AccLT(Acc):
              f"계산 결과는 한국 {self.AT(b, 'total', 'KOR', f'{PLAN} 물량(pcs)')}pcs, 중국 {self.AT(b, 'total', 'CHN', f'{PLAN} 물량(pcs)')}pcs, 동남아 등 {self.AT(b, 'total', 'SEA', f'{PLAN} 물량(pcs)')}pcs, "
              f"합계 {self.AT(b, 'total', 'total', f'{PLAN} 물량 합계(pcs)')}pcs입니다. ")
         if AL["stor_cy"]["total"]:
-            t += (f"{S26} 시즌 전체 입고 {self.AT(b, 'stor_cy', 'total', f'{S26} 시즌 전체 입고(pcs)')}pcs보다 {self.AT(b, 'vs_stor_pct', 'total', f'{S26} 입고 대비(%)', 'a')}% "
-                  f"{'적습니다' if AL['vs_stor_pct']['total'] < 0 else '많습니다'}. ")
+            t += (f"{S26} 시즌 전체 입고 {self.AT(b, 'stor_cy', 'total', f'{S26} 시즌 전체 입고(pcs)')}pcs와 비교한 증감은 {'−' if AL['vs_stor_pct']['total'] < 0 else '+'}{self.AT(b, 'vs_stor_pct', 'total', f'{S26} 입고 대비(%)', 'a')}%입니다. ")
         t += "이 물량은 이니셜과 리오더를 합한 시즌 전체 공급이고, 이니셜만 따로 정한 값이 아닙니다. 리드타임이 정해지면 목표 재고 주수를 바꿔 다시 계산합니다."
         return b.out(t)
 
@@ -68,12 +97,12 @@ class AccLT(Acc):
         AL = self.AL
         t = ""
         if (AL.get("old_init_rule") or {}).get("total"):
-            t = (f"옛 판은 {PLAN} 이니셜만 '{S26} 판매 × 이니셜 ÷ 판매 비율 × 소진 속도'로 정했습니다. 같은 방법으로 계산한 이니셜 기준 값은 합계 "
+            t = (f"옛 판은 {PLAN} 이니셜만 '{S26} 판매 × 이니셜 ÷ 판매 비율 × 이니셜 대비 판매 속도'로 정했습니다. 같은 방법으로 계산한 이니셜 기준 값은 합계 "
                  f"{self.AT(b, 'old_init_rule', 'total', '옛 이니셜 기준(pcs)')}pcs(한국 {self.AT(b, 'old_init_rule', 'KOR', '옛 이니셜 기준(pcs)')}pcs, 중국 {self.AT(b, 'old_init_rule', 'CHN', '옛 이니셜 기준(pcs)')}pcs)이고, "
                  f"{S26} 실제 이니셜은 {self.AT(b, 'init_cy', 'total', f'{S26} 실제 이니셜(pcs)')}pcs였습니다.")
         if (ini.get("KOR") or {}).get("sell"):
             t += (f" {S26} 한국 공급의 {b.p(ini['KOR']['re_share'], f'한국 · {S26} 리오더 비중(%)', 'calc.plan.acc.init.KOR.re_share')}%가 리오더였고, "
-                  f"한국 첫 8주 소진율은 {b.p(ini['KOR']['sell']['w8'], f'한국 · {S26} 이니셜 첫 8주 소진율(%)', 'calc.plan.acc.init.KOR.sell.w8')}%였습니다.")
+                  f"한국 첫 8주 이니셜 대비 판매는 {b.p(ini['KOR']['sell']['w8'], f'한국 · {S26} 이니셜 대비 첫 8주 판매(%)', 'calc.plan.acc.init.KOR.sell.w8')}%였습니다.")
         t += (f" 새 판은 리오더까지 합한 시즌 전체 공급을 목표 재고 주수({self.lead_txt(b)})로 계산하므로, 이니셜 기준 값과 크기가 다릅니다. "
               f"본발주 때 이니셜은 이 시즌 전체 물량 안에서 {S26} 리오더 비중만큼 남겨 두고 정합니다.")
         return b.out(t.strip())
@@ -100,7 +129,7 @@ class AccLT(Acc):
         b = Blk()
         lt = self.lead_txt(b)
         return [
-            f"등급: {self.cell_short} 칸과 스타일마다 {S26} 기간 판매율·재고 주수를 지역 가운데값과 비교합니다. 판매율 가운데값 이상이고 재고 주수 가운데값 이하이면 호조, 둘 다 반대이면 부진, 나머지는 보통입니다.",
+            f"등급: {self.cell_short} 칸과 스타일마다 {S26} 모델 주평균 기간 판매(기간 판매 ÷ 판매 주수)와 재고 주수를 지역 가운데값과 비교합니다. 주평균 기간 판매가 가운데값 이상이고 재고 주수가 가운데값 미만이면 호조, 둘 다 반대이면 부진, 나머지는 보통입니다. 판매율(입고 대비)은 보조 지표로만 적습니다.",
             f"모델 판정: 이어지는 품번은 그 스타일 등급, 새 품번은 같은 칸 등급을 봅니다. 모든 판정 지역에서 부진이면 제외 후보, 호조와 부진이 섞이면 지역 재배정, 호조가 있으면 확대 후보, 나머지는 유지(판단 보류), 칸 이력이 없으면 근거 없음입니다.",
             f"물량: 칸 물량 = {S26} 기간 판매 예상(호조 칸은 품절 손실을 더함) + 목표 재고 주수 × 시즌 말 4주 평균 판매 − {PLAN}에 이어지는 같은 품번의 지금 재고. 목표 재고 주수는 리드타임과 같게 두며, {self.ko}는 {lt}했습니다.",
             "모델 수가 바뀔 때: 보통·부진 칸에서 모델을 줄이면 판매 상위 모델 몫만 남기고, 호조 칸은 줄이지 않습니다. 호조 칸에 늘린 모델은 그 칸 모델당 물량을 더합니다.",

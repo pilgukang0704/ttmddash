@@ -787,6 +787,9 @@ if not cards and getattr(_SN, "acc", False) and G.get("acc_signal"):   # 12/22 �
         _ri = (_rf.get("img", "") or _cad(_rf.get("part", ""))) if _rf else ""   # 용품 도식(CAD)은 확대된 선 그림이라 쇼핑몰 썸네일 먼저
         _rt = tile(_ri, f"MLB {_SN.sales} 참고 모델", "", "", {"title": f"{_rf.get('part','')} {_rf.get('name','')}", "img": _ri,
                                                          "rows": [["품번", _rf.get("part", "")], [f"{_SN.sales} 판매율", f"{_rf.get('st','-')}%"], [f"{_SN.sales} 판매", f"{num(_rf.get('sale') or 0)}pcs"]]}, "b", "w") if _rf else ""
+        _nimg = _bt.count("<img") + (1 if _rf else 0)
+        if _nimg < 3:   # 12/22: 라벨이 맞는 시장 사진이 모자라면 다른 상품 사진으로 채우지 않고 빈 칸에 안내 한 줄(인용 사진 일치 규칙)
+            _bt += f"<div class=adn style='display:flex;align-items:center;justify-content:center;padding:12px;font-size:12px;color:#667;background:#f3f5f8;border-radius:8px;text-align:center'>라벨이 맞는 시장 사진이 {_bt.count('<img')}장뿐이라 다른 상품 사진으로 채우지 않았습니다</div>"
         _tr = _g.get("trial") or {}
         _q = (" · ".join(f"{RN[r]} {num(_tr[r]['total'])}pcs" for r in ("KOR", "CHN") if r in _tr)) or "참고할 MLB 모델이 없어 계산하지 않음"
         _ma = _g.get("mkt_all") or {}
@@ -1004,7 +1007,7 @@ P6 = page(6, f"{_SN.plan} 구성 매트릭스 / 라이프스타일 × 핏", hl(*
     e(f"{_SN.plan} 모델 {len(KEEP) + n_add}개 중 {'본발주 우선 후보는' if (_SN.fw and not cat.get('volume_pct')) else '물량을 늘리는 모델은'} {ncnt['grow']}개, 판매 근거로 사양을 바꾸는 모델은 {ncnt['spec']}개" + (f"(그중 {n_dna - ncnt['dna']}개는 DNA 사양도 바꿈)" if n_dna > ncnt['dna'] else "") + f", DNA 기준으로만 사양을 바꾸는 모델은 {ncnt['dna']}개, 시장 추가 모델은 {n_add}개이고, 나머지 {n_keep_only}개는 {_SN.base}대로 유지합니다."), SRC)
 
 # ── 07 28S 물량 · 결정 ──────────────────────────────────
-kb = "".join(f"<div><b>{num(reg[r]['volume_to'])}</b><span>{_SN.plan} {e(RN.get(r) or reg[r].get('name', r))} 물량(pcs)<br><em>{_SN.base_ord} {num(reg_vb(r) if r != 'ETC' else reg[r].get('volume_base', 0))} · {reg[r]['volume_pct']:+.1f}%</em></span></div>" for r in ("KOR", "CHN", "ETC") if r in reg)
+kb = "".join(f"<div><b>{num(reg[r]['volume_to'])}</b><span>{_SN.plan} {e(RN.get(r) or reg[r].get('name', r))} 물량(pcs)<br><em>{_SN.base_ord} {num(reg_vb(r) if r != 'ETC' else reg[r].get('volume_base', 0))} · {(format(reg[r]['volume_pct'], '+.1f') + '%') if reg[r].get('volume_pct') is not None else '시즌 입고 없음'}</em></span></div>" for r in ("KOR", "CHN", "ETC") if r in reg)
 kb += f"<div><b>{num(cat['volume_to'])}</b><span>{_SN.plan} 전체 물량(pcs)<br><em>{_SN.base_ord} {num(cat['volume_base'])} · {cat['volume_pct']:+.1f}%</em></span></div>"
 lr = "".join(f"<tr><td><b>{e(l['value'])}</b></td>" + "".join(f"<td class=r>{num(lsr_vb(l, r))}</td><td class=r><b>{num(((l.get('regions') or {}).get(r) or {}).get('volume_to') or 0)}</b></td>" for r in ("KOR", "CHN")) + "</tr>" for l in LS)
 lr += f"<tr><td colspan=5 class=sm2>라이프스타일 표는 한국·중국 물량이고, {e(ETC.get('name', '기타'))} {num(ETC['volume_to'])}pcs를 더하면 전체 {num(cat['volume_to'])}pcs입니다.</td></tr>" if ETC else ""

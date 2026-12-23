@@ -29,11 +29,19 @@ def fnum(v):
     return format(v, ",") if isinstance(v, (int, float)) and not isinstance(v, bool) else v
 
 
+def ref_name(r):
+    """12/22 용품 v2: 근거 표 출처 칸에 내부 경로 대신 자료 이름(용품 기간 판매 계산 경로가 화면에 그대로 보이던 문제)."""
+    r = str(r or "")
+    if r.startswith("accp."):
+        return "용품 기간 판매 계산"
+    return r
+
+
 def ev_html(ev, label="근거 숫자"):
     ev = [e for e in (ev or []) if e.get("label") and not isinstance(e.get("value"), list)]
     if not ev:
         return ""
-    rows = "".join(f"<tr><td>{esc(e['label'])}</td><td class=r>{esc(fnum(e['value']))}</td><td class=ref>{esc(e['ref'])}</td></tr>" for e in ev)
+    rows = "".join(f"<tr><td>{esc(e['label'])}</td><td class=r>{esc(fnum(e['value']))}</td><td class=ref>{esc(ref_name(e['ref']))}</td></tr>" for e in ev)
     return f"<details class=nev><summary>{label} {len(ev)}개 보기</summary><table>{rows}</table></details>"
 
 

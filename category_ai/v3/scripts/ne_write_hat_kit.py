@@ -239,3 +239,50 @@ def readd_v3(A, b):
     parts = ", ".join(f"{RG[r]} {prop_sum(A, b, r, '다시 넣는 호조 칸 계산값 합(pcs)')[1]}pcs" for r in ("KOR", "CHN", "SEA") if prop_sum(A, Blk(), r, "")[0])
     return (f"방향 1의 호조 칸 다시 넣기(칸 계산값 {parts})를 하면 지역 합계는 그대로이고, 이 칸들이 계산값 비중만큼 합계 안에서 몫을 받아 "
             f"판매 이력이 없는 칸 모델 몫이 줄어듭니다.")
+
+
+# ── 12/22 용품 v2: 기간 판매 계산값(review/new/<STEM>_accp.json)을 원고 문장에 쓰는 도구 ──
+_ACCP = {}
+
+
+def accp(stem):
+    if stem not in _ACCP:
+        from pathlib import Path
+        f = Path(__file__).resolve().parents[1] / "review/new" / f"{stem}_accp.json"
+        _ACCP[stem] = json.loads(f.read_text(encoding="utf-8"))
+    return _ACCP[stem]
+
+
+def accp_get(stem, path):
+    """경로 예: regions.KOR.item.cy.sale · regions.KOR.cells[Street|S Fit].cy.wk_avg · styles[3ACPB096N].regions.KOR.sale"""
+    import re
+    o = accp(stem)
+    for seg in path.split("."):
+        m = re.fullmatch(r"(\w+)\[(.+)\]", seg)
+        if m:
+            key, sel = m.group(1), m.group(2).split("|")
+            f = {"cells": lambda x: x.get("lifestyle") == sel[0] and x.get("cell") == sel[1],
+                 "lifestyles": lambda x: x.get("lifestyle") == sel[0],
+                 "styles": lambda x: x.get("part_cd") == sel[0]}[key]
+            xs = [x for x in o[key] if f(x)]
+            if len(xs) != 1:
+                return None
+            o = xs[0]
+        else:
+            o = (o or {}).get(seg) if isinstance(o, dict) else None
+        if o is None:
+            return None
+    return o
+
+
+def AP(b, stem, path, label, kind="q"):
+    """accp 값을 문장 글자로 돌려주고 근거(ref = accp.<경로>)를 넣는다. kind: q(pcs)·p(소수 1자리)·a(증감 절댓값)·n(정수)."""
+    v = accp_get(stem, path)
+    if v is None:
+        raise SystemExit(f"{stem}: accp '{path}' 값 없음")
+    return getattr(b, kind)(v, label, f"accp.{path}")
+
+
+def ud(stem, path, up="많", dn="적"):
+    v = accp_get(stem, path)
+    return up if (v or 0) >= 0 else dn

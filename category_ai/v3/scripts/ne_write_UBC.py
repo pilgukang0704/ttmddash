@@ -15,6 +15,8 @@ from ne_fw_lower import f1, n0, md, grade_claims
 
 # 12/22 묶음 규칙 v2(코디네이터): 기준 모델은 시험 상한 대신 품목 모델당 평균 물량 — 신발 원고의 문장 함수 재사용
 from ne_write_shoes import Shoe as _Shoe
+from ne_write_hat_kit import AP, ud, accp_get as _ag   # 12/22 용품 v2: 기간 판매 계산값(accp)
+X_ap = lambda path: _ag('UBC_28S', path)
 _OLD_TRIAL = "호조가 아닌 칸에 늘린 모델과 판매 이력이 없는 칸의 모델은 시험 상한(같은 칸, 없으면 같은 라이프스타일 칸의 모델당 판매 ÷ 판매 주수 × 리드타임 주수)까지만 넣었습니다. "
 
 
@@ -140,7 +142,7 @@ p2.append(dict(src="티몰", title="티몰 볼캡은 그래픽 상품이 4분의
                    f"그래픽(印花·图案·字母) 상품은 상품 수의 {b.p(TK[gk]['n_pct'], '티몰 그래픽 · 상품 수 비중(%)', f'calc.market.tmall.kw.{gk}.n_pct')}%, 워싱(水洗·做旧) 상품은 {b.p(TK[wk_]['n_pct'], '티몰 워싱 · 상품 수 비중(%)', f'calc.market.tmall.kw.{wk_}.n_pct')}%였고, "
                    f"상품당 판매량은 전체 평균을 {b.n(100, '상품당 판매량 기준값(전체 평균)', '정의')}으로 놓으면 그래픽 {b.n(TK[gk]['per_vs_all'], '티몰 그래픽 · 상품당 판매량(전체 평균 100)', f'calc.market.tmall.kw.{gk}.per_vs_all')}, "
                    f"워싱 {b.n(TK[wk_]['per_vs_all'], '티몰 워싱 · 상품당 판매량(전체 평균 100)', f'calc.market.tmall.kw.{wk_}.per_vs_all')}이었습니다.",
-               compare=f"MLB {S26} 중국 판매율은 {f1(sn['CHN'])}%로 {S25} 마감 {f1(scl['CHN'])}%보다 높았습니다. 티몰 상위 상품은 작은 로고 Dad Cap이 많아, MLB 판매 상위의 베이직 워싱·나노 로고와 같은 모양입니다.",
+               compare=f"MLB {S26} 중국 기간 판매는 {n0(X_ap('regions.CHN.item.cy.sale'))}pcs로 {S25} 같은 기간보다 {f1(abs(X_ap('regions.CHN.item.growth')))}% {ud('UBC_28S', 'regions.CHN.item.growth')}았습니다. 티몰 상위 상품은 작은 로고 Dad Cap이 많아, MLB 판매 상위의 베이직 워싱·나노 로고와 같은 모양입니다.",
                use=f"{PLAN} 중국 구성은 작은 로고 기본형(빈티지 나노·베이직 워싱)을 중심에 둡니다.",
                ev=list(b.ev) + [X.now_ev[2], X.cl_ev[2]], imgs=TK[gk]["top"][:3], verdict={"black": "자료 없음", "Five-panel": "자료 없음", "나일론": "자료 없음"}))
 b = Blk()
@@ -179,8 +181,8 @@ p2.append(dict(src="RED", title="RED 볼캡 게시물도 모두 Dad Cap이었고
 
 claims = grade_claims([
     dict(key="Five-panel", claim="시장 언스트럭처 볼캡에는 MLB에 없는 Five-panel Cap이 1할 넘게 있다", own=f"MLB {S26}·{S27} 발주 모두 Dad Cap 모양뿐(자사 근거 없음)", action="참고 모델이 없어 물량 없이 후보로만 둠"),
-    dict(key="나일론", claim="경쟁사 볼캡은 나일론 소재 비중이 MLB보다 크다", own=f"MLB {S26} 고프코어 경량 나일론은 중국 판매율이 높았지만 {S27} 발주에는 같은 칸 모델이 없음", action="시험 상한 안에서 다시 넣는 안을 결정에 올림"),
-    dict(key="black", claim="시장 볼캡 컬러는 black이 가장 많다", own=f"MLB {S26} black 판매율은 한국·중국 평균보다 낮음", action="black은 늘리지 않고, 판매율이 높은 grey(한국)·blue·pink(중국)를 유지"),
+    dict(key="나일론", claim="경쟁사 볼캡은 나일론 소재 비중이 MLB보다 크다", own=f"MLB {S26} 고프코어 경량 나일론은 기간 판매가 한국 {n0(X_ap('styles[3ACPB055N].regions.KOR.sale'))}pcs·중국 {n0(X_ap('styles[3ACPB055N].regions.CHN.sale'))}pcs였지만 {S27} 발주에는 같은 칸 모델이 없음", action="시험 상한 안에서 다시 넣는 안을 결정에 올림"),
+    dict(key="black", claim="시장 볼캡 컬러는 black이 가장 많다", own=f"MLB {S26} black은 한국·중국 모두 지역 평균보다 판매율(보조 지표)이 낮음", action="black은 늘리지 않고 grey(한국)·blue·pink(중국)를 유지"),
 ], p2)
 
 # ── PART 4 구성 · 물량 · 컬러 ─────────────────────────────────────
@@ -203,25 +205,25 @@ col_rank = X.col_rank({"BRIM": "챙 길이", "PRICE_BAND": "가격대", "FIT_INF
 # ── 제안 3방향 · PART 5 결정 ─────────────────────────────────────
 b = Blk()
 d1 = b.out(
-    f"방향 1(호조 상품 새 컬러): Street × S Fit은 두 지역 모두 호조였고, 이 칸의 빈티지 나노({V1['part_cd']})는 {S26} 판매 {ST(b, V1, 'sale', f'{S26} 판매(pcs)', 'q')}pcs, 한국 판매율 {ST(b, V1, 'kor_st', '한국 판매율(%)')}%였습니다. "
-    f"{PLAN}에는 빈티지 나노와 베이직 투톤 로고에 새 컬러를 더합니다. 컬러는 {S26}·{S25} 모두 판매율이 지역 평균보다 높았던 한국 grey({b.p(gK['st'], '한국 · grey 컬러 판매율(%)', 'calc.color.region.KOR.fam.grey.st')}%)와 "
+    f"방향 1(호조 상품 새 컬러): Street × S Fit은 두 지역 모두 호조였고, 이 칸의 빈티지 나노({V1['part_cd']})는 {S26} 기간 판매가 한국 {AP(b, 'UBC_28S', 'styles[3ACPB096N].regions.KOR.sale', '빈티지 나노 · 한국 26S 기간 판매(pcs)')}pcs(모델 한 주당 {AP(b, 'UBC_28S', 'styles[3ACPB096N].regions.KOR.wk_avg', '빈티지 나노 · 한국 주평균 기간 판매(pcs)', 'p')}pcs)·중국 {AP(b, 'UBC_28S', 'styles[3ACPB096N].regions.CHN.sale', '빈티지 나노 · 중국 26S 기간 판매(pcs)')}pcs였습니다. "
+    f"{PLAN}에는 빈티지 나노와 베이직 투톤 로고에 새 컬러를 더합니다. 컬러는 {S26}·{S25} 모두 지역 평균보다 판매율(보조 지표)이 높았던 한국 grey({b.p(gK['st'], '한국 · grey 컬러 판매율(%)', 'calc.color.region.KOR.fam.grey.st')}%)와 "
     f"중국 blue({b.p(bC['st'], '중국 · blue 컬러 판매율(%)', 'calc.color.region.CHN.fam.blue.st')}%)·pink({b.p(pC['st'], '중국 · pink 컬러 판매율(%)', 'calc.color.region.CHN.fam.pink.st')}%)입니다.")
 b = Blk()
 t2 = (f"방향 2(시장에 있는데 MLB에 없는 상품): 경쟁사 볼캡의 {GEV(b, 'design', 'Five-panel Cap', '경쟁사', '경쟁사 Five-panel Cap 비중(%)')}%가 Five-panel Cap이고 나일론 소재가 {GEV(b, 'mat', 'nylon_shell', '경쟁사', '경쟁사 나일론 비중(%)')}%인데, "
       f"MLB {S27} 발주에는 둘 다 없습니다. 두 값 모두 경쟁사 한 출처에서만 10%를 넘어 신호로 둡니다. Five-panel Cap은 참고할 MLB 판매 모델이 없어 물량 없이 후보로만 둡니다. ")
 if ny_s and ny_s.get("ref"):
     r_ = ny_s["ref"]
-    t2 += (f"나일론은 {S26} {r_['name']}({r_['part']})의 판매율이 {b.p(r_['st'], '참고 모델 판매율(%)', 'gap.acc_signal.nylon_shell.ref.st')}%로 높았는데 {S27}에는 같은 칸 모델이 없습니다. "
+    t2 += (f"나일론은 {S26} {r_['name']}({r_['part']})가 기간 판매 한국 {AP(b, 'UBC_28S', 'styles[' + r_['part'] + '].regions.KOR.sale', '참고 모델 · 한국 26S 기간 판매(pcs)')}pcs·중국 {AP(b, 'UBC_28S', 'styles[' + r_['part'] + '].regions.CHN.sale', '참고 모델 · 중국 26S 기간 판매(pcs)')}pcs를 팔았는데 {S27}에는 같은 칸 모델이 없습니다. "
            f"이 모델의 {S26} 판매로 계산한 시험 상한은 한국 {b.q(ny_s['trial']['KOR']['total'], '나일론 시험 상한 · 한국(pcs)', 'gap.acc_signal.nylon_shell.trial.KOR.total')}pcs, "
            f"중국 {b.q(ny_s['trial']['CHN']['total'], '나일론 시험 상한 · 중국(pcs)', 'gap.acc_signal.nylon_shell.trial.CHN.total')}pcs입니다.")
 d2 = b.out(t2)
 b = Blk()
 pb, ra = O["singles"]["PRICE_BAND"]["≥5만"], O["singles"]["RA"]["Micro-Plain"]
 d3 = b.out(
-    f"방향 3(호조 상품 업그레이드): 가격대 ≥5만 모델 {b.n(pb['ALL']['n'], f'≥5만 · {S26} 모델 수', 'calc.own.singles.PRICE_BAND.≥5만.ALL.n')}개의 {S26} 판매율은 {b.p(pb['ALL']['st'], f'≥5만 · {S26} 판매율(%)', 'calc.own.singles.PRICE_BAND.≥5만.ALL.st')}%, "
-    f"텍스처 Micro-Plain 모델은 {b.p(ra['ALL']['st'], f'Micro-Plain · {S26} 판매율(%)', 'calc.own.singles.RA.Micro-Plain.ALL.st')}%로 평균보다 높았습니다. 다만 두 값 모두 {S25} 모델이 모자라 '{S26}만'이고, "
+    f"방향 3(호조 상품 업그레이드): 가격대 ≥5만 모델 {b.n(pb['ALL']['n'], f'≥5만 · {S26} 모델 수', 'calc.own.singles.PRICE_BAND.≥5만.ALL.n')}개와 텍스처 Micro-Plain 모델은 {S26} 판매율(보조 지표)이 평균보다 높았습니다(≥5만 {b.p(pb['ALL']['st'], f'≥5만 · {S26} 판매율(%)', 'calc.own.singles.PRICE_BAND.≥5만.ALL.st')}%, "
+    f"Micro-Plain {b.p(ra['ALL']['st'], f'Micro-Plain · {S26} 판매율(%)', 'calc.own.singles.RA.Micro-Plain.ALL.st')}%). 다만 두 값 모두 {S25} 모델이 모자라 '{S26}만'이고, "
     f"{S27} 발주에서 ≥5만 모델이 {b.n(pb['ny_n'], f'≥5만 · {S27} 발주 모델 수', 'calc.own.singles.PRICE_BAND.≥5만.ny_n')}개로 이미 늘었습니다. "
-    f"{PLAN}은 시그니처({SIG['part_cd']}) 같은 호조 기본형에 Micro-Plain 원단·프리미엄 패치를 쓴 업그레이드 모델을 {S27} 판매율을 보고 더할지 정합니다.")
+    f"{PLAN}은 시그니처({SIG['part_cd']}) 같은 호조 기본형에 Micro-Plain 원단·프리미엄 패치를 쓴 업그레이드 모델을 {S27} 기간 판매를 보고 더할지 정합니다.")
 b = Blk()
 reg_b = b.out(
     f"{PLAN} 물량 계산 결과는 한국 {A.AT(b, 'total', 'KOR', f'{PLAN} 물량(pcs)')}pcs로 {S26} 한국 입고보다 {A.AT(b, 'vs_stor_pct', 'KOR', f'{S26} 입고 대비(%)', 'a')}% 적고, "
@@ -235,19 +237,19 @@ top_new = [b.out(
     f"호조 상품 새 컬러·나일론 재투입 시험·호조 상품 업그레이드 3방향을 더합니다. 물량은 칸 계산식으로 합계 {A.AT(b, 'total', 'total', f'{PLAN} 물량 합계(pcs)')}pcs입니다.")]
 b = Blk()
 top_new.append(b.out(
-    f"중국 Street × W Fit 칸은 판매율 {A.AR(b, 'CHN', 'Street', 'W Fit', 'st', '기간 판매율(%)')}%로 부진인데 {S27} 발주에서 W Fit 모델이 늘었기 때문에, "
+    f"중국 Street × W Fit 칸 판매는 {S25} 같은 기간 {AP(b, 'UBC_28S', 'regions.CHN.cells[Street|W Fit].ly_same.sale', '중국 · Street × W Fit · 25S 같은 기간 판매(pcs)')}pcs에서 {AP(b, 'UBC_28S', 'regions.CHN.cells[Street|W Fit].cy.sale', '중국 · Street × W Fit · 26S 기간 판매(pcs)')}pcs로 줄어 부진인데 {S27} 발주에서 W Fit 모델이 늘었기 때문에, "
     f"{PLAN}에 늘린 W Fit 모델은 같은 라이프스타일 칸 모델당 물량의 가운데값으로 계산하고, 확대 후보 {b.n(CNT['up'], '확대 후보 모델 수', 'calc.models27 (센 수)')}개를 먼저 늘립니다."))
 b = Blk()
 top_new.append(b.out(
-    f"한국 grey와 중국 blue·pink 판매율이 {S26}·{S25} 모두 지역 평균보다 높았기 때문에, {PLAN} 새 컬러는 grey(한국 {b.p(gK['st'], '한국 · grey 컬러 판매율(%)', 'calc.color.region.KOR.fam.grey.st')}%)와 "
+    f"한국 grey와 중국 blue·pink는 {S26}·{S25} 모두 지역 평균보다 판매율(보조 지표)이 높았기 때문에, {PLAN} 새 컬러는 grey(한국 {b.p(gK['st'], '한국 · grey 컬러 판매율(%)', 'calc.color.region.KOR.fam.grey.st')}%)와 "
     f"blue(중국 {b.p(bC['st'], '중국 · blue 컬러 판매율(%)', 'calc.color.region.CHN.fam.blue.st')}%)로 더합니다."))
 b = Blk()
 top_new.append(b.out(
-    f"한국은 이어지는 품번 재고가 남아 있고 중국은 {S26} 판매율이 {S25} 마감보다 크게 올랐기 때문에, {PLAN} 물량은 한국 {A.AT(b, 'total', 'KOR', f'{PLAN} 물량(pcs)')}pcs, "
+    f"한국은 이어지는 품번 재고가 남아 있고 중국은 {S26} 기간 판매가 {S25} 같은 기간보다 {AP(b, 'UBC_28S', 'regions.CHN.item.growth', '중국 · 25S 같은 기간 대비 기간 판매 증감(%)', 'a')}% {ud('UBC_28S', 'regions.CHN.item.growth')}았기 때문에, {PLAN} 물량은 한국 {A.AT(b, 'total', 'KOR', f'{PLAN} 물량(pcs)')}pcs, "
     f"중국 {A.AT(b, 'total', 'CHN', f'{PLAN} 물량(pcs)')}pcs로 계산했습니다."))
 b = Blk()
 top_new.append(b.out(
-    f"경쟁사 볼캡의 {GEV(b, 'mat', 'nylon_shell', '경쟁사', '경쟁사 나일론 비중(%)')}%가 나일론이고 MLB {S26} 고프코어 경량 나일론의 중국 판매율이 {ST(b, CYD['3ACPB055N'], 'chn_st', '중국 판매율(%)')}%였기 때문에, "
+    f"경쟁사 볼캡의 {GEV(b, 'mat', 'nylon_shell', '경쟁사', '경쟁사 나일론 비중(%)')}%가 나일론이고 MLB {S26} 고프코어 경량 나일론이 한국에서 {AP(b, 'UBC_28S', 'styles[3ACPB055N].regions.KOR.sale', '고프코어 경량 나일론 · 한국 26S 기간 판매(pcs)')}pcs를 팔아 호조였기 때문에, "
     f"{PLAN}에 경량 나일론 모델을 시험 상한 안에서 다시 넣는 안을 결정에 올립니다."))
 
 p5 = [d1, d2, d3, reg_b, _Shoe.pool_block(A), A.init_compare(), X.p5_tail()]
@@ -270,8 +272,8 @@ headline = b.out("\n".join(head_lines))
 insight_so = {
     "I1": Blk().out(f"{PLAN}는 나노 로고 기본형(빈티지 나노)에 새 컬러를 더하는 안을 방향 1로 둡니다."),
     "I2": Blk().out(f"중국 {PLAN} 물량은 이니셜이 아니라 리오더까지 합한 칸 계산식으로 다시 정했습니다."),
-    "I3": Blk().out(f"≥5만 업그레이드는 {S27} 판매율을 보고 더할지 정합니다(방향 3)."),
-    "I4": Blk().out(f"Sportive × S Fit은 중국 호조 칸이라 확대 후보로 둡니다."),
+    "I3": Blk().out(f"≥5만 업그레이드는 {S27} 기간 판매를 보고 더할지 정합니다(방향 3)."),
+    "I4": Blk().out(f"Sportive × S Fit은 판정이 중국 보통·한국 부진이라 확대 후보에서 빼고, {S27} 발주 모델 수 안에서 판매를 봅니다."),
     "I5": Blk().out(f"빈티지 나노는 Street × S Fit 호조 칸의 중심 모델이라 {PLAN}에도 이어서 구성합니다."),
     "I6": Blk().out(f"Q Fit은 {S27} 발주 모델 수를 그대로 두고, 칸 계산식 물량 안에서 판매를 봅니다."),
     "I7": Blk().out(f"{PLAN} 물량은 검색량이 아니라 판매 시즌 판매와 목표 재고 주수로 계산했습니다."),
@@ -286,8 +288,8 @@ out = dict(stem="UBC_28S", title=f"UBC_28S {PLAN} — {S26} 판매와 {S27} 발�
                     recommend="grey(한국)·blue(중국) 컬러를 더합니다", why=d1["text"]),
                dict(question="경량 나일론 모델을 다시 넣을까?", options=["시험 상한 안에서 다시 넣습니다", "넣지 않습니다"],
                     recommend="시험 상한 안에서 다시 넣습니다", why=d2["text"]),
-               dict(question="≥5만 업그레이드 모델을 더할까?", options=[f"{S27} 판매율을 보고 정합니다", "지금 더합니다"],
-                    recommend=f"{S27} 판매율을 보고 정합니다", why=d3["text"]),
+               dict(question="≥5만 업그레이드 모델을 더할까?", options=[f"{S27} 기간 판매를 보고 정합니다", "지금 더합니다"],
+                    recommend=f"{S27} 기간 판매를 보고 정합니다", why=d3["text"]),
            ],
            cut_note=cut_note, insight_so=insight_so, fw_fix=[])
 run(A, out)

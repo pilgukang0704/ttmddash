@@ -125,8 +125,10 @@ def _old_plan_text(a, C, vol, sto, S26, PLAN, BASE):
         AL = C["plan"]["acc"]["alloc"]
         for i, z in enumerate(rg):
             if isinstance(z, str) and re.search(rf"{_SN.base} 한국 발주 [\d,]+pcs에서", z):
-                rg[i] = (f"{PLAN} 물량은 칸 계산식으로 한국 {n0(AL['total']['KOR'])}pcs({S26} 한국 입고 대비 {AL['vs_stor_pct']['KOR']:+.1f}%), "
+                rg[i] = (f"{PLAN} 물량은 칸 계산식으로 한국 {n0(AL['total']['KOR'])}pcs("
+                         + (f"{S26} 한국 입고 대비 {AL['vs_stor_pct']['KOR']:+.1f}%" if AL['vs_stor_pct']['KOR'] is not None else f"{S26} 한국 입고 없음") + "), "   # 12/22 신발 CHK_28S: 한국 입고 없음
                          + (f"중국 {n0(AL['total']['CHN'])}pcs(중국 입고 대비 {AL['vs_stor_pct']['CHN']:+.1f}%)로 정합니다." if AL['vs_stor_pct']['CHN'] is not None
+                            else f"중국 {n0(AL['total']['CHN'])}pcs({S26} 중국 입고 없음)로 정합니다." if (AL['total'].get('CHN') or 0) > 0   # 12/22 신발 CHK_28S: 입고 없이 물량만 있는 경우
                             else "중국은 판매 시즌 입고가 없어 물량을 두지 않습니다."))   # 12/22 기타 ACC FW: 중국 입고 없음(값이 있는 품목 그대로)
 
 
@@ -187,7 +189,8 @@ def fix(a, C, G, N, P):
         if "이니셜 권고" in (k.get("label") or ""):
             k["label"] = f"{PLAN} 물량(칸 계산식)"
             k["value"] = f"{n0(AL['total']['total'])}pcs"
-            k["sub"] = f"{S26} 시즌 입고 {n0(AL['stor_cy']['total'])}pcs 대비 {AL['vs_stor_pct']['total']:+.1f}%"
+            k["sub"] = (f"{S26} 시즌 입고 {n0(AL['stor_cy']['total'])}pcs 대비 {AL['vs_stor_pct']['total']:+.1f}%" if AL['vs_stor_pct']['total'] is not None
+                        else f"{S26} 시즌 입고 없음(이월 재고로만 판매)")   # 12/22 가방 BGX: 시즌 입고 0
             k["evidence"] = [{"src": "calc", "ref": "plan.acc.alloc.total.total", "value": AL["total"]["total"]}, {"src": "calc", "ref": "plan.acc.alloc.stor_cy.total", "value": AL["stor_cy"]["total"]}]
         m = re.fullmatch(r"(\d+)개 중 (\d+)개\(([\d.]+)%\)", k.get("value") or "")
         if m:
@@ -226,8 +229,8 @@ def fix(a, C, G, N, P):
     for k in cat.get("kr_cn") or []:
         if re.search("이니셜 권고", k.get("what") or ""):
             k["what"] = f"{PLAN} 칸 계산식 물량(시즌 전체, {S26} 입고 대비)"
-            k["kor"] = f"{n0(AL['total']['KOR'])}pcs ({AL['vs_stor_pct']['KOR']:+.1f}%)"
-            k["chn"] = f"{n0(AL['total']['CHN'])}pcs ({AL['vs_stor_pct']['CHN']:+.1f}%)"
+            k["kor"] = f"{n0(AL['total']['KOR'])}pcs" + (f" ({AL['vs_stor_pct']['KOR']:+.1f}%)" if AL['vs_stor_pct']['KOR'] is not None else "")   # 12/22 신발: 입고 없음이면 % 생략
+            k["chn"] = f"{n0(AL['total']['CHN'])}pcs" + (f" ({AL['vs_stor_pct']['CHN']:+.1f}%)" if AL['vs_stor_pct']['CHN'] is not None else "")
             k["topic"] = f"{PLAN} 물량"
             k["kor_s"] = f"한국 {n0(AL['total']['KOR'])}pcs"
             k["chn_s"] = f"중국 {n0(AL['total']['CHN'])}pcs"
@@ -241,14 +244,17 @@ def fix(a, C, G, N, P):
         up_n = sum(1 for m in C["models27"] if m["lifestyle"] == ls and m["verdict"] == "확대 후보")
         segs = [f"{RN[r]} {n0(vol.get((ls, r), 0))}pcs({S26} {RN[r]} 입고 {n0(sto.get((ls, r), 0))}pcs)" for r in ("KOR", "CHN")
                 if not (_SN.item in ("SOX", "ETC") and not vol.get((ls, r)))]   # 12/22 양말·기타 ACC: 물량 0인 지역은 문장에서 빼고 아래에 이유만(다른 용품 그대로)
-        l["why"] = (first + " " + (f"{PLAN} {ls} 모델은 {BASE} {n_to}개를 모두 유지합니다" + (f"(확대 후보 {up_n}개)" if up_n else "") + ". " if n_to else f"{BASE}에 {ls} 모델이 없어 {PLAN} 물량도 두지 않습니다. ")
+        _cut = sum(1 for m in C["models27"] if m["lifestyle"] == ls and m["verdict"] == "제외 후보")   # 12/22 신발 LNR_28S: 제외 후보가 있으면 '모두 유지' 대신 센 수(없는 품목 그대로)
+        def _keep(n, tail):
+            return (f"{PLAN} {ls} 모델은 {BASE} {n}개 중 {n - _cut}개를 유지하고 {_cut}개를 제외 후보로 " + {"고": "두고", "": "둡니다"}[tail]) if _cut else (f"{PLAN} {ls} 모델은 {BASE} {n}개를 모두 유지" + {"고": "하고", "": "합니다"}[tail])
+        l["why"] = (first + " " + (_keep(sum(1 for m in C["models27"] if m["lifestyle"] == ls) if _cut else n_to, "") + (f"(확대 후보 {up_n}개)" if up_n else "") + ". " if n_to else f"{BASE}에 {ls} 모델이 없어 {PLAN} 물량도 두지 않습니다. ")
                     + (f"칸 계산식 물량은 " + ", ".join(segs) + "입니다." if n_to else "")).strip()
         _ad = [x_ for x_ in (G.get("adds") or []) if x_.get("lifestyle") == ls]   # 12/22 양말: 시장 추가가 있는 라이프스타일은 기준 구성 수와 시장 추가 시험 상한을 따로 쓴다(시장 추가 없는 품목 그대로)
         if _ad:
             n_to = sum(1 for m in C["models27"] if m["lifestyle"] == ls)
             _tq = {r: sum(((x_.get("trial") or {}).get(r) or {}).get("total", 0) for x_ in _ad) for r in ("KOR", "CHN")}
             _tt = " · ".join(f"{RN[r]} {n0(_tq[r])}pcs" for r in ("KOR", "CHN") if _tq[r])
-            l["why"] = (first + " " + (f"{PLAN} {ls} 모델은 {BASE} {n_to}개를 모두 유지하고" + (f"(확대 후보 {up_n}개)" if up_n else "") + ", 칸 계산식 물량은 " + ", ".join(segs) + "입니다. " if n_to else f"{BASE}에 {ls} 모델이 없습니다. ")
+            l["why"] = (first + " " + (_keep(n_to, "고") + (f"(확대 후보 {up_n}개)" if up_n else "") + ", 칸 계산식 물량은 " + ", ".join(segs) + "입니다. " if n_to else f"{BASE}에 {ls} 모델이 없습니다. ")
                         + f"시장 추가 모델 {sum(x_['n'] for x_ in _ad)}개는 시험 상한({_tt or '참고 모델 판매 없음'})까지만 넣고, 시험 모델이 팔리면 리오더합니다.").strip()
         for r in ("KOR", "CHN"):
             if n_to and not vol.get((ls, r)) and sto.get((ls, r)):
@@ -282,7 +288,7 @@ def fix(a, C, G, N, P):
     _bo = ((P.get("internal") or {}).get("scale") or {}).get("category", {}).get("base_order") or {}
     if _bo.get("total"):   # 한눈에 보기 칸의 '기준 구성 발주 대비 n%'(옛 이니셜 진행분 대비) → 판매 시즌 입고 대비
         _o = round((AL["total"]["total"] / _bo["total"] - 1) * 100, 1)
-        _t = _t.replace(f"{_SN.base_ord} 대비 {_o:+.1f}%", f"{S26} 시즌 입고 대비 {AL['vs_stor_pct']['total']:+.1f}%").replace(f"{PLAN} 물량 권고는 이니셜 기준", f"{PLAN} 물량은 이니셜과 리오더를 합한 시즌 전체 기준")
+        _t = _t.replace(f"{_SN.base_ord} 대비 {_o:+.1f}%", (f"{S26} 시즌 입고 대비 {AL['vs_stor_pct']['total']:+.1f}%" if AL['vs_stor_pct']['total'] is not None else f"{S26} 시즌 입고 없음")).replace(f"{PLAN} 물량 권고는 이니셜 기준", f"{PLAN} 물량은 이니셜과 리오더를 합한 시즌 전체 기준")
     _nw = sum(1 for m in C["models27"] if m["lifestyle"] == "Wellness")
     if _nw:
         _t = re.sub(r"Wellness \d+개도", f"Wellness {_nw}개도", _t)

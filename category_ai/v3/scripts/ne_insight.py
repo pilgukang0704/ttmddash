@@ -19,6 +19,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SPEC = json.loads((ROOT / "scripts/ne_assets/insight_spec.json").read_text(encoding="utf-8"))
+# 12/22 용품 v2: 품목 에이전트가 쓴 인사이트(analysis/new/acc_v2/<STEM>_insight.json)가 있으면 그 품목 틀을 바꾼다(공유 파일 동시 수정 방지)
+for _f in (ROOT / "analysis/new/acc_v2").glob("*_insight.json"):
+    SPEC[_f.name[:-len("_insight.json")]] = json.loads(_f.read_text(encoding="utf-8"))
 
 
 def strings(o):
@@ -42,6 +45,43 @@ def find(texts, pat, grp, what):
     if len(vals) != 1:
         raise SystemExit(f"{what}: '{pat}' 값 {len(vals)}개 {sorted(vals)[:4]}")
     return vals.pop()
+
+
+_ACCP = {}
+
+
+def accp_val(stem, path, fmt):
+    if stem not in _ACCP:
+        _ACCP[stem] = json.loads((ROOT / "review/new" / f"{stem}_accp.json").read_text(encoding="utf-8"))
+    o = _ACCP[stem]
+    for seg in path.split("."):
+        m = re.fullmatch(r"(\w+)\[(.+)\]", seg)
+        if m:
+            key, sel = m.group(1), m.group(2).split("|")
+            arr = o[key]
+            def hit(x):
+                if key == "cells":
+                    return x.get("lifestyle") == sel[0] and x.get("cell") == sel[1]
+                if key == "lifestyles":
+                    return x.get("lifestyle") == sel[0]
+                if key == "styles":
+                    return x.get("part_cd") == sel[0]
+                if key == "weekly":
+                    return str(x.get("n")) == sel[0]
+                return False
+            xs = [x for x in arr if hit(x)]
+            if len(xs) != 1:
+                raise SystemExit(f"{stem}: accp '{path}' {seg} 일치 {len(xs)}개")
+            o = xs[0]
+        else:
+            o = o[seg]
+    if o is None:
+        raise SystemExit(f"{stem}: accp '{path}' 값 없음")
+    if fmt == "f1":
+        return f"{float(o):.1f}"
+    if fmt == "pct":   # 증감 % — 부호 없이 절댓값(문장에서 많/적을 씀)
+        return f"{abs(float(o)):.1f}"
+    return fmt_num(o)
 
 
 def resolve(stem, a, spec):
@@ -80,6 +120,8 @@ def resolve(stem, a, spec):
                 vals[k] = find([lss[d[1]].get("why") or ""], d[2], d[3], f"{stem}.{k}")
             elif kind == "path":
                 vals[k] = find(list(strings(a[d[1]])), d[2], d[3], f"{stem}.{k}")
+            elif kind == "accp":   # 12/22 용품 v2: ["accp", "regions.KOR.cells[Street|S Fit].cy.sale", "n0"|"f1"|"pct"] — review/new/<STEM>_accp.json 계산값
+                vals[k] = accp_val(stem, d[1], d[2] if len(d) > 2 else "n0")
             else:
                 raise SystemExit(f"{stem}.{k}: 모르는 종류 {kind}")
         miss = set(re.findall(r"\{(\w+)\}", it["t"])) - set(vals)

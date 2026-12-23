@@ -208,7 +208,8 @@ def _v2_of(pack):
 
 def models27_acc(o, NY, pack):
     """12/22 ACC 모델 판정 — 기존 용품 규칙(acc_v2, 사용자 12/7)의 스타일 분류를 그대로 쓴다.
-    호조 = 기간 판매율 ≥ 같은 카테고리·지역 가운데값 그리고 재고 주수 < 가운데값, 부진 = 판매율 < 가운데값 그리고 재고 주수 > 가운데값, 그 밖 보통.
+    (12/22 v2) 호조 = 주평균 기간 판매 ≥ 같은 품목·지역 스타일 가운데값 그리고 재고 주수 < 가운데값, 부진 = 주평균 < 가운데값 그리고 재고 주수 > 가운데값, 그 밖 보통.
+    판매율은 보조(판정에 쓰지 않음). 판정 바꾸기는 ne_acc_period.apply 가 한다.
       · 판매 시즌에 팔린 같은 품번(이어지는 품번): 판매가 있던 한국·중국 분류로 판정
           모든 지역 부진 → 제외 후보 / 호조가 있고 부진이 없음 → 확대 후보 / 한 지역 호조·다른 지역 부진 → 지역 재배정 / 그 밖 → 유지(판단 보류)
       · 새 품번(판매 이력 없음): 그 칸(라이프스타일 × 칸 축)의 한국·중국 분류로 같은 규칙을 적용. 칸 부진은 그 지역 판매 시즌 칸 모델이 2개 이상일 때만
@@ -227,7 +228,7 @@ def models27_acc(o, NY, pack):
         for r in ("KOR", "CHN"):
             m = ((x or {}).get("regions") or {}).get(r) or {}
             c = m.get("class") if m.get("active") else None
-            info = (f"{RN[r]} · {c}(기간 판매율 {m.get('st')}% · 재고 주수 {m.get('woc')}주, 가운데값 {med[r]['st']}% · {med[r]['woc']}주)") if c else None
+            info = (f"{RN[r]} · {c}(주평균 기간 판매 {m.get('wk_avg')}pcs · 재고 주수 {m.get('woc')}주, 가운데값 {med[r].get('wk_avg')}pcs · {med[r]['woc']}주)") if c else None
             v = {"호조": "높음", "부진": "낮음"}.get(c) or ("근거 없음" if not c else "보통")
             reg[r] = dict(verdict=v, cls=c, st=m.get("st"), woc=m.get("woc"), sale=m.get("sale"), stor=m.get("stor"),
                           high=[info] if c == "호조" else [], low=[info] if c == "부진" else [], s_high=[], s_low=[])
@@ -239,9 +240,18 @@ def models27_acc(o, NY, pack):
                 c = g.get("class")
                 if c == "부진" and (g.get("n") or 0) < 2:
                     c = "보통"
-                info = (f"{RN[r]} · {ls} × {cell} 칸 {c}(칸 모델 {g.get('n')}개 · 기간 판매율 {g.get('st')}% · 재고 주수 {g.get('woc')}주, 가운데값 {med[r]['st']}% · {med[r]['woc']}주)") if c else None
+                info = (f"{RN[r]} · {ls} × {cell} 칸 {c}(칸 모델 {g.get('n')}개 · 모델 한 주당 기간 판매 {g.get('wk_avg')}pcs · 재고 주수 {g.get('woc')}주, 가운데값 {med[r].get('wk_avg')}pcs · {med[r]['woc']}주)") if c else None
+                # 12/22 사용자 지적(LNR_28S 커브 라이너): 같은 칸에 같은 이름의 판매 시즌 스타일이 그 지역 호조면, 칸이 부진이어도 후속 모델은 호조 상품 후속으로 본다
+                _nm = re.sub(r"\s+", "", (s.get("prdt_nm") or ""))
+                _pd = [y for y in v2["styles"] if _nm and re.sub(r"\s+", "", (y.get("prdt_nm") or "")) == _nm and (y.get("lifestyle"), y.get("cell")) == (ls, cell)
+                       and ((y.get("regions") or {}).get(r) or {}).get("active") and ((y.get("regions") or {}).get(r) or {}).get("class") == "호조"]
+                _by = "cell"
+                if _pd and c != "호조":
+                    y = max(_pd, key=lambda z: (z["regions"][r].get("sale") or 0)); ym = y["regions"][r]
+                    info = (f"{RN[r]} · 같은 칸 같은 이름 판매 시즌 스타일 {(y.get('prdt_nm') or '').strip()}({y['part_cd']}) 호조(주평균 기간 판매 {ym.get('wk_avg')}pcs · 재고 주수 {ym.get('woc')}주) — 칸은 {c or '자료 없음'}")
+                    c, _by = "호조", "pred"
                 v = {"호조": "높음", "부진": "낮음"}.get(c) or ("근거 없음" if not c else "보통")
-                reg[r] = dict(verdict=v, cls=c, st=g.get("st"), woc=g.get("woc"), sale=g.get("sale"), stor=g.get("stor"), cell_n=g.get("n"), by="cell",
+                reg[r] = dict(verdict=v, cls=c, st=g.get("st"), woc=g.get("woc"), sale=g.get("sale"), stor=g.get("stor"), cell_n=g.get("n"), by=_by,
                               high=[info] if c == "호조" else [], low=[info] if c == "부진" else [], s_high=[], s_low=[])
         act = [r for r in ("KOR", "CHN") if reg[r]["cls"]]
         cs = [reg[r]["cls"] for r in act]
@@ -304,6 +314,12 @@ def _acc_trial_cap(A, v2):
     A["trial_rule"] = f"호조가 아닌 칸에 늘린 모델·판매 이력 없는 칸의 모델 = 시험 상한(같은 칸 → 같은 라이프스타일 칸 → 지역 전체 칸 순서의 판매 시즌 모델당 판매 ÷ {weeks}주 × 리드타임 {lead}주)"
 
 
+def _newsale(g):
+    """12/22: 이월 판매 뺀 기간 판매(sale_new). 없으면 기간 판매."""
+    v = g.get("sale_new")
+    return (v if v is not None else (g.get("sale") or 0)) or 0
+
+
 def _acc_pool(A, v2, M, pack):
     """12/22 ACC 물량 규칙 v3(코디네이터 결정) — 지역 합계를 품목 수요에 묶는다.
     · 기준 모델(28S = 27S 발주, FW = 27F RAW)은 시험 상한을 쓰지 않는다. 시험 상한은 시장 추가 모델에만(ne_market_gap, F 밖에서 따로 더함).
@@ -319,16 +335,21 @@ def _acc_pool(A, v2, M, pack):
     SV = {x["part_cd"]: x for x in v2["styles"]}
     regs = [x for x in A["total"] if x != "total"]
     okey = {"KOR": "ord_kor", "CHN": "ord_chn", "SEA": "ord_sea"}
+    import acc_v2_attach as _V2c
+    ADJ = _V2c.carry_left(pack, v2)
     pool = {}
     for r in regs:
         pr = (prog.get(r) or {}).get("progress") if not closed else None
         er = (prog.get(r) or {}).get("end_avg4_ratio") if not closed else None
         dv = (lambda s: s / pr) if (pr and pr > 0) else (lambda s: s)
         sp_t = end_t = loss = 0.0
+        cs_t = cut_t = 0.0
         for c in v2["cells"]:
             g = (c.get("regions") or {}).get(r)
             if g and g.get("n"):
-                sp_t += dv(g.get("sale") or 0)
+                cs_t += g.get("carry_sale") or 0
+                cut_t += min(g.get("carry_sale") or 0, ADJ.get((c["lifestyle"], c["cell"], r), 0))
+                sp_t += dv((g.get("sale") or 0) - min(g.get("carry_sale") or 0, ADJ.get((c["lifestyle"], c["cell"], r), 0)))   # 12/22 사용자 승인: 이월 재고 판매는 남은 이월 재고까지 새 수요에서 뺌
                 end_t += tw[r] * (g.get("avg4") or 0) * (er if er else 1.0)
                 if g.get("class") == "호조":
                     loss += dv(g.get("lost") or 0)
@@ -355,17 +376,22 @@ def _acc_pool(A, v2, M, pack):
             ms = [m for m in mm if ((m["lifestyle"] or "TBA"), (m["fit"] or "TBA")) == (x["lifestyle"], x["cell"])]
             wp[id(x)] = (ms, sum(own.get(m["code"], per_m) for m in ms))
         W = sum(wj.values()) + sum(v for _, v in wp.values())
+        if not W and F > 0:   # 12/22: 칸 계산값이 모두 0(이어지는 재고가 칸 수요를 넘음)인데 지역 수요 F 가 남으면 기획 모델 수 비중으로 나눈다(지역 물량이 사라지지 않게)
+            for x in rows_r:
+                if x.get("n") and x.get("m"):
+                    wj[id(x)] = float(x["m"]); x["how"] = (x.get("how") or "") + " · 칸 계산값 0 → 지역 물량을 기획 모델 수 비중으로 나눔"
+            W = sum(wj.values())
         sc = (F / W) if W else 0.0
         for x in rows_r:
             if x.get("n"):
-                x.update(vol_v2=x.get("vol"), vol=round((x.get("vol") or 0) * sc), f_scale=round(sc, 4))
+                x.update(vol_v2=x.get("vol"), vol=round(wj.get(id(x), 0) * sc), f_scale=round(sc, 4))
             elif id(x) in wp:
                 ms, w = wp[id(x)]
                 x.update(pool_k=len(ms), vol_v2=x.get("vol"), vol=round(w * sc), per_model=None, f_scale=round(sc, 4),
                          how=f"라벨 판정 근거가 없는 기준 모델 {len(ms)}개 — 품목 모델당 평균 물량 비중으로 지역 합계에서 나눔")
             else:
                 x.update(vol=0)
-        pool[r] = dict(k=len(mm), codes=[m["code"] for m in mm], sale_proj=round(sp_t), end_target=round(end_t), carry=round(carry),
+        pool[r] = dict(k=len(mm), codes=[m["code"] for m in mm], carry_sale=round(cs_t), carry_cut=round(cut_t), sale_all=round(sum(((c.get("regions") or {}).get(r) or {}).get("sale") or 0 for c in v2["cells"])), sale_proj=round(sp_t), end_target=round(end_t), carry=round(carry),
                        T=round(T), loss=round(loss), F=round(F), t_nonpos=T <= 0, n_sold=n_sold, per_model=round(per_m), item_total=round(T),
                        judged_w=round(sum(wj.values())), pool_w=round(sum(v for _, v in wp.values())), scale=round(sc, 4),
                        judged=round(sum(x["vol"] for x in rows_r if x.get("n"))), vol=round(sum(x["vol"] for x in rows_r if id(x) in wp)))
@@ -376,7 +402,7 @@ def _acc_pool(A, v2, M, pack):
     A["pool"] = {r: v for r, v in pool.items() if v["k"]}
     A["region_F"] = pool
     A["pool_n"] = len({c for v in pool.values() for c in v["codes"]})
-    A["pool_rule"] = (f"묶음 규칙 v3: 지역 물량 = 품목 기간 판매 예상 + 리드타임 {_SN.lead_weeks}주 × 품목 시즌 말 4주 평균 판매 − 이어지는 품번 재고 + 호조 칸 품절 손실, "
+    A["pool_rule"] = (f"묶음 규칙 v3: 지역 물량 = 품목 기간 판매 예상(이월 재고에서 나간 판매는 지금 남은 이월 재고까지 뺌) + 리드타임 {_SN.lead_weeks}주 × 품목 시즌 말 4주 평균 판매 − 이어지는 품번 재고 + 호조 칸 품절 손실, "
                       "이 물량을 칸 계산값과 품목 모델당 평균 물량(묶음 모델)의 비중으로 나눔")
 
 
@@ -746,6 +772,11 @@ def main():
         _CAX = _SC.cell_axis(pack)
     o, S, LY, NY = own(pack, item)
     if _SN.acc:   # 12/22 ACC: 모델 판정·물량은 기존 용품 규칙(acc_v2 호조·보통·부진, 목표 재고 주수 물량)
+        # 12/22 용품 v2(agent/NE_ACC_V2_PLAN.md): 판정 = 주평균 기간 판매 + 재고 주수(판매율은 보조), 기간 판매 진단 자료 accp.json
+        import ne_acc_period as _AP
+        _A = _AP.compute(stem, pack)
+        _AP.apply(_v2_of(pack), _A)
+        (ROOT / "review/new" / f"{stem}_accp.json").write_text(json.dumps(_A, ensure_ascii=False, indent=1), encoding="utf-8")
         M = models27_acc(o, NY, pack)
         P = plan_acc(M, pack, stem)
     else:

@@ -172,7 +172,9 @@ def own_of(sesn, sales):
     """자기 시즌 품번인가: 팩 판매 시즌 스타일(PREP 시즌 기준)이고 DB_PRDT 시즌 해가 판매 시즌 해와 같으면(26N·26S·26F ↔ 26S/26F).
     앞 해 품번(25N 등)이 이번 창에 팔리면 그 창 시작 재고는 이월 재고다."""
     a, b = FS_norm(sesn), FS_norm(sales)
-    return bool(a) and a[:2] == b[:2]
+    # 12/22 사용자: 용품은 판매 창(S/S 3~8월·F/W 9~2월) 기간 판매로 본다 → 연중 품번(26N)은 창 밖 판매를 넣지 않는다(창 시작 재고 = 이월).
+    #   예전(12/7)엔 해만 같으면(26N ↔ 26F) 자기 시즌으로 봐서 FW 기간 판매에 봄·여름 판매가 들어갔다(UBC 3ACPB096N 한국 55,201 → 150,093pcs).
+    return bool(a) and a == b
 
 
 def build_v2(pack, cache):
@@ -360,6 +362,22 @@ def old_alloc(pack, stem):
         return None
 
 
+def carry_left(pack, v2):
+    """12/22 (칸, 셀, 지역) → 지금 남은 이월 재고: 창 시작 재고가 있던(이전 시즌) 스타일 중 다음 시즌에 같은 품번으로 이어지지 않는 스타일의 끝 주 재고.
+    이어지는 품번 재고는 alloc_v2 가 따로 뺀다(두 번 빼지 않게 여기서 제외)."""
+    NYC = {x["part_cd"] for x in (pack["internal"]["styles"].get("ny_all") or [])}
+    out = {}
+    for st_ in v2["styles"]:
+        if st_["part_cd"] in NYC:
+            continue
+        for r_ in REGS:
+            g = st_["regions"].get(r_) or {}
+            if (g.get("open") or 0) > 0:
+                k = (st_["lifestyle"], st_["cell"], r_)
+                out[k] = out.get(k, 0) + max(g.get("end_stock") or 0, 0)
+    return out
+
+
 def alloc_v2(pack, stem, v2=None, cells=None, compare=True):
     """cells: plan_top.cells 대신 쓸 칸 목록(결정 선택지). compare=False 면 기존 이니셜 기준 비교(old_alloc)를 건너뛴다(빠름)."""
     v2 = v2 or pack["internal"]["scale"]["category"]["acc_v2"]
@@ -379,25 +397,30 @@ def alloc_v2(pack, stem, v2=None, cells=None, compare=True):
             for r_ in REGS:
                 e = (st_["regions"].get(r_) or {}).get("end_stock") or 0
                 CARRY[(st_["lifestyle"], st_["cell"], r_)] = CARRY.get((st_["lifestyle"], st_["cell"], r_), 0) + max(e, 0)
+    ADJ = carry_left(pack, v2)
     prog = v2.get("progress") or {}
     rows = []
     for r in REGS:
         pr = (prog.get(r) or {}).get("progress") if not closed else None
         er = (prog.get(r) or {}).get("end_avg4_ratio") if not closed else None
 
-        def base_of(g):
+        def base_of(g, key=None):
             hot = g["class"] == "호조"
             loss = (g.get("lost") or 0) if hot else 0
-            s = (g["sale"] or 0) + loss
+            # 12/22 사용자 승인: 이월 재고에서 나간 판매(carry_sale)는 새 물량 수요가 아니다 → 이월 판매 뺀 판매(sale_new)로 계산
+            #   (28S 중국 UBC 판매 655,425 중 이월 512,412 — 전부 수요로 보면 물량이 실제 입고의 2.5배)
+            adj = min(g.get("carry_sale") or 0, ADJ.get(key, 0)) if key else 0   # 단, 지금 남은 이월 재고(이어지는 품번 제외)보다 많이 빼지 않는다
+            sn = (g["sale"] or 0) - adj
+            s = sn + loss
             sp = s / pr if (pr and pr > 0) else s
             a4 = (g["avg4"] or 0) * (er if er else 1.0)
             end_t = tw[r] * a4
-            return dict(sale=g["sale"], loss=_r(loss, 0) if loss else None, sale_proj=_r(sp, 0), avg4_end=_r(a4, 1), end_target=_r(end_t, 0), base=sp + end_t)
+            return dict(sale=g["sale"], carry_sale=g.get("carry_sale"), carry_left=_r(ADJ.get(key, 0), 0) if key else None, carry_cut=_r(adj, 0), sale_new=_r(sn, 0), loss=_r(loss, 0) if loss else None, sale_proj=_r(sp, 0), avg4_end=_r(a4, 1), end_target=_r(end_t, 0), base=sp + end_t)
         per = {}
         for k, c in CL.items():
             g = c["regions"].get(r)
             if g and g["n"]:
-                per[k] = base_of(g)["base"] / g["n"]
+                per[k] = base_of(g, (k[0], k[1], r))["base"] / g["n"]
         for k in keys:
             c = CL.get(k)
             g = (c or {}).get("regions", {}).get(r)
@@ -415,10 +438,10 @@ def alloc_v2(pack, stem, v2=None, cells=None, compare=True):
             elif not n:
                 o.update(vol=_r(m * lmed, 0), per_model=_r(lmed, 0), how=f"판매 이력 없는 라벨 조합 — 기획 모델 수 × {lname} 모델당 물량의 가운데값")
             else:
-                b = base_of(g)
+                b = base_of(g, (k[0], k[1], r))
                 o.update({k2: v for k2, v in b.items() if k2 != "base"})
                 vol = b["base"]
-                how = "기간 판매" + (" + 품절 손실" if b.get("loss") else "") + (" ÷ 전년 같은 주 진도" if pr else "") + " + 목표 기말 재고"
+                how = ("기간 판매 − 이월 재고 판매(남은 이월 재고까지)" if b.get("carry_cut") else "기간 판매") + (" + 품절 손실" if b.get("loss") else "") + (" ÷ 전년 같은 주 진도" if pr else "") + " + 목표 기말 재고"
                 if m < n:
                     if g["class"] == "호조":
                         how += f" · 모델 {n}→{m}개지만 호조 칸이라 줄이지 않음"
@@ -467,7 +490,7 @@ def alloc_v2(pack, stem, v2=None, cells=None, compare=True):
     return dict(models_src=msrc, models=models, target_woc={r: v2["target_woc"][r]["value"] for r in REGS}, rows=rows, total=tot,
                 stor_cy=sto, vs_stor_pct=vs, by_life=by_life,
                 old_init_rule=old, init_cy=init_tot,
-                formula="칸 물량 = 기간 판매 예상(호조 칸은 + 품절 손실" + ("" if closed else ", ÷ 전년 같은 주 진도") + ") + 목표 재고 주수(생산 리드타임) × 시즌 말 4주 평균 판매 − 다음 시즌에 이어지는 같은 품번의 지금 재고. "
+                formula="칸 물량 = 기간 판매 예상(이월 재고에서 나간 판매는 지금 남은 이월 재고까지 뺌, 호조 칸은 + 품절 손실" + ("" if closed else ", ÷ 전년 같은 주 진도") + ") + 목표 재고 주수(생산 리드타임) × 시즌 말 4주 평균 판매 − 다음 시즌에 이어지는 같은 품번의 지금 재고. "
                         "모델 줄임: 보통·부진 칸만 판매 상위 m개 몫, 호조 칸은 줄이지 않음. 늘린 모델: 호조 칸 = 그 칸 모델당, 그 밖 = 같은 라이프스타일 칸 모델당 가운데값. 새 칸 = m × 같은 라이프스타일 칸 모델당 가운데값",
                 compare_note="비교 기준 = stor_cy 판매 시즌 실제 입고(시즌 전체 = 이니셜 + 리오더" + ("" if closed else f", 진행 중 시즌은 {v2.get('asof')}까지") + "). old_vol = 기존 이니셜 기준(scale.py --alloc 과 같은 계산, 참고), init_cy = 판매 시즌 이니셜 오더(참고)")
 

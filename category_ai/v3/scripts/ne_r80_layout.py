@@ -83,7 +83,7 @@ def main(stem):
 
     kpi = [
         (f"{_SN.plan} 모델 수", f"{n28}개", f"MLB는 {_SN.base_ord} 모델 {n27}개 중 {n_keep}개를 {_SN.plan}에 유지하고, 시장 추가 모델 {n_add}개를 더합니다."),
-        (f"{_SN.plan} 물량", f"{v28:,.0f}pcs", f"{_SN.plan} 물량은 {_SN.base_ord} {v27:,.0f}pcs보다 {abs(vp)}% {'많습니다' if vp > 0 else '적습니다'}. 한국 물량은 {abs(kp)}% {'늘고' if kp > 0 else '줄고'}, 중국 물량은 {pct_word(cp)}."),
+        (f"{_SN.plan} 물량", f"{v28:,.0f}pcs", f"{_SN.plan} 물량은 {_SN.base_ord} {v27:,.0f}pcs보다 {abs(vp)}% {'많습니다' if vp > 0 else '적습니다'}. " + (f"한국 물량은 {abs(kp)}% {'늘고' if kp > 0 else '줄고'}, " if kp is not None else f"한국은 {_SN.sales} 입고가 없어 비교하지 않고, ") + (f"중국 물량은 {pct_word(cp)}." if cp is not None else f"중국은 {_SN.sales} 입고가 없어 비교하지 않습니다.")),   # 12/22 신발 CHK_28S: 입고 없는 지역(값 있는 품목 그대로)
         ("시장 추가 모델", f"{n_add}개", f"시장 추가 모델은 {n_set}묶음이고, 시험 물량은 한국 {tk:,}pcs, 중국 {tc:,}pcs입니다."),
         ("DNA 사양 변경 모델", f"{n_dna}개", (f"DNA 사양을 바꾸는 모델 {n_dna}개 중 {n_street}개는 앞판 중형 그래픽이 있는 Street 모델입니다." if n_street and n_street < n_dna or (n_street and stem.startswith("TS_")) else f"DNA 사양을 바꾸는 모델은 앞판 중형 그래픽이 있는 Street 모델 {n_street}개입니다." if n_street else f"DNA 기준과 다른 사양이라 {_SN.plan}에 사양을 바꾸는 모델은 {n_dna}개입니다.")),
     ]

@@ -12,6 +12,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from ne_write_acc import Acc, Blk, run, RG
 from ne_fw_lower import f1, n0, md, grade_claims
+from ne_write_hat_kit import AP, ud   # 12/22 용품 v2: 기간 판매 계산값(accp)
 
 # 12/22 묶음 규칙 v2(코디네이터): 기준 모델은 시험 상한 대신 품목 모델당 평균 물량 — 신발 원고의 문장 함수 재사용
 from ne_write_shoes import Shoe as _Shoe
@@ -46,6 +47,8 @@ def _rules_v2(A):
 
 
 A = Acc("UBC", "언스트럭처 볼캡")
+from ne_write_hat_kit import accp_get as _ag
+X_ap = lambda path: _ag('UBC', path)
 X = A.X
 S26, S25, S27, PLAN, SW, S26A, WK = X.S26, X.S25, X.S27, X.PLAN, X.SW, X.S26A, X.WK
 CNT, MK, G, O = X.CNT, X.MK, X.G, X.O
@@ -61,6 +64,8 @@ SIG = next((s for s in TOP if (s.get("labels") or {}).get("lifestyle") == "Sport
 OMS = next((s for s in TOP if (s.get("labels") or {}).get("lifestyle") == "Oldmoney" and (s.get("labels") or {}).get("FIT_INFO1") == "S Fit"), None)
 nm = lambda s: (s.get("prdt_nm") or "").strip()
 UP = X.up_m
+V1P = f"styles[{V1['part_cd']}]"
+OMP = f"styles[{OMS['part_cd']}]" if OMS else ''
 NOB = X.nob_m
 
 
@@ -132,7 +137,7 @@ p2.append(dict(src="티몰", title="티몰 볼캡은 그래픽 상품의 상품�
                saw=f"丰潮 API로 {S26} 판매 기간({md(X.SN.tmall_win[0])}~{md(X.SN.tmall_win[1])}) 티몰 언스트럭처 볼캡 신상 판매량 상위 {b.n(tm['n'], '티몰 상품 수', 'calc.market.tmall.n')}개(MLB 제외)를 상품명 키워드로 나눴습니다. "
                    f"그래픽(印花·图案·字母) 상품은 상품 수의 {b.p(TK[gk]['n_pct'], '티몰 그래픽 · 상품 수 비중(%)', f'calc.market.tmall.kw.{gk}.n_pct')}%, 판매량의 {b.p(TK[gk]['qty_pct'], '티몰 그래픽 · 판매량 비중(%)', f'calc.market.tmall.kw.{gk}.qty_pct')}%였고, "
                    f"상품당 판매량은 전체 평균을 {b.n(100, '상품당 판매량 기준값(전체 평균)', '정의')}으로 놓으면 {b.n(TK[gk]['per_vs_all'], '티몰 그래픽 · 상품당 판매량(전체 평균 100)', f'calc.market.tmall.kw.{gk}.per_vs_all')}이었습니다.",
-               compare=f"MLB {S26} 중국 판매율은 {f1(sn['CHN'])}%로 {SW} {f1(sw['CHN'])}%보다 높았고, 중국 판매량도 늘었습니다. 티몰 상위 그래픽 상품은 작은 고무 패치·레터링이 많아 MLB 빅로고와 모양이 다릅니다.",
+               compare=f"MLB {S26} 중국 기간 판매는 {n0(X_ap('regions.CHN.item.cy.sale'))}pcs로 {S25} 같은 기간보다 {f1(abs(X_ap('regions.CHN.item.growth')))}% {ud('UBC', 'regions.CHN.item.growth')}았습니다. 티몰 상위 그래픽 상품은 작은 고무 패치·레터링이 많아 MLB 빅로고와 모양이 다릅니다.",
                use=f"{PLAN} 중국 구성은 Street × N Fit·S Fit 호조 칸을 늘리고, 그래픽은 작은 로고 중심을 유지합니다.",
                ev=list(b.ev) + [X.now_ev[2], X.sw_ev[2]], imgs=TK[gk]["top"][:3], verdict={"black": "자료 없음", "Five-panel": "자료 없음", "나일론": "자료 없음"}))
 b = Blk()
@@ -200,8 +205,8 @@ gK = X.C["color"]["region"]["KOR"]["fam"].get("grey", {})
 nC = X.C["color"]["region"]["CHN"]["fam"].get("navy", {})
 b = Blk()
 d1 = b.out(
-    f"방향 1(호조 상품 새 컬러): {S26} 판매 1위 {nm(V1)}({V1['part_cd']})는 한국 판매율 {ST(b, V1, 'kor_st', '한국 판매율(%)')}%로 Street × S Fit 호조 칸을 만든 모델인데 {S27} RAW에 없습니다. "
-    f"같은 칸 {S27} RAW 확대 후보는 SURONG 투톤 로고 1개뿐입니다. {nm(V1)}를 {PLAN}에도 이어서 구성하고, 새 컬러는 {S26}·{S25} 모두 판매율이 지역 평균보다 높았던 "
+    f"방향 1(호조 상품 새 컬러): {S26} 판매 1위 {nm(V1)}({V1['part_cd']})는 한국 기간 판매 {AP(b, 'UBC', V1P + '.regions.KOR.sale', f'{nm(V1)} · 한국 {S26} 기간 판매(pcs)')}pcs(모델 한 주당 {AP(b, 'UBC', V1P + '.regions.KOR.wk_avg', f'{nm(V1)} · 한국 주평균 기간 판매(pcs)', 'p')}pcs)로 Street × S Fit 호조 칸을 만든 모델인데 {S27} RAW에 없습니다. "
+    f"같은 칸 {S27} RAW 확대 후보는 SURONG 투톤 로고 1개뿐입니다. {nm(V1)}를 {PLAN}에도 이어서 구성하고, 새 컬러는 {S26}·{S25} 모두 지역 평균보다 판매율(보조 지표)이 높았던 "
     f"한국 grey({b.p(gK.get('st'), '한국 · grey 컬러 판매율(%)', 'calc.color.region.KOR.fam.grey.st')}%)와 중국 navy({b.p(nC.get('st'), '중국 · navy 컬러 판매율(%)', 'calc.color.region.CHN.fam.navy.st')}%)로 더합니다.")
 # 방향 2: 시장엔 있는데 MLB에 없는 상품
 b = Blk()
@@ -223,14 +228,14 @@ for (ls, cell), regs in MISS.items():
 d3 = b.out(
     f"방향 3(호조 상품 업그레이드): {S26} 호조 칸인데 {S27} RAW에 모델이 없는 칸이 {b.n(len(MISS), '호조인데 RAW에 없는 칸 수', 'calc.plan.acc.alloc.rows (센 수)')}개입니다. "
     + (f"Sportive × D Fit은 {S26} 판매 2위 {nm(SIG)}({SIG['part_cd']})가 만든 칸입니다. " if SIG else "")
-    + (f"Oldmoney × S Fit은 {nm(OMS)}({OMS['part_cd']})의 한국 판매율이 {ST(b, OMS, 'kor_st', '한국 판매율(%)')}%였습니다. " if OMS else "")
+    + (f"Oldmoney × S Fit은 {nm(OMS)}({OMS['part_cd']})가 중국에서 {AP(b, 'UBC', OMP + '.regions.CHN.weeks', f'{nm(OMS)} · 중국 판매 주수', 'n')}주 동안 모델 한 주당 {AP(b, 'UBC', OMP + '.regions.CHN.wk_avg', f'{nm(OMS)} · 중국 주평균 기간 판매(pcs)', 'p')}pcs를 판 칸입니다. " if OMS else "")
     + f"이 칸에 기존 호조 모델의 소재·패치를 바꾼 업그레이드 모델을 1개씩 다시 넣으면, 같은 계산식으로 칸 물량은 " + ", ".join(seg) + "입니다.")
 # 물량 블록(지역)
 b = Blk()
 reg_b = b.out(
-    f"{PLAN} 물량 계산 결과는 한국 {A.AT(b, 'total', 'KOR', f'{PLAN} 물량(pcs)')}pcs로 {S26} 한국 입고보다 {A.AT(b, 'vs_stor_pct', 'KOR', f'{S26} 입고 대비(%)', 'a')}% 적고, "
-    f"중국 {A.AT(b, 'total', 'CHN', f'{PLAN} 물량(pcs)')}pcs로 {S26} 중국 입고보다 {A.AT(b, 'vs_stor_pct', 'CHN', f'{S26} 입고 대비(%)', 'a')}% 적습니다. "
-    f"한국은 Street × D Fit 칸이 재고 주수 {A.AR(b, 'KOR', 'Street', 'D Fit', 'woc', '재고 주수(주)')}주로 목표 {b.n(LEAD, '목표 재고 주수(주)', 'calc.plan.acc.lead_weeks')}주보다 길어 줄었습니다.")
+    f"{PLAN} 물량 계산 결과는 한국 {A.AT(b, 'total', 'KOR', f'{PLAN} 물량(pcs)')}pcs로 {S26} 한국 입고보다 {A.AT(b, 'vs_stor_pct', 'KOR', f'{S26} 입고 대비(%)', 'a')}% {'적고' if A.AL['vs_stor_pct']['KOR'] < 0 else '많고'}, "
+    f"중국 {A.AT(b, 'total', 'CHN', f'{PLAN} 물량(pcs)')}pcs로 {S26} 중국 입고보다 {A.AT(b, 'vs_stor_pct', 'CHN', f'{S26} 입고 대비(%)', 'a')}% {'적습니다' if A.AL['vs_stor_pct']['CHN'] < 0 else '많습니다'}. "
+    f"한국은 Street × D Fit 칸이 재고 주수 {A.AR(b, 'KOR', 'Street', 'D Fit', 'woc', '재고 주수(주)')}주로 목표 {b.n(LEAD, '목표 재고 주수(주)', 'calc.plan.acc.lead_weeks')}주보다 길어 이 칸 물량이 줄었습니다.")
 
 top_new = [
     b.out("") if False else None,
@@ -243,13 +248,13 @@ top_new = [
           f"물량은 칸 계산식으로 합계 {A.AT(b, 'total', 'total', f'{PLAN} 물량 합계(pcs)')}pcs입니다."),
 ]
 b = Blk()
-top_new.append(b.out(f"한국 Street × S Fit 판매율이 {A.AR(b, 'KOR', 'Street', 'S Fit', 'st', '기간 판매율(%)')}%로 호조이고 한국 Street × D Fit은 {A.AR(b, 'KOR', 'Street', 'D Fit', 'st', '기간 판매율(%)')}%로 부진이었기 때문에, "
+top_new.append(b.out(f"한국 Street × S Fit 칸은 모델 한 주당 {AP(b, 'UBC', 'regions.KOR.cells[Street|S Fit].cy.wk_avg', '한국 · Street × S Fit · 모델 한 주당 기간 판매(pcs)', 'p')}pcs를 팔아 호조이고, 한국 Street × D Fit 칸 판매는 {S25} 같은 기간 {AP(b, 'UBC', 'regions.KOR.cells[Street|D Fit].ly_same.sale', '한국 · Street × D Fit · 25F 같은 기간 판매(pcs)')}pcs에서 {AP(b, 'UBC', 'regions.KOR.cells[Street|D Fit].cy.sale', '한국 · Street × D Fit · 26F 기간 판매(pcs)')}pcs로 줄어 부진이었기 때문에, "
                      f"{PLAN} 구성은 Street × S Fit·N Fit 확대 후보 {b.n(CNT['up'], '확대 후보 모델 수', 'calc.models27 (센 수)')}개를 먼저 늘리고, Street × D Fit 장식형 모델의 한국 물량은 칸 계산식대로 줄입니다."))
 b = Blk()
-top_new.append(b.out(f"한국 grey와 중국 navy 판매율이 {S26}·{S25} 모두 지역 평균보다 높았기 때문에, {PLAN} 새 컬러는 grey(한국 {b.p(gK.get('st'), '한국 · grey 컬러 판매율(%)', 'calc.color.region.KOR.fam.grey.st')}%)와 "
+top_new.append(b.out(f"한국 grey와 중국 navy는 {S26}·{S25} 모두 지역 평균보다 판매율(보조 지표)이 높았기 때문에, {PLAN} 새 컬러는 grey(한국 {b.p(gK.get('st'), '한국 · grey 컬러 판매율(%)', 'calc.color.region.KOR.fam.grey.st')}%)와 "
                      f"navy(중국 {b.p(nC.get('st'), '중국 · navy 컬러 판매율(%)', 'calc.color.region.CHN.fam.navy.st')}%)로 더합니다."))
 b = Blk()
-top_new.append(b.out(f"한국 판매량은 {SW}보다 {b.a(yoy['KOR'], f'한국 · {SW} 대비 판매량 증감(%)', 'pack.internal.summary.KOR.sale_yoy_same_week_pct')}% 줄고 중국은 {b.a(yoy['CHN'], f'중국 · {SW} 대비 판매량 증감(%)', 'pack.internal.summary.CHN.sale_yoy_same_week_pct')}% 늘었기 때문에, "
+top_new.append(b.out(f"{S26} 기간 판매가 한국은 {S25} 같은 기간보다 {AP(b, 'UBC', 'regions.KOR.item.growth', '한국 · 25F 같은 기간 대비 기간 판매 증감(%)', 'a')}% {ud('UBC', 'regions.KOR.item.growth')}고 중국은 {AP(b, 'UBC', 'regions.CHN.item.growth', '중국 · 25F 같은 기간 대비 기간 판매 증감(%)', 'a')}% {ud('UBC', 'regions.CHN.item.growth')}았기 때문에, "
                      f"{PLAN} 물량은 한국 {A.AT(b, 'total', 'KOR', f'{PLAN} 물량(pcs)')}pcs, 중국 {A.AT(b, 'total', 'CHN', f'{PLAN} 물량(pcs)')}pcs로 계산했습니다."))
 b = Blk()
 top_new.append(b.out(f"경쟁사 볼캡의 {GEV(b, 'design', 'Five-panel Cap', '경쟁사', '경쟁사 Five-panel Cap 비중(%)')}%가 Five-panel Cap이지만 인스타·RED 게시물은 모두 Dad Cap이었기 때문에, "
@@ -257,7 +262,7 @@ top_new.append(b.out(f"경쟁사 볼캡의 {GEV(b, 'design', 'Five-panel Cap', '
 
 p5 = [d1, d2, d3, reg_b, _Shoe.pool_block(A), A.init_compare(), X.p5_tail()]
 gaps = [
-    f"{S26}는 시즌 진행 중({WK} 기준)이라 판매율이 마감 때보다 낮습니다. 칸 물량의 기간 판매는 전년 같은 주 진도로 나눠 시즌 전체로 늘린 값입니다.",
+    f"{S26}는 시즌 진행 중({WK} 기준)이라 기간 판매는 전주까지 값이고, {S25} 같은 기간과 비교했습니다. 칸 물량의 기간 판매는 전년 같은 주 진도로 나눠 시즌 전체로 늘린 값입니다.",
     f"{S27} RAW 모델은 모두 새 품번이라 스타일 이력이 없고, 같은 칸 등급으로 판정했습니다. {S27} 선발주가 아직 없어 {PLAN} 컬러 비중은 비교하지 못했습니다.",
     f"{S27} RAW에는 소재·그래픽·가격 칸이 대부분 비어 있어, 가격대·챙 길이 판정은 {S26} 판매 모델로만 했습니다.",
     "시장 소재·디자인 비교는 경쟁사·인스타·RED 라벨이고, MLB 소재는 상품 기획 자료의 소재 칸과 상품명으로 맞췄습니다. Five-panel Cap은 참고할 MLB 모델이 없어 물량을 계산하지 않았습니다.",

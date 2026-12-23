@@ -14,8 +14,10 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from ne_write_acc import Acc, Blk, run, RG
-from ne_fw_lower import f1, md, grade_claims
+from ne_fw_lower import f1, n0, md, grade_claims
 from ne_write_hat_kit import fix_more, nm, ST, SUM, colors, CF, rec_groups, prop_sum, PR, qty_pool, pool_block, pool_rules, pool, readd_text
+from ne_write_hat_kit import AP, ud, accp_get as _ag   # 12/22 용품 v2: 기간 판매 계산값(accp)·새 판정
+X_ap = lambda path: _ag('HAT_28S', path)
 
 STEM = "HAT_28S"
 A = Acc(STEM, "햇")
@@ -78,17 +80,15 @@ cnt = A.ACC["counts"]
 cells_b = b.out(
     f"{S26} 스타일 등급은 한국 호조 {b.n(cnt['KOR']['호조'], '한국 · 호조 스타일 수', 'calc.plan.acc.counts.KOR.호조')}개·보통 {b.n(cnt['KOR']['보통'], '한국 · 보통 스타일 수', 'calc.plan.acc.counts.KOR.보통')}개·부진 {b.n(cnt['KOR']['부진'], '한국 · 부진 스타일 수', 'calc.plan.acc.counts.KOR.부진')}개, "
     f"중국 호조 {b.n(cnt['CHN']['호조'], '중국 · 호조 스타일 수', 'calc.plan.acc.counts.CHN.호조')}개·보통 {b.n(cnt['CHN']['보통'], '중국 · 보통 스타일 수', 'calc.plan.acc.counts.CHN.보통')}개·부진 {b.n(cnt['CHN']['부진'], '중국 · 부진 스타일 수', 'calc.plan.acc.counts.CHN.부진')}개입니다. "
-    f"Street × Bucket Hat S 칸은 한국 판매율 {A.AR(b, 'KOR', 'Street', 'Bucket Hat S', 'st', '기간 판매율(%)')}%·재고 주수 {A.AR(b, 'KOR', 'Street', 'Bucket Hat S', 'woc', '재고 주수(주)')}주, "
-    f"중국 {A.AR(b, 'CHN', 'Street', 'Bucket Hat S', 'st', '기간 판매율(%)')}%·{A.AR(b, 'CHN', 'Street', 'Bucket Hat S', 'woc', '재고 주수(주)')}주로 두 지역 모두 호조입니다. "
-    f"Outdoor × Safari Hat S 칸은 한국 판매율 {A.AR(b, 'KOR', 'Outdoor', 'Safari Hat S', 'st', '기간 판매율(%)')}%로 호조였지만, 중국은 판매율 {A.AR(b, 'CHN', 'Outdoor', 'Safari Hat S', 'st', '기간 판매율(%)')}%·재고 주수 {A.AR(b, 'CHN', 'Outdoor', 'Safari Hat S', 'woc', '재고 주수(주)')}주로 보통입니다. "
-    f"{S27} 발주에 남은 Outdoor × Safari Hat W 칸은 한국 판매율 {A.AR(b, 'KOR', 'Outdoor', 'Safari Hat W', 'st', '기간 판매율(%)')}%로 보통, 중국 판매율 {A.AR(b, 'CHN', 'Outdoor', 'Safari Hat W', 'st', '기간 판매율(%)')}%·재고 주수 {A.AR(b, 'CHN', 'Outdoor', 'Safari Hat W', 'woc', '재고 주수(주)')}주로 "
-    f"중국 가운데값({A.med(b, 'CHN', 'st', '기간 판매율 가운데값(%)')}%·{A.med(b, 'CHN', 'woc', '재고 주수 가운데값(주)')}주)보다 판매율이 낮고 재고 주수가 길어 부진입니다.",
+    f"Street × Bucket Hat S 칸은 모델 한 주당 기간 판매가 한국 {AP(b, 'HAT_28S', 'regions.KOR.cells[Street|Bucket Hat S].cy.wk_avg', '한국 · Street × Bucket Hat S · 모델 한 주당 기간 판매(pcs)', 'p')}pcs·중국 {AP(b, 'HAT_28S', 'regions.CHN.cells[Street|Bucket Hat S].cy.wk_avg', '중국 · Street × Bucket Hat S · 모델 한 주당 기간 판매(pcs)', 'p')}pcs로 두 지역 모두 호조입니다. "
+    f"Outdoor × Safari Hat S 칸은 한국 모델 한 주당 {AP(b, 'HAT_28S', 'regions.KOR.cells[Outdoor|Safari Hat S].cy.wk_avg', '한국 · Outdoor × Safari Hat S · 모델 한 주당 기간 판매(pcs)', 'p')}pcs로 호조였지만, 중국은 재고 주수가 {AP(b, 'HAT_28S', 'regions.CHN.cells[Outdoor|Safari Hat S].cy.woc', '중국 · Outdoor × Safari Hat S · 재고 주수(주)', 'p')}주로 길어 부진입니다. "
+    f"{S27} 발주에 남은 Outdoor × Safari Hat W 칸은 한국 보통, 중국은 모델 한 주당 {AP(b, 'HAT_28S', 'regions.CHN.cells[Outdoor|Safari Hat W].cy.wk_avg', '중국 · Outdoor × Safari Hat W · 모델 한 주당 기간 판매(pcs)', 'p')}pcs·재고 주수 {AP(b, 'HAT_28S', 'regions.CHN.cells[Outdoor|Safari Hat W].cy.woc', '중국 · Outdoor × Safari Hat W · 재고 주수(주)', 'p')}주로 부진입니다.",
     tag="칸 등급 · 호조·보통·부진")
 b = Blk()
 top_b = b.out(
     f"{S26} 판매 상위 3개는 " + ", ".join(f"{nm(s)}({s['part_cd']}, {LB(s, 'lifestyle')} × {LB(s, 'FIT_INFO1')}, {ST(b, s, 'sale', f'{S26} 판매(pcs)', 'q')}pcs)" for s in TOP[:3]) +
     f"입니다. 호조였던 Safari Hat S·Bucket Hat S 두 칸이 {S26} 판매 수량의 {share(b)}%를 냈는데, 두 칸 모두 {S27} 발주에 모델이 없습니다. "
-    f"{nm(BK)}는 한국 판매율 {ST(b, BK, 'kor_st', '한국 판매율(%)')}%, 중국 판매율 {ST(b, BK, 'chn_st', '중국 판매율(%)')}%로 두 지역에서 모두 잘 팔렸습니다.",
+    f"{nm(BK)}는 기간 판매 한국 {AP(b, 'HAT_28S', 'styles[' + BK['part_cd'] + '].regions.KOR.sale', nm(BK) + ' · 한국 26S 기간 판매(pcs)')}pcs·중국 {AP(b, 'HAT_28S', 'styles[' + BK['part_cd'] + '].regions.CHN.sale', nm(BK) + ' · 중국 26S 기간 판매(pcs)')}pcs로 두 지역 모두 호조였습니다.",
     tag=f"{S26} 판매 상위 모델")
 singles = [x for x in (ls_b, fit_b, cells_b, top_b) if x]
 b = Blk()
@@ -103,8 +103,8 @@ effects = X.effect_blocks()
 b = Blk()
 cells_note = b.out(
     f"{S26}에 판매가 있었는데 {S27} 발주에 모델이 없는 칸은 Outdoor × Safari Hat S({nm(SF)} {ST(b, SF, 'sale', f'{S26} 판매(pcs)', 'q')}pcs 등), Street × Bucket Hat S({nm(BK)} {ST(b, BK, 'sale', f'{S26} 판매(pcs)', 'q')}pcs), "
-    f"Street × Bucket Hat D({nm(BD)} {ST(b, BD, 'sale', f'{S26} 판매(pcs)', 'q')}pcs)입니다. 이 가운데 호조 칸(한국 Safari Hat S, 세 지역 Bucket Hat S, 동남아 등 Bucket Hat D)은 "
-    f"모델 1개를 다시 넣을 때의 칸 물량을 PART 5에 계산했습니다. 중국 Safari Hat S(보통)와 한국 Bucket Hat D(부진)는 다시 넣지 않습니다.")
+    f"Street × Bucket Hat D({nm(BD)} {ST(b, BD, 'sale', f'{S26} 판매(pcs)', 'q')}pcs)입니다. 이 가운데 호조 칸(한국 Safari Hat S, 한국·중국 Bucket Hat S)은 "
+    f"모델 1개를 다시 넣을 때의 칸 물량을 PART 5에 계산했습니다. 중국 Safari Hat S(부진)와 Bucket Hat D(한국 부진·중국 보통)는 다시 넣지 않습니다.")
 
 # ── PART 2 시장 ──────────────────────────────────────────────────
 tm, mu, ig, rd, br = MK["tmall"], MK["musinsa"], MK["insta"], MK["red"]["season"], MK["brands"]
@@ -120,7 +120,7 @@ p2.append(dict(src="티몰", title="티몰 햇은 상위 상품이 적고, 자�
                saw=f"丰潮 API로 {S26} 판매 기간({md(X.SN.tmall_win[0])}~{md(X.SN.tmall_win[1])}) 티몰 햇 신상 판매량 상위 상품을 모았더니 MLB를 뺀 상품이 {b.n(tm['n'], '티몰 상품 수', 'calc.market.tmall.n')}개였습니다. "
                    f"그래픽(印花·图案·字母) 상품은 상품 수의 {b.p(TK[gk]['n_pct'], '티몰 그래픽 · 상품 수 비중(%)', f'calc.market.tmall.kw.{gk}.n_pct')}%, 판매량의 {b.p(TK[gk]['qty_pct'], '티몰 그래픽 · 판매량 비중(%)', f'calc.market.tmall.kw.{gk}.qty_pct')}%였고, "
                    f"상품당 판매량은 전체 평균을 {b.n(100, '상품당 판매량 기준값(전체 평균)', '정의')}으로 놓으면 {b.n(TK[gk]['per_vs_all'], '티몰 그래픽 · 상품당 판매량(전체 평균 100)', f'calc.market.tmall.kw.{gk}.per_vs_all')}이었습니다.",
-               compare=f"티몰 상위 그래픽 상품은 꽃 자수·동물 무늬를 넣은 여성 버킷햇입니다. MLB {S26} 중국 판매율은 {f1(sn['CHN'])}%로 {S25} 마감 {f1(scl['CHN'])}%보다 낮았습니다. 상품 수가 적어 디자인 비중은 비교하지 않았습니다.",
+               compare=f"티몰 상위 그래픽 상품은 꽃 자수·동물 무늬를 넣은 여성 버킷햇입니다. MLB {S26} 중국 기간 판매는 {n0(X_ap('regions.CHN.item.cy.sale'))}pcs로 {S25} 같은 기간보다 {f1(abs(X_ap('regions.CHN.item.growth')))}% {ud('HAT_28S', 'regions.CHN.item.growth')}았습니다. 상품 수가 적어 디자인 비중은 비교하지 않았습니다.",
                use=f"{PLAN} 중국 Wellness 버킷햇은 {S27} 발주 모델의 판매를 보고 자수·프린트 사양을 더할지 정합니다.",
                ev=list(b.ev) + [X.now_ev[2], X.cl_ev[2]], imgs=TK[gk]["top"][:3], verdict={k: "자료 없음" for k in VK}))
 b = Blk()
@@ -190,12 +190,11 @@ pC, _ = prop_sum(A, Blk(), "CHN", "")
 pS, _ = prop_sum(A, Blk(), "SEA", "")
 b = Blk()
 d1 = b.out(
-    f"방향 1(호조 상품 새 컬러): {S26} 호조 칸인데 {S27} 발주에 없는 칸은 한국 Outdoor × Safari Hat S({nm(SF)}, 한국 판매율 {ST(b, SF, 'kor_st', '한국 판매율(%)')}%)와 "
-    f"Street × Bucket Hat S({nm(BK)}, 한국 {ST(b, BK, 'kor_st', '한국 판매율(%)')}%·중국 {ST(b, BK, 'chn_st', '중국 판매율(%)')}%)입니다. "
+    f"방향 1(호조 상품 새 컬러): {S26} 호조 칸인데 {S27} 발주에 없는 칸은 한국 Outdoor × Safari Hat S({nm(SF)}, 한국 기간 판매 {AP(b, 'HAT_28S', 'styles[' + SF['part_cd'] + '].regions.KOR.sale', nm(SF) + ' · 한국 26S 기간 판매(pcs)')}pcs)와 "
+    f"한국·중국 Street × Bucket Hat S({nm(BK)}, 재고 주수 한국 {AP(b, 'HAT_28S', 'styles[' + BK['part_cd'] + '].regions.KOR.woc', nm(BK) + ' · 한국 재고 주수(주)', 'p')}주·중국 {AP(b, 'HAT_28S', 'styles[' + BK['part_cd'] + '].regions.CHN.woc', nm(BK) + ' · 중국 재고 주수(주)', 'p')}주)입니다. "
     f"두 칸에 모델을 1개씩 다시 넣으면 칸 계산식 물량은 한국 Safari Hat S {PR(A, b, 'KOR', 'Outdoor', 'Safari Hat S', '모델 1개 다시 넣을 때 칸 물량(pcs)')}pcs, "
-    f"Bucket Hat S 한국 {PR(A, b, 'KOR', 'Street', 'Bucket Hat S', '모델 1개 다시 넣을 때 칸 물량(pcs)')}pcs·중국 {PR(A, b, 'CHN', 'Street', 'Bucket Hat S', '모델 1개 다시 넣을 때 칸 물량(pcs)')}pcs·"
-    f"동남아 등 {PR(A, b, 'SEA', 'Street', 'Bucket Hat S', '모델 1개 다시 넣을 때 칸 물량(pcs)')}pcs입니다. 동남아 등에서만 호조였던 Bucket Hat D는 {PR(A, b, 'SEA', 'Street', 'Bucket Hat D', '모델 1개 다시 넣을 때 칸 물량(pcs)')}pcs입니다. "
-    f"{S26}·{S25} 모두 지역 평균보다 판매율이 높았던 컬러가 한국·중국 모두 없어, 다시 넣는 모델의 컬러는 {S26} 같은 모델 컬러에서 시작합니다.")
+    f"Bucket Hat S 한국 {PR(A, b, 'KOR', 'Street', 'Bucket Hat S', '모델 1개 다시 넣을 때 칸 물량(pcs)')}pcs·중국 {PR(A, b, 'CHN', 'Street', 'Bucket Hat S', '모델 1개 다시 넣을 때 칸 물량(pcs)')}pcs입니다. "
+    f"{S26}·{S25} 모두 지역 평균보다 판매율(보조 지표)이 높았던 컬러가 한국·중국 모두 없어, 다시 넣는 모델의 컬러는 {S26} 같은 모델 컬러에서 시작합니다.")
 b = Blk()
 d2 = b.out(
     f"방향 2(시장에 있는데 MLB에 없는 상품): braided_straw(밀짚) 소재는 경쟁사 {GEV(b, 'mat', 'braided_straw', '경쟁사', '경쟁사 braided_straw 비중(%)')}%·RED {GEV(b, 'mat', 'braided_straw', 'RED', 'RED braided_straw 비중(%)')}%, "
@@ -225,7 +224,7 @@ reg_b = b.out(
 b = Blk()
 cn_b = b.out(
     f"중국 Outdoor × Safari Hat W는 {S27} 발주가 {b.q(MW['ord_chn'], f'중국 {S27} 발주 · {nm(MW)}(pcs)', 'calc.models27.' + MW['code'] + '.ord_chn')}pcs인데, "
-    f"{S26} 같은 칸 판매율이 {A.AR(b, 'CHN', 'Outdoor', 'Safari Hat W', 'st', '기간 판매율(%)')}%·재고 주수 {A.AR(b, 'CHN', 'Outdoor', 'Safari Hat W', 'woc', '재고 주수(주)')}주로 부진이었습니다. "
+    f"{S26} 같은 칸이 모델 한 주당 기간 판매 {AP(b, 'HAT_28S', 'regions.CHN.cells[Outdoor|Safari Hat W].cy.wk_avg', '중국 · Outdoor × Safari Hat W · 모델 한 주당 기간 판매(pcs)', 'p')}pcs·재고 주수 {A.AR(b, 'CHN', 'Outdoor', 'Safari Hat W', 'woc', '재고 주수(주)')}주로 부진이었습니다. "
     f"칸 계산식은 {S26} 판매와 목표 재고 주수 {b.n(LEAD, '목표 재고 주수(주)', 'calc.plan.acc.lead_weeks')}주로 중국 물량을 {A.AR(b, 'CHN', 'Outdoor', 'Safari Hat W', 'vol', f'{PLAN} 칸 물량(pcs)', 'q')}pcs로 계산했습니다. "
     f"{PLAN} 중국 Safari Hat W는 {S27} 발주 수준이 아니라 칸 계산식 물량으로 싣고, 시즌 중 팔리면 리오더합니다.")
 b = Blk()
@@ -236,7 +235,7 @@ sc_b = b.out(
 b = Blk()
 top_new = [b.out(
     f"{S26} 판매의 {share(b)}%를 낸 호조 칸 Safari Hat S·Bucket Hat S가 {S27} 발주에 없기 때문에, {PLAN} 햇은 {S27} 발주 {b.n(CNT['n27'], f'{S27} 발주 모델 수', 'calc.models27 (센 수)')}개를 유지하고 "
-    f"한국 Safari Hat S와 세 지역 Bucket Hat S에 모델을 다시 넣습니다.")]
+    f"한국 Safari Hat S와 한국·중국 Bucket Hat S에 모델을 다시 넣습니다.")]
 b = Blk()
 top_new.append(b.out(
     f"{S27} 발주에 남은 Safari Hat W가 한국 보통·중국 부진 칸이고 Wellness 버킷햇은 판매 이력이 없기 때문에, {PLAN} 구성은 늘릴 후보 없이 {S27} 발주 모델을 유지하고 "
@@ -263,14 +262,14 @@ gaps = [
 b = Blk()
 head_lines = [
     f"{S26} 판매의 {share(b)}%를 낸 호조 칸 Safari Hat S·Bucket Hat S가 {S27} 발주에 없기 때문에, {PLAN} 햇은 {S27} 발주 {b.n(CNT['n27'], f'{S27} 발주 모델 수', 'calc.models27 (센 수)')}개를 유지하고 두 칸에 모델을 다시 넣습니다.",
-    f"· 구성 — 한국 Safari Hat S와 세 지역 Bucket Hat S에 1개씩 다시 넣고, Wellness 버킷햇은 품목 모델당 평균 물량으로 넣습니다.",
+    f"· 구성 — 한국 Safari Hat S와 한국·중국 Bucket Hat S에 1개씩 다시 넣고, Wellness 버킷햇은 품목 모델당 평균 물량으로 넣습니다.",
     f"· 물량 — 칸 계산식(목표 재고 주수 {b.n(LEAD, '목표 재고 주수(주)', 'calc.plan.acc.lead_weeks')}주)으로 합계 {A.AT(b, 'total', 'total', f'{PLAN} 물량 합계(pcs)')}pcs이고, 호조 칸 다시 넣기는 이 합계 안에서 몫을 나눕니다.",
     "· 시장 — white는 다시 넣는 버킷햇 컬러 후보로, braided_straw·Cloche Hat은 후보로만 둡니다.",
 ]
 headline = b.out("\n".join(head_lines))
 
 insight_so = {f"I{i}": Blk().out(t) for i, t in enumerate([
-    f"{PLAN}는 호조 칸 Bucket Hat S(세 지역)·Safari Hat S(한국)에 모델을 1개씩 다시 넣고, {S27} 발주 와이드 모델은 모두 유지하는 안을 방향 1로 둡니다.",
+    f"{PLAN}는 호조 칸 Bucket Hat S(한국·중국)·Safari Hat S(한국)에 모델을 1개씩 다시 넣고, {S27} 발주 와이드 모델은 모두 유지하는 안을 방향 1로 둡니다.",
     f"한국 {PLAN} 물량은 이니셜이 아니라 리오더까지 합한 칸 계산식으로 다시 정했습니다.",
     None,
     f"Street × Bucket Hat S에 다시 넣는 모델은 denim 사양을 유지하고, 물량은 칸 계산식으로 정합니다.",
@@ -286,7 +285,7 @@ out = dict(stem=STEM, title=f"{STEM} {PLAN} — {S26} 판매와 {S27} 발주(결
            p1=dict(intro=p1_intro, method=p1_method, singles=singles, combos=combos, effects=effects, cells_note=cells_note),
            p2=p2, p3=claims, p4=p4, p5=p5, gaps=gaps, rules=pool_rules(A), counts=CNT,
            decisions_extra=[
-               dict(question=f"호조인데 {S27} 발주에 없는 Safari Hat S(한국)·Bucket Hat S(세 지역)에 모델을 다시 넣을까?", options=["칸마다 1개씩 다시 넣습니다", f"{S27} 발주 그대로 둡니다"],
+               dict(question=f"호조인데 {S27} 발주에 없는 Safari Hat S(한국)·Bucket Hat S(한국·중국)에 모델을 다시 넣을까?", options=["칸마다 1개씩 다시 넣습니다", f"{S27} 발주 그대로 둡니다"],
                     recommend="칸마다 1개씩 다시 넣습니다", why=d1["text"]),
                dict(question="다시 넣는 Bucket Hat S에 white 컬러를 더할까?", options=["white를 컬러 후보로 둡니다", f"{S26} 컬러 그대로 둡니다"],
                     recommend="white를 컬러 후보로 둡니다", why=d2["text"]),

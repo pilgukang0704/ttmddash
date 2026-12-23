@@ -56,6 +56,40 @@ class Shoe(Acc):
         self.mk = mk_word or item_ko
         self.BAS = self.BASE   # '27S 발주' / '27F RAW'
         self.LEADKO = "신발"
+        # 12/22 용품 v2: 기간 판매·모델 주평균 기간 판매는 review/new/<STEM>_accp.json(ne_acc_period)에서 읽는다
+        _ap = os.path.join(ROOT, "review/new", f"{stem}_accp.json")
+        self.AP = json.load(open(_ap, encoding="utf-8")) if os.path.exists(_ap) else None
+
+    # ── 12/22 용품 v2: accp 칸 값(모델 주평균 기간 판매 등) ──
+    def acell(self, r, ls, cell):
+        if not self.AP or r not in self.AP["regions"]:
+            return None
+        for o in self.AP["regions"][r]["cells"]:
+            if o["lifestyle"] == ls and o["cell"] == cell:
+                return o.get("cy") or None
+        return None
+
+    def AW(self, b, r, ls, cell, field, label, kind="p"):
+        """accp 칸 값. 없으면 None(부르는 쪽이 옛 문장으로 돌아감)."""
+        c = self.acell(r, ls, cell)
+        if not c or c.get(field) is None:
+            return None
+        return getattr(b, kind)(c[field], f"{RG[r]} · {ls} × {cell} · {label}", f"accp.regions.{r}.cells[{ls}|{cell}].cy.{field}")
+
+    def AMED(self, b, r, field, label):
+        v = ((self.AP or {}).get("regions", {}).get(r) or {}).get("medians", {}).get(field)
+        if v is None:
+            return None
+        return b.p(v, f"{RG[r]} · {label}", f"accp.regions.{r}.medians.{field}")
+
+    def hot_seg(self, b, r, ls, cell, word):
+        """칸 판정 근거 조각: 모델 주평균 기간 판매·재고 주수가 앞, 판매율은 괄호 보조."""
+        w = self.AW(b, r, ls, cell, "wk_avg", "모델 주평균 기간 판매(pcs)")
+        st = self.AR(b, r, ls, cell, "st", "기간 판매율(%, 보조)")
+        woc = self.AR(b, r, ls, cell, "woc", "재고 주수(주)")
+        if w is None:
+            return f"{RG[r]} {ls} × {cell} 칸은 재고 주수 {woc}주로 {word}(판매율 {st}%, 보조)"
+        return f"{RG[r]} {ls} × {cell} 칸은 모델 한 주당 기간 판매 {w}pcs·재고 주수 {woc}주로 {word}(판매율 {st}%, 보조)"
 
     # ── 칸 ──
     def cell_of(self, code):
@@ -73,10 +107,10 @@ class Shoe(Acc):
     def method(self):
         b = Blk()
         S26, CK = self.S26, self.CAXKO
-        t = (f"신발은 의류처럼 라벨값 하나씩 평균과 비교하지 않고, 라이프스타일 × {CK} 칸과 스타일마다 '{S26} 기간 판매율'과 '재고 주수(지금 재고 ÷ 최근 4주 평균 판매)'를 "
-             f"지역 가운데값과 비교해 호조·보통·부진으로 나눴습니다. 판매율이 가운데값 이상이고 재고 주수가 가운데값 이하이면 호조, 둘 다 반대이면 부진, 나머지는 보통입니다. "
-             f"지역 가운데값은 한국 판매율 {self.med(b, 'KOR', 'st', '기간 판매율 가운데값(%)')}%·재고 주수 {self.med(b, 'KOR', 'woc', '재고 주수 가운데값(주)')}주, "
-             f"중국 판매율 {self.med(b, 'CHN', 'st', '기간 판매율 가운데값(%)')}%·재고 주수 {self.med(b, 'CHN', 'woc', '재고 주수 가운데값(주)')}주입니다. "
+        t = (f"라이프스타일 × {CK} 칸과 스타일마다 '{S26} 모델 주평균 기간 판매(기간 판매 ÷ 판매 주수)'와 '재고 주수(지금 재고 ÷ 최근 4주 평균 판매)'를 "
+             f"지역 가운데값과 비교해 호조·보통·부진으로 나눴습니다. 주평균 기간 판매가 가운데값 이상이고 재고 주수가 가운데값 미만이면 호조, 둘 다 반대이면 부진, 나머지는 보통입니다. 리오더가 이어지는 용품은 입고 대비 판매율을 보조 지표로만 봅니다. "
+             f"지역 가운데값은 한국 주평균 기간 판매 {self.med(b, 'KOR', 'wk_avg', '모델 주평균 기간 판매 가운데값(pcs)')}pcs·재고 주수 {self.med(b, 'KOR', 'woc', '재고 주수 가운데값(주)')}주, "
+             f"중국 주평균 기간 판매 {self.med(b, 'CHN', 'wk_avg', '모델 주평균 기간 판매 가운데값(pcs)')}pcs·재고 주수 {self.med(b, 'CHN', 'woc', '재고 주수 가운데값(주)')}주입니다. "
              f"{self.BAS} 모델은 이어지는 품번이면 그 스타일 등급으로, 새 품번이면 같은 칸 등급으로 판정했습니다. 칸에 판매 시즌 모델이 1개뿐이면 부진 칸이어도 제외 후보로 보지 않았습니다.")
         if self.fw:
             pr = self.ACC.get("progress") or {}
@@ -152,8 +186,15 @@ class Shoe(Acc):
                 if (r, ls, cell) not in self.ri or self.rows[self.ri[(r, ls, cell)]].get("cls") != "호조":
                     continue
                 regs.append(RG[r])
-                segs.append(f"{RG[r]}은 판매율 {self.AR(b, r, ls, cell, 'st', '기간 판매율(%)')}%·재고 주수 {self.AR(b, r, ls, cell, 'woc', '재고 주수(주)')}주"
-                            f"(가운데값 {self.med(b, r, 'st', '기간 판매율 가운데값(%)')}%·{self.med(b, r, 'woc', '재고 주수 가운데값(주)')}주)")
+                w = self.AW(b, r, ls, cell, "wk_avg", "모델 주평균 기간 판매(pcs)")
+                wm = self.AMED(b, r, "wk_avg", "모델 주평균 기간 판매 가운데값(pcs)")
+                st = self.AR(b, r, ls, cell, "st", "기간 판매율(%, 보조)")
+                woc = self.AR(b, r, ls, cell, "woc", "재고 주수(주)")
+                wocm = self.med(b, r, "woc", "재고 주수 가운데값(주)")
+                if w is not None and wm is not None:
+                    segs.append(f"{RG[r]}은 모델 한 주당 기간 판매 {w}pcs·재고 주수 {woc}주(가운데값 {wm}pcs·{wocm}주, 판매율 {st}%는 보조)")
+                else:
+                    segs.append(f"{RG[r]}은 재고 주수 {woc}주(가운데값 {wocm}주, 판매율 {st}%는 보조)")
             if segs:
                 why = f"{self.S26} {ls} × {cell} 칸은 " + ", ".join(segs) + f"로 호조였기 때문에, 이 칸의 {self.BAS} 모델 {b.n(len(mm), '묶음 모델 수', 'calc.models27 (센 수)')}개를 확대 후보로 둡니다."
             else:
@@ -167,7 +208,7 @@ class Shoe(Acc):
     def rules(self):
         S26, PLAN, CK = self.S26, self.PLAN, self.CAXKO
         return [
-            f"등급: 라이프스타일 × {CK} 칸과 스타일마다 {S26} 기간 판매율·재고 주수를 지역 가운데값과 비교합니다. 판매율 가운데값 이상이고 재고 주수 가운데값 이하이면 호조, 둘 다 반대이면 부진, 나머지는 보통입니다.",
+            f"등급: 라이프스타일 × {CK} 칸과 스타일마다 {S26} 모델 주평균 기간 판매(기간 판매 ÷ 판매 주수)·재고 주수를 지역 가운데값과 비교합니다. 주평균 기간 판매가 가운데값 이상이고 재고 주수가 가운데값 미만이면 호조, 둘 다 반대이면 부진, 나머지는 보통입니다. 판매율은 보조 지표로만 적습니다.",
             "모델 판정: 이어지는 품번은 그 스타일 등급, 새 품번은 같은 칸 등급을 봅니다. 모든 판정 지역에서 부진이면 제외 후보, 호조와 부진이 섞이면 지역 재배정, 호조가 있으면 확대 후보, 나머지는 유지(판단 보류), 칸 이력이 없으면 근거 없음입니다.",
             f"물량: 칸 물량 = {S26} 기간 판매 예상(호조 칸은 품절 손실을 더함) + 목표 재고 주수 × 시즌 말 4주 평균 판매 − {PLAN}에 이어지는 같은 품번의 지금 재고. 목표 재고 주수는 리드타임(모자 12주·가방 14주·신발 16주)과 같습니다.",
             "모델 수가 바뀔 때: 보통·부진 칸에서 모델을 줄이면 판매 상위 모델 몫만 남기고, 호조 칸은 줄이지 않습니다. 호조 칸에 늘린 모델은 그 칸 모델당 물량을 더합니다.",
@@ -260,9 +301,9 @@ def build(stem, item_ko, mk_word=None, extra=None):
         hs = sorted([x for x in rows if x["region"] == r and x.get("n") and x.get("cls") == "호조"], key=lambda x: -(x.get("stor_cy") or 0))[:2]
         bs = sorted([x for x in rows if x["region"] == r and x.get("n") and x.get("cls") == "부진"], key=lambda x: -(x.get("stor_cy") or 0))[:1]
         for x in hs:
-            segs.append(f"{RG[r]} {x['lifestyle']} × {x['cell']} 칸은 판매율 {A.AR(b, r, x['lifestyle'], x['cell'], 'st', '기간 판매율(%)')}%·재고 주수 {A.AR(b, r, x['lifestyle'], x['cell'], 'woc', '재고 주수(주)')}주로 호조")
+            segs.append(A.hot_seg(b, r, x["lifestyle"], x["cell"], "호조"))
         for x in bs:
-            segs.append(f"{RG[r]} {x['lifestyle']} × {x['cell']} 칸은 판매율 {A.AR(b, r, x['lifestyle'], x['cell'], 'st', '기간 판매율(%)')}%·재고 주수 {A.AR(b, r, x['lifestyle'], x['cell'], 'woc', '재고 주수(주)')}주로 부진")
+            segs.append(A.hot_seg(b, r, x["lifestyle"], x["cell"], "부진"))
     if segs:
         t += "칸으로 보면 " + ", ".join(segs) + "입니다."
     cells_b = b.out(t.strip(), tag="칸 등급 · 호조·보통·부진")
@@ -366,6 +407,13 @@ def build(stem, item_ko, mk_word=None, extra=None):
     ref_lb = f"{S25} 마감" if not fw else SW
     if tm.get("n"):
         b = Blk()
+        _ci = ((A.AP or {}).get("regions", {}).get("CHN") or {}).get("item") or {}
+        _cs, _cg = (_ci.get("cy") or {}).get("sale"), _ci.get("growth")
+        if _cs is not None:   # 12/22 용품 v2: 판매율 대신 중국 기간 판매·전년 같은 기간 증감
+            _cmp = (f"MLB {S26} 중국 기간 판매는 {b.q(_cs, f'중국 · {S26} 기간 판매(pcs)', 'accp.regions.CHN.item.cy.sale')}pcs"
+                    + (f"로 {S25} 같은 기간보다 {b.a(_cg, f'중국 · {S25} 같은 기간 대비 증감(%)', 'accp.regions.CHN.item.growth')}% {'많습니다' if _cg >= 0 else '적습니다'}." if _cg is not None else f"이고, {S25} 같은 기간 판매는 없습니다."))
+        else:
+            _cmp = None
         imgs = []
         for k, x in (tm.get("kw") or {}).items():
             for it in x.get("top") or []:
@@ -375,8 +423,8 @@ def build(stem, item_ko, mk_word=None, extra=None):
         p2.append(dict(src="티몰", title=f"티몰 {X.SN.acc_ko or ko} 신상 상위 상품의 판매 규모를 MLB 중국 판매와 나란히 봤습니다",
                        saw=f"丰潮 API로 {S26} 판매 기간({md(X.SN.tmall_win[0])}~{md(X.SN.tmall_win[1])}) 티몰 {A.mk} 신상 판매량 상위 상품 {b.n(tm['n'], '티몰 상품 수', 'calc.market.tmall.n')}개(MLB 제외)를 모았습니다. "
                            f"이 상품들의 판매량은 {b.q(tm['qty'], '티몰 판매량(pcs)', 'calc.market.tmall.qty')}pcs, 상품당 {b.q(tm['per_item'], '티몰 상품당 판매량(pcs)', 'calc.market.tmall.per_item')}pcs였습니다. "
-                           f"티몰 상품명 키워드 분류(기모·그래픽·Slim 등)는 의류 기준이라 신발 구성 비교에는 쓰지 않았습니다.",
-                       compare=(f"MLB {S26} 중국 판매율은 {f1(sn['CHN'])}%로 {ref_lb} {f1(swC)}%보다 {hl(sn['CHN'], swC)}습니다." if swC is not None else
+                           f"티몰 상품명 키워드 분류(기모·그래픽·Slim 등)는 신발 라벨과 맞지 않아 신발 구성 비교에는 쓰지 않았습니다.",
+                       compare=_cmp or (f"MLB {S26} 중국 판매율은 {f1(sn['CHN'])}%로 {ref_lb} {f1(swC)}%보다 {hl(sn['CHN'], swC)}습니다." if swC is not None else
                                 f"MLB {S26} 중국 판매율은 {f1(sn['CHN'])}%이고, {ref_lb} 중국 판매율은 자료가 없습니다."),
                        use=f"{PLAN} 중국 구성은 티몰 상품명 대신 경쟁사·RED 라벨과 MLB 중국 칸 등급으로 정합니다.",
                        ev=list(b.ev) + [X.now_ev[2]] + ([X.cl_ev[2] if not fw else X.sw_ev[2]] if swC is not None else []), imgs=imgs, verdict={k: "자료 없음" for k in ("디자인", "소재", "컬러")}))
@@ -474,8 +522,8 @@ def build(stem, item_ko, mk_word=None, extra=None):
         cfam = {r: (CO[r]["fam"].get(TC) or {}) for r in REGS}
         hi = [RG[r] for r in REGS if cfam[r].get("st") is not None and cfam[r]["st"] > CO[r]["avg"]]
         cl.append(dict(key="컬러", claim=f"시장 {A.mk} 컬러는 {TC}가 가장 많다",
-                       own=(f"MLB {S26} {TC} 판매율은 {'·'.join(hi)}에서 지역 평균보다 높음" if hi else f"MLB {S26} {TC} 판매율은 한국·중국 평균보다 높지 않음"),
-                       action=(f"{TC}는 판매율이 높은 지역에서만 늘림" if hi else f"{TC}는 늘리지 않고 판매율이 높은 컬러를 유지")))
+                       own=(f"MLB {S26} {TC} 컬러는 {'·'.join(hi)}에서 지역 평균보다 잘 팔림(판매율 기준)" if hi else f"MLB {S26} {TC} 컬러는 한국·중국 모두 지역 평균보다 잘 팔리지 않음(판매율 기준)"),
+                       action=(f"{TC}는 잘 팔린 지역에서만 늘림" if hi else f"{TC}는 늘리지 않고 잘 팔린 컬러를 유지")))
     claims = grade_claims(cl, p2)
 
     # ── PART 4 구성 · 물량 · 컬러 ─────────────────────────────────────
@@ -527,7 +575,10 @@ def build(stem, item_ko, mk_word=None, extra=None):
         line = nm(S1).split()[0]
         same_line = [m for m in X.M if (m.get("name") or "").replace(" ", "").startswith(line.replace(" ", ""))]
         r1 = X1["region"]
-        t = (f"방향 1(호조 상품 새 컬러): {S26} {X1['lifestyle']} × {X1['cell']} 칸은 {RG[r1]} 기간 판매율 {A.AR(b, r1, X1['lifestyle'], X1['cell'], 'st', '기간 판매율(%)')}%로 {'·'.join(hr)} 호조였고, "
+        _w1 = A.AW(b, r1, X1["lifestyle"], X1["cell"], "wk_avg", "모델 주평균 기간 판매(pcs)")
+        _s1 = A.AR(b, r1, X1["lifestyle"], X1["cell"], "st", "기간 판매율(%, 보조)")
+        _lead1 = (f"{RG[r1]} 모델 한 주당 기간 판매 {_w1}pcs(판매율 {_s1}%, 보조)" if _w1 is not None else f"{RG[r1]} 재고 주수가 가운데값보다 짧아(판매율 {_s1}%, 보조)")
+        t = (f"방향 1(호조 상품 새 컬러): {S26} {X1['lifestyle']} × {X1['cell']} 칸은 {_lead1}로 {'·'.join(hr)} 호조였고, "
              f"이 칸 판매 1위 {nm(S1)}({S1['part_cd']})는 {S26} 판매 {ST(b, S1, 'sale', f'{S26} 판매(pcs)', 'q')}pcs였습니다. ")
         D1 = dict(ls=X1["lifestyle"], cell=X1["cell"], reg=RG[r1], line=line, in27=bool(same_line))
         if same_line:
@@ -536,15 +587,15 @@ def build(stem, item_ko, mk_word=None, extra=None):
             t += f"{BAS}에는 같은 라인({line}) 모델이 없어, {PLAN}에 이 라인을 다시 넣을 때 새 컬러로 넣습니다. "
     else:
         D1 = None
-        t = f"방향 1(호조 상품 새 컬러): {S26}에 호조인 칸이 없어, 새 컬러는 판매율이 지역 평균보다 높은 컬러 안에서만 더합니다. "
+        t = f"방향 1(호조 상품 새 컬러): {S26}에 호조인 칸이 없어, 새 컬러는 지역 평균보다 잘 팔린 컬러 안에서만 더합니다. "
     cs = []
     for r in REGS:
         for f, x in sure[r][:2]:
-            cs.append(f"{RG[r]} {f}({b.p(x['st'], f'{RG[r]} · {f} 컬러 판매율(%)', f'calc.color.region.{r}.fam.{f}.st')}%)")
+            cs.append(f"{RG[r]} {f}(판매율 {b.p(x['st'], f'{RG[r]} · {f} 컬러 판매율(%)', f'calc.color.region.{r}.fam.{f}.st')}%)")
     if cs:
-        t += f"컬러는 {S26}·{S25} 모두 판매율이 지역 평균보다 높았던 " + "·".join(cs) + "입니다."
+        t += f"컬러는 {S26}·{S25} 두 해 모두 지역 평균보다 잘 팔린 " + "·".join(cs) + "입니다."
     else:
-        t += f"{S26}·{S25} 두 해 모두 판매율이 지역 평균보다 높은 컬러는 없어, 컬러는 {S26} 컬러 판매율을 보고 본발주 때 정합니다."
+        t += f"{S26}·{S25} 두 해 모두 지역 평균보다 잘 팔린 컬러는 없어, 컬러는 {S26} 컬러별 기간 판매를 보고 본발주 때 정합니다."
     d1 = b.out(t)
     # 방향 2 — 시장 추가·신호
     b = Blk()
@@ -600,7 +651,7 @@ def build(stem, item_ko, mk_word=None, extra=None):
              f"이 칸의 {S26} 호조 모델에 갑피 소재·밑창을 바꾼 업그레이드 모델을 1개씩 다시 넣으면, 같은 계산식으로 칸 물량은 " + ", ".join(seg) + "입니다.")
     elif X.up_m:
         t = (f"방향 3(호조 상품 업그레이드): 확대 후보 {b.n(len(X.up_m), '확대 후보 모델 수', 'calc.models27 (센 수)')}개는 {S26} 호조 칸 모델입니다. "
-             f"이 모델에는 {PLAN} 본발주 때 {S27} 판매율을 보고 갑피 소재·밑창을 바꾼 업그레이드 컬러웨이를 더할지 정합니다.")
+             f"이 모델에는 {PLAN} 본발주 때 {S27} 기간 판매를 보고 갑피 소재·밑창을 바꾼 업그레이드 컬러웨이를 더할지 정합니다.")
     else:
         t = (f"방향 3(호조 상품 업그레이드): {BAS}에 호조 칸 모델이 없어 업그레이드할 대상이 아직 없습니다. "
              f"{S26} 호조 칸 모델의 다음 버전은 {BAS} 라벨이 채워진 뒤 본발주 때 정합니다.")
@@ -609,8 +660,16 @@ def build(stem, item_ko, mk_word=None, extra=None):
     b = Blk()
     vK, vC = AL["vs_stor_pct"]["KOR"], AL["vs_stor_pct"]["CHN"]
     carryK = sum((x.get("carry_stock") or 0) for x in rows if x["region"] == "KOR")
-    t = (f"{PLAN} 물량 계산 결과는 한국 {A.AT(b, 'total', 'KOR', f'{PLAN} 물량(pcs)')}pcs로 {S26} 한국 입고보다 {A.AT(b, 'vs_stor_pct', 'KOR', f'{S26} 입고 대비(%)', 'a')}% {'많고' if vK >= 0 else '적고'}, "
-         f"중국 {A.AT(b, 'total', 'CHN', f'{PLAN} 물량(pcs)')}pcs로 {S26} 중국 입고보다 {A.AT(b, 'vs_stor_pct', 'CHN', f'{S26} 입고 대비(%)', 'a')}% {'많습니다' if vC >= 0 else '적습니다'}. ")
+    def _rv(b, reg, more, less, none):   # 12/22 신발: 26S 입고가 없으면(입고 대비 값 없음) 비교를 빼고 '입고 없음'으로
+        _rn = {"KOR": "한국", "CHN": "중국"}[reg]
+        _q = A.AT(b, 'total', reg, f'{PLAN} 물량(pcs)')
+        _v = AL["vs_stor_pct"][reg]
+        if _v is None:
+            return f"{_q}pcs{none}({S26} {_rn} 입고 없음)"
+        return f"{_q}pcs로 {S26} {_rn} 입고보다 {A.AT(b, 'vs_stor_pct', reg, f'{S26} 입고 대비(%)', 'a')}% {more if _v >= 0 else less}"
+    t = (f"{PLAN} 물량 계산 결과는 한국 {_rv(b, 'KOR', '많고', '적고', '이고')}, "
+         f"중국 {_rv(b, 'CHN', '많습니다', '적습니다', '입니다')}. ")
+    vK, vC = (vK if vK is not None else 0), (vC if vC is not None else 0)
     why = []
     if not fw:
         why.append(f"{S27} 발주 모델이 한국 {b.n(nK, f'한국 {S27} 발주 모델 수', 'calc.models27 (센 수)')}개·중국 {b.n(nC, f'중국 {S27} 발주 모델 수', 'calc.models27 (센 수)')}개로 {S26} 판매 모델 {b.n(len(X.CYL), f'{S26} 모델 수', 'pack.internal.styles.cy_all (센 수)')}개보다 적어 보통·부진 칸에는 판매 상위 모델 몫만 남았")
@@ -648,8 +707,8 @@ def build(stem, item_ko, mk_word=None, extra=None):
         c2 = []
         for r in REGS:
             for f, x in sure[r][:1]:
-                c2.append(f"{f}({RG[r]} {b.p(x['st'], f'{RG[r]} · {f} 컬러 판매율(%)', f'calc.color.region.{r}.fam.{f}.st')}%)")
-        top_new.append(b.out(f"{'·'.join(c2)} 컬러 판매율이 {S26}·{S25} 모두 지역 평균보다 높았기 때문에, {PLAN} 새 컬러는 이 컬러로 더합니다."))
+                c2.append(f"{f}({RG[r]} 판매율 {b.p(x['st'], f'{RG[r]} · {f} 컬러 판매율(%)', f'calc.color.region.{r}.fam.{f}.st')}%)")
+        top_new.append(b.out(f"{'·'.join(c2)} 컬러가 {S26}·{S25} 두 해 모두 지역 평균보다 잘 팔렸기 때문에, {PLAN} 새 컬러는 이 컬러로 더합니다."))
     b = Blk()
     rs_ = []
     if not fw and CNT["n27"] < len(X.CYL):
@@ -661,8 +720,10 @@ def build(stem, item_ko, mk_word=None, extra=None):
     rtxt = " ".join(rs_)
     if not rtxt.endswith("기"):
         rtxt = rtxt[:-1] + "기" if rtxt.endswith("고") else rtxt
-    top_new.append(b.out(f"{rtxt} 때문에, {PLAN} 물량은 한국 {A.AT(b, 'total', 'KOR', f'{PLAN} 물량(pcs)')}pcs로 {S26} 한국 입고보다 {A.AT(b, 'vs_stor_pct', 'KOR', f'{S26} 입고 대비(%)', 'a')}% {'많고' if vK >= 0 else '적고'}, "
-                         f"중국 {A.AT(b, 'total', 'CHN', f'{PLAN} 물량(pcs)')}pcs로 {S26} 중국 입고보다 {A.AT(b, 'vs_stor_pct', 'CHN', f'{S26} 입고 대비(%)', 'a')}% {'많게' if vC >= 0 else '적게'} 계산됐습니다."))
+    _cv = _rv(b, 'CHN', '많게', '적게', '로')
+    top_new.append(b.out(f"{rtxt} 때문에, {PLAN} 물량은 한국 {_rv(b, 'KOR', '많고', '적고', '이고')}, "
+                         f"중국 {_cv} 계산됐습니다." if AL["vs_stor_pct"]["CHN"] is not None else
+                         f"{rtxt} 때문에, {PLAN} 물량은 한국 {_rv(b, 'KOR', '많고', '적고', '이고')}, 중국 {A.AT(b, 'total', 'CHN', f'{PLAN} 물량(pcs)')}pcs로 계산됐습니다({S26} 중국 입고 없음)."))
     b = Blk()
     if ADDS:
         top_new.append(b.out(f"두 출처 이상에서 MLB보다 많은 시장 구성이 {b.n(len(ADDS), '시장 추가 묶음 수', 'gap.adds (센 수)')}묶음 있기 때문에, {PLAN}에 시장 추가 모델 {b.n(X.add_n, '시장 추가 모델 수', 'gap.adds (n 합)')}개를 시험 상한 안에서 넣을지 결정에 올립니다."))
@@ -686,14 +747,14 @@ def build(stem, item_ko, mk_word=None, extra=None):
     if not fw:
         gaps.append(f"{S27} 판매는 2월 이후에 시작해, {S27} 발주 모델의 판매 결과는 아직 없습니다. {PLAN} 가이드는 {S26} 판매와 {S27} 발주 구성으로만 정했습니다.")
     else:
-        gaps.append(f"{S26}는 시즌 진행 중({X.WK} 기준)이라 판매율이 마감 때보다 낮습니다. 칸 물량의 기간 판매는 전년 같은 주 진도로 나눠 시즌 전체로 늘린 값입니다.")
+        gaps.append(f"{S26}는 시즌 진행 중({X.WK} 기준)이라 기간 판매는 전주까지 판매이고, {S25} 같은 기간과 비교했습니다. 칸 물량의 기간 판매는 전년 같은 주 진도로 나눠 시즌 전체로 늘린 값입니다.")
     if tbaL:
         gaps.append(f"{BAS} 모델 {len(tbaL)}개는 라이프스타일·{CK}·갑피 소재 라벨이 모두 TBA입니다. 라벨이 채워지기 전까지 모델 판정은 근거 없음이고, 물량은 품목 모델당 평균 물량으로 계산합니다.")
     elif tbaC:
         gaps.append(f"{BAS} 모델 {len(tbaC)}개는 {CK} 라벨이 TBA라 칸 등급을 찾지 못했고, 물량은 품목 모델당 평균 물량으로 계산했습니다.")
     if newls:
         gaps.append(f"{BAS}의 {'·'.join(newls)} 라이프스타일은 {S26}에 없던 라벨이라, {S26} 칸 등급과 이어 보지 못했습니다(라벨 이름이 바뀐 것인지 확인 필요).")
-    gaps.append("티몰 상품명 키워드 분류는 의류 기준이라 신발 구성 비교에 쓰지 않았습니다. 경쟁사 카탈로그는 시즌을 나누지 않은 1회 수집분입니다.")
+    gaps.append("티몰 상품명 키워드 분류는 신발 라벨과 맞지 않아 신발 구성 비교에 쓰지 않았습니다. 경쟁사 카탈로그는 시즌을 나누지 않은 1회 수집분입니다.")
     if mu.get("n") is not None and mu.get("n", 0) < 10:
         gaps.append(f"무신사 랭킹에 잡힌 {A.mk} 상품이 적어(10개 미만) 무신사 비중은 신호로만 봤습니다.")
     if not has_d:
@@ -701,12 +762,12 @@ def build(stem, item_ko, mk_word=None, extra=None):
     gaps += extra.get("gaps") or []
 
     decisions_extra = [
-        dict(question=f"호조 상품({nm(S1) if S1 else '호조 칸 모델'})에 새 컬러를 더할까?", options=["판매율이 높은 컬러로 더합니다", f"{BAS} 컬러 그대로 둡니다"],
-             recommend="판매율이 높은 컬러로 더합니다" if cs else f"{BAS} 컬러 그대로 둡니다", why=d1["text"]),
+        dict(question=f"호조 상품({nm(S1) if S1 else '호조 칸 모델'})에 새 컬러를 더할까?", options=["두 해 모두 잘 팔린 컬러로 더합니다", f"{BAS} 컬러 그대로 둡니다"],
+             recommend="두 해 모두 잘 팔린 컬러로 더합니다" if cs else f"{BAS} 컬러 그대로 둡니다", why=d1["text"]),
         dict(question="시장에 있는데 MLB에 없는 구성을 시험할까?", options=["시험 상한 안에서 넣습니다", "후보로만 둡니다"],
              recommend="시험 상한 안에서 넣습니다" if ADDS else "후보로만 둡니다", why=d2["text"]),
-        dict(question="호조 상품 업그레이드 모델을 더할까?", options=[f"{S27} 판매율을 보고 정합니다" if not fw else "본발주 때 정합니다", "지금 더합니다"],
-             recommend=f"{S27} 판매율을 보고 정합니다" if not fw else "본발주 때 정합니다", why=d3["text"]),
+        dict(question="호조 상품 업그레이드 모델을 더할까?", options=[f"{S27} 기간 판매를 보고 정합니다" if not fw else "본발주 때 정합니다", "지금 더합니다"],
+             recommend=f"{S27} 기간 판매를 보고 정합니다" if not fw else "본발주 때 정합니다", why=d3["text"]),
     ]
     out = dict(stem=stem, title=(f"{stem} {PLAN} — {S26} 판매와 {S27} 발주(결과)로 본 {PLAN} 가이드" if not fw else f"{stem} {PLAN} — {S26} 판매({SW} 비교)와 {S27} RAW로 본 {PLAN} 방향"),
                as_of=X.SN.sales_week, top1_label="구성", top=top_new, rec=dict(intro=rec_intro, groups=rec_groups), headline=headline, color=color_blocks, col_rank=col_rank,
@@ -720,11 +781,11 @@ def build(stem, item_ko, mk_word=None, extra=None):
     E = re.escape
     items = []
     if D1:
-        items.append({"t": f"{S26} {D1['ls']} × {D1['cell']} 칸은 {D1['reg']} 기간 판매율이 {{s}}%로 지역 가운데값보다 높고 재고 주수가 짧은 호조였습니다. "
+        items.append({"t": f"{S26} {D1['ls']} × {D1['cell']} 칸은 {D1['reg']} 모델 한 주당 기간 판매가 {{s}}pcs로 지역 가운데값보다 많고 재고 주수가 짧은 호조였습니다. "
                            + (f"그래서 {PLAN}에는 이 칸 판매 1위인 {D1['line']} 라인에 " if D1["in27"] else f"그래서 {PLAN}에 이 칸 판매 1위인 {D1['line']} 라인을 다시 넣을 때 ")
-                           + (("두 해 모두 판매율이 높았던 컬러를 새로 더합니다." if cs else "새 컬러를 더하고, 컬러는 본발주 때 판매율을 보고 정합니다.") if D1["in27"] else
-                              ("두 해 모두 판매율이 높았던 컬러로 넣습니다." if cs else "새 컬러로 넣고, 컬러는 본발주 때 판매율을 보고 정합니다.")),
-                      "v": {"s": ["rx", f"방향 1\\(호조 상품 새 컬러\\): {S26} {E(D1['ls'])} × {E(D1['cell'])} 칸은 {D1['reg']} 기간 판매율 ([\\d.]+)%", 1]}, "need": [], "check": []})
+                           + (("두 해 모두 잘 팔린 컬러를 새로 더합니다." if cs else "새 컬러를 더하고, 컬러는 본발주 때 컬러별 기간 판매를 보고 정합니다.") if D1["in27"] else
+                              ("두 해 모두 잘 팔린 컬러로 넣습니다." if cs else "새 컬러로 넣고, 컬러는 본발주 때 컬러별 기간 판매를 보고 정합니다.")),
+                      "v": {"s": ["rx", f"방향 1\\(호조 상품 새 컬러\\): {S26} {E(D1['ls'])} × {E(D1['cell'])} 칸은 {D1['reg']} 모델 한 주당 기간 판매 ([\\d.]+)pcs", 1]}, "need": [], "check": []})
     allT = CNT["nob"] == CNT["n27"] and CNT["tba"] == CNT["n27"]   # FW: RAW 라벨이 모두 비어 모든 모델이 시험 상한
     if PN and allT:
         items.append({"t": f"{BAS} 모델은 모두 라이프스타일과 {CK} 라벨이 비어 있어 {S26} 칸과 이어 볼 수 없습니다. 그래서 모든 모델을 품목 모델당 평균 물량으로 계산하고, 라벨이 채워지면 칸 등급으로 다시 판정합니다.",

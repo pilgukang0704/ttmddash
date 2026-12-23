@@ -44,6 +44,10 @@ def ST(b, s, field, label, kind="p"):
 
 GEV = lambda b, ax, v, src, lb: b.p(GA[ax][v]["mkt"].get(src), lb, f"gap.axes.{ax}.{v}.mkt.{src}")
 G28 = lambda b, ax, v, lb: b.p(GA[ax][v]["mlb28"], lb, f"gap.axes.{ax}.{v}.mlb28")
+# 12/22 용품 v2: 기간 판매 계산(accp) 값
+CW = lambda b, reg, ls, cell, f, lb, kind="p": A.AP(b, f"regions.{reg}.cells[{ls}|{cell}].cy.{f}", f"{RG[reg]} · {ls} · {lb}", kind)
+SA = lambda b, code, reg, f, lb, kind="p": A.AP(b, f"styles[{code}].regions.{reg}.{f}", f"{RG[reg]} · {code} · {lb}", kind)
+IT = lambda b, reg, path, lb, kind="p": A.AP(b, f"regions.{reg}.item.{path}", f"{RG[reg]} · {lb}", kind)
 SM = lambda b, r, k, lb: b.p(SUMM[r][k]["st"], lb, f"pack.internal.summary.{r}.{k}.st")
 PSH = lambda b: b.p(round(sale_plush * 100 / sale_all, 1), f"{S26} 판매 중 Plush 비중(%)", "pack.internal.styles.cy_all (Plush 판매 합 ÷ 판매 합)")
 CSH = lambda b: b.p(round((CAT.get("sale") or 0) * 100 / sale_all, 1), f"{S26} 판매 중 미야옹 캣 키링 비중(%)", "pack.internal.styles.cy_all (3AETMC16N 판매 ÷ 판매 합)")
@@ -51,28 +55,29 @@ CSH = lambda b: b.p(round((CAT.get("sale") or 0) * 100 / sale_all, 1), f"{S26} �
 # ── PART 1 자사 판매 ─────────────────────────────────────────────
 b = Blk()
 p1_intro = b.out(
-    f"{S26A} 기타 ACC 판매율은 전체 {SM(b, 'TTL', 'cy', f'전체 · {S26A} 판매율(%)')}%, 한국 {SM(b, 'KOR', 'cy', f'한국 · {S26A} 판매율(%)')}%, 동남아 등 {SM(b, 'SEA', 'cy', f'동남아 등 · {S26A} 판매율(%)')}%였고, 중국에는 {S26} 입고가 없었습니다. "
-    f"한국 판매율은 {SW} {SM(b, 'KOR', 'ly_same_week', f'한국 · {SW} 판매율(%)')}%보다 높았지만, {S25}와 {S26}는 상품이 달라(25F 볼캡 참 키링·캐리어, 26F 인형 키링) 같은 상품의 비교가 아닙니다. "
+    f"{S26} 기타 ACC 한국 기간 판매(9/1부터 전주까지)는 {IT(b, 'KOR', 'cy.sale', f'{S26} 기간 판매(pcs)', 'q')}pcs이고, {S25} 같은 기간은 {IT(b, 'KOR', 'ly_same.sale', f'{S25} 같은 기간 판매(pcs)', 'q')}pcs였습니다. "
+    f"판매 모델이 {S25} {IT(b, 'KOR', 'models_ly', f'{S25} 판매 모델 수', 'n')}개에서 {S26} {IT(b, 'KOR', 'models_cy', f'{S26} 판매 모델 수', 'n')}개로 바뀌고 상품도 달라(25F 볼캡 참 키링·캐리어, 26F 인형 키링), 증감은 전년 모델 수가 달라 참고로만 봅니다. "
+    f"한국 모델 한 주당 기간 판매는 {IT(b, 'KOR', 'cy.wk_avg', '모델 한 주당 기간 판매(pcs)')}pcs입니다(판매율 {IT(b, 'KOR', 'cy.st', '판매율(%)')}%, 보조). 중국에는 {S26} 입고가 없었습니다. "
     f"{S26} 모델은 {b.n(len(X.CYL), f'{S26} 모델 수', 'pack.internal.styles.cy_all (센 수)')}개, {S27} RAW 모델은 {b.n(CNT['n27'], f'{S27} RAW 모델 수', 'calc.models27 (센 수)')}개이고, {S27} RAW 모델은 아직 선발주가 없습니다.")
 p1_method = A.method()
 ls_b, up_ls, dn_ls = X.lifestyle_block()
 b = Blk()
 type_b = b.out(
     f"{S26} 판매 수량의 {PSH(b)}%가 Plush 인형 키링이었고, 그중 {nm(CAT)}({CAT['part_cd']}) 한 모델이 {S26} 판매의 {CSH(b)}%였습니다. "
-    f"{nm(CAT)}의 한국 판매율은 {ST(b, CAT, 'kor_st', '한국 판매율(%)')}%로 한국 전체 {SM(b, 'KOR', 'cy', f'한국 · {S26A} 판매율(%)')}%보다 높았습니다. "
+    f"{nm(CAT)}는 한국 모델 주평균 기간 판매 {SA(b, '3AETMC16N', 'KOR', 'wk_avg', '모델 주평균 기간 판매(pcs)')}pcs·재고 주수 {SA(b, '3AETMC16N', 'KOR', 'woc', '재고 주수(주)')}주로 한국 호조입니다. "
     f"{S27} RAW {b.n(CNT['n27'], f'{S27} RAW 모델 수', 'calc.models27 (센 수)')}개는 모두 Street 엔젤 컬렉션(금속 키링·볼캡 핀·비니 참·슈레이스)이고 Plush 인형 키링은 없습니다.",
     tag=f"소품 종류 · {S26} 판매")
 b = Blk()
 cnt = A.ACC["counts"]
 cells_b = b.out(
     f"{S26} 스타일을 지역 가운데값과 비교한 등급은 한국 호조 {b.n(cnt['KOR']['호조'], '한국 · 호조 스타일 수', 'calc.plan.acc.counts.KOR.호조')}개·보통 {b.n(cnt['KOR']['보통'], '한국 · 보통 스타일 수', 'calc.plan.acc.counts.KOR.보통')}개·부진 {b.n(cnt['KOR']['부진'], '한국 · 부진 스타일 수', 'calc.plan.acc.counts.KOR.부진')}개입니다. "
-    f"한국 Daily 칸은 판매율 {A.AR(b, 'KOR', 'Daily', 'TBA', 'st', '기간 판매율(%)')}%·재고 주수 {A.AR(b, 'KOR', 'Daily', 'TBA', 'woc', '재고 주수(주)')}주, "
-    f"한국 Oldmoney 칸(퍼 이어머프)은 판매율 {A.AR(b, 'KOR', 'Oldmoney', 'TBA', 'st', '기간 판매율(%)')}%·재고 주수 {A.AR(b, 'KOR', 'Oldmoney', 'TBA', 'woc', '재고 주수(주)')}주로 둘 다 호조입니다.",
+    f"한국 Daily 칸은 모델 한 주당 기간 판매 {CW(b, 'KOR', 'Daily', 'TBA', 'wk_avg', '모델 한 주당 기간 판매(pcs)')}pcs·재고 주수 {CW(b, 'KOR', 'Daily', 'TBA', 'woc', '재고 주수(주)')}주, "
+    f"한국 Oldmoney 칸(퍼 이어머프)은 {CW(b, 'KOR', 'Oldmoney', 'TBA', 'wk_avg', '모델 한 주당 기간 판매(pcs)')}pcs·{CW(b, 'KOR', 'Oldmoney', 'TBA', 'woc', '재고 주수(주)')}주로 둘 다 호조입니다.",
     tag="칸 등급 · 호조·보통·부진")
 b = Blk()
 top_b = b.out(
     f"{S26} 판매 상위 3개는 " + ", ".join(f"{nm(s)}({s['part_cd']}, {ST(b, s, 'sale', f'{S26} 판매(pcs)', 'q')}pcs)" for s in TOP[:3]) +
-    f"입니다. {nm(EAR)}({EAR['part_cd']})는 판매율 {ST(b, EAR, 'kor_st', '한국 판매율(%)')}%로 12월 들어 팔리기 시작했습니다.",
+    f"입니다. {nm(EAR)}({EAR['part_cd']})는 {S26} 새 품번으로 한국 기간 판매 {SA(b, '3AETB0266', 'KOR', 'sale', f'{S26} 기간 판매(pcs)', 'q')}pcs, 재고 주수 {SA(b, '3AETB0266', 'KOR', 'woc', '재고 주수(주)')}주로 한국 모델 중 재고 주수가 가장 짧습니다.",
     tag=f"{S26} 판매 상위 모델")
 singles = [x for x in (ls_b, type_b, cells_b, top_b) if x]
 combos = X.combo_blocks()
@@ -140,8 +145,8 @@ col_rank = X.col_rank({"SLOT1_NM": "소품 분류", "SLOT2_NM": "거는 곳", "S
 # ── 제안 3방향 · PART 5 결정 ─────────────────────────────────────
 b = Blk()
 d1 = b.out(
-    f"방향 1(호조 상품 새 컬러): {S26}·{S25} 두 해 모두 판매율이 지역 평균보다 높았던 컬러 계열이 없고 {S27} RAW에 선발주도 없어, {PLAN}에 새로 더할 컬러는 정하지 않습니다. "
-    f"인형 키링을 다시 넣는다면 {nm(CAT)}의 {S26} 컬러를 이어서 쓰고, 새 컬러는 본발주 때 {S26} 마감 판매율을 보고 정합니다.")
+    f"방향 1(호조 상품 새 컬러): {S26}·{S25} 두 해 모두 지역 평균보다 잘 팔린 컬러 계열(판매율 기준)이 없고 {S27} RAW에 선발주도 없어, {PLAN}에 새로 더할 컬러는 정하지 않습니다. "
+    f"인형 키링을 다시 넣는다면 {nm(CAT)}의 {S26} 컬러를 이어서 쓰고, 새 컬러는 본발주 때 {S26} 마감 기간 판매를 보고 정합니다.")
 b = Blk()
 segs, aev = X.adds_text()
 t2 = (f"방향 2(시장에 있는데 MLB에 없는 상품): 라이프스타일 안 비교에서 시장 추가 모델과 시험 상한은 " + ", ".join(segs) + "입니다. "
@@ -152,7 +157,7 @@ b = Blk()
 seg3 = [f"{RG[r]} {ls} {b.q(PROP[pi[(r, ls, c)]]['vol'], f'{RG[r]} · {ls} · 모델 1개 다시 넣을 때 칸 물량(pcs)', 'calc.plan.acc.prop.' + str(pi[(r, ls, c)]) + '.vol')}pcs"
         for (ls, c), regs in MISS.items() for r in regs if (r, ls, c) in pi]
 d3 = b.out(
-    f"방향 3(호조 상품 업그레이드): {S26} 판매 수량의 {PSH(b)}%가 Plush 인형 키링이었고 {nm(CAT)}의 한국 판매율이 {ST(b, CAT, 'kor_st', '한국 판매율(%)')}%였는데, {S27} RAW에는 Plush가 없습니다. "
+    f"방향 3(호조 상품 업그레이드): {S26} 판매 수량의 {PSH(b)}%가 Plush 인형 키링이었고 {nm(CAT)}는 한국 모델 주평균 기간 판매 {SA(b, '3AETMC16N', 'KOR', 'wk_avg', '모델 주평균 기간 판매(pcs)')}pcs로 한국 호조였는데, {S27} RAW에는 Plush가 없습니다. "
     f"{nm(CAT)}를 새 캐릭터로 업그레이드해 다시 넣고, 퍼 이어머프도 다시 넣으면 같은 칸 계산식으로 칸 물량은 " + ", ".join(seg3) + "입니다."
     + (f" 경쟁사 Bag Charm 신호로 계산한 시험 상한은 한국 {b.q(bc['trial']['KOR']['total'], 'Bag Charm 시험 상한 · 한국(pcs)', 'gap.acc_signal.Bag Charm.trial.KOR.total')}pcs입니다." if bc and (bc.get("trial") or {}).get("KOR") else ""))
 b = Blk()
@@ -167,7 +172,7 @@ top_new = [b.out(
     f"인형 키링을 업그레이드해 다시 넣는 안을 올립니다. 물량은 칸 계산식({A.lead_txt(b)})으로 합계 {A.AT(b, 'total', 'total', f'{PLAN} 물량 합계(pcs)')}pcs입니다.")]
 b = Blk()
 top_new.append(b.out(
-    f"{S26} 한국 Daily 칸 판매율이 {A.AR(b, 'KOR', 'Daily', 'TBA', 'st', '기간 판매율(%)')}%로 호조인데 {S27} RAW에 Daily 모델이 없기 때문에, "
+    f"{S26} 한국 Daily 칸이 모델 한 주당 기간 판매 {CW(b, 'KOR', 'Daily', 'TBA', 'wk_avg', '모델 한 주당 기간 판매(pcs)')}pcs·재고 주수 {CW(b, 'KOR', 'Daily', 'TBA', 'woc', '재고 주수(주)')}주로 호조인데 {S27} RAW에 Daily 모델이 없기 때문에, "
     f"인형 키링을 다시 넣으면 한국 Daily 칸 물량은 {b.q(PROP[pi[('KOR', 'Daily', 'TBA')]]['vol'], '한국 · Daily · 모델 1개 다시 넣을 때 칸 물량(pcs)', 'calc.plan.acc.prop.' + str(pi[('KOR', 'Daily', 'TBA')]) + '.vol')}pcs입니다."))
 b = Blk()
 top_new.append(b.out(
@@ -181,7 +186,7 @@ p5 = [d1, d2, d3, reg_b, A.trial_block(), A.init_compare(), X.p5_tail()]
 b = Blk()
 gaps = [
     f"기타 ACC 생산 리드타임은 아직 정하지 않았습니다. 목표 재고 주수는 기타 ACC 기본값({A.lead_txt(b)})으로 계산했고, 리드타임이 정해지면 다시 계산합니다.",
-    f"{S26}는 시즌 진행 중({WK} 기준)이라 판매율이 마감 때보다 낮습니다. 칸 물량의 기간 판매는 전년 같은 주 진도로 나눠 시즌 전체로 늘린 값입니다.",
+    f"{S26}는 시즌 진행 중({WK} 기준)이라 기간 판매는 전주까지 값입니다. 칸 물량의 기간 판매는 전년 같은 주 진도로 나눠 시즌 전체로 늘린 값입니다.",
     "기타 ACC는 소품 세부 칸이 비어 있어 칸을 라이프스타일로만 나눴습니다.",
     "시장 디자인 비중은 지갑·카드지갑·가죽 케이스·벨트·넥타이(다른 품목)를 뺀 값이고, 시장 Keyring은 MLB 키링과 같은 Bag Charm으로 합쳤습니다. 시장 소재 라벨은 가죽 소품 기준이라 소재는 비교하지 않았습니다.",
     f"{S26} 기타 ACC는 중국 입고가 없어 중국 물량 근거가 없습니다. 티몰 기타 ACC 순위에는 두건·모자 같은 다른 품목이 섞여 시장 비교에서 뺐습니다.",
@@ -198,7 +203,7 @@ headline = b.out("\n".join(head_lines))
 insight_so = {
     "I1": Blk().out(f"인형 키링을 업그레이드해 {PLAN}에 다시 넣는 안을 PART 5 결정에 올렸습니다."),
     "I2": Blk().out(f"엔젤 컬렉션은 기타 ACC 모델당 평균 물량으로 넣고, 판매를 보고 리오더합니다."),
-    "I3": Blk().out(f"한국 판매율 변화는 상품이 바뀐 효과라, {PLAN} 판단은 칸 등급으로 했습니다."),
+    "I3": Blk().out(f"한국 기간 판매 증감은 {S25}와 상품·모델 수가 달라 참고로만 보고, {PLAN} 판단은 칸 등급으로 했습니다."),
     "I4": Blk().out(f"동남아 물량은 {S26} 판매로 칸 계산식에 넣었습니다."),
     "I5": Blk().out(f"인형 키링은 새 캐릭터로 바꿔 넣고, 물량은 칸 계산식 안에서 시험 후 리오더합니다."),
     "I6": Blk().out(f"다시 넣는 인형 키링은 {S26}에 가장 많이 팔린 가격대를 이어서 씁니다."),

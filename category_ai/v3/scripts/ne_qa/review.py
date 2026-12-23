@@ -79,7 +79,7 @@ def main(stem):
         pd.evaluate("document.querySelectorAll('img').forEach(i=>i.loading='eager')"); pd.wait_for_timeout(2500)
         dimg = pd.evaluate("""(()=>{const r={};document.querySelectorAll('section[id^=s]').forEach(s=>{s.style.display='flex'});
           const s3=document.getElementById('s3'); if(s3){r.s3=[...s3.querySelectorAll('.ch')].map(c=>{const im=[...c.querySelectorAll('.g3m img')];return [c.querySelector('.chh b')?.textContent||'',im.length,im.filter(i=>i.getBoundingClientRect().height<40).length, c.querySelector('.g3m .nored')?1:0]})}
-          const s4=document.getElementById('s4'); if(s4){r.s4=[...s4.querySelectorAll('.ad')].map(c=>c.querySelectorAll('.adi img').length)}
+          const s4=document.getElementById('s4'); if(s4){r.s4=[...s4.querySelectorAll('.ad')].map(c=>c.querySelectorAll('.adi img').length+(c.querySelector('.adi .adn')?3:0))}
           return r})()""")
         b.close()
     # 1 다이제스트

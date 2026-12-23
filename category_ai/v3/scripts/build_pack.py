@@ -2366,7 +2366,7 @@ def build_limits(item, info, ny, st, mkt, ig, comp):
         lim.append(f"ACC({a['category']}) — 어느 시즌 스타일인지는 기획 원장(RAW)의 시즌·카테고리로만 정함(상품 마스터 시즌은 대부분 26N, 연중). 판매 창 {a['window_cy'][0]}~{a['window_cy'][1]}"
                    f"(비교 {a['window_ly'][0]}~{a['window_ly'][1]}): 시즌 판매 = 창 끝 주 누적 − 창 직전 주({a['cy_pre_wk']}) 누적, 입고는 창 끝 주까지 누적(이월 스타일은 이전 해 입고 포함)")
         lim.append(("ACC 판매율 = 시즌 창(9~2월) 판매 ÷" if str(CY).endswith("F") else "ACC 판매율 = 시즌 창(3~8월) 판매 ÷") + " (창 시작 시점 남은 수량 + 창 안 입고) — 분모 = 창 끝 주 누적 입고 − 창 직전 주 누적 판매(시즌 판매 이상으로 보정, 근사값)")
-        lim.append("ACC는 의류 전체 아이템과 비교하는 표가 없고(이 카테고리만 있음), 중국 지사 스타일 카드는 의류 전용 — 지사 주간 리포트의 티몰 ACC 표는 F/W(26FW)만 있음")
+        lim.append("중국 지사 주간 리포트의 티몰 ACC 표는 F/W(26FW)만 있음")   # 12/22 용품 v2: 의류 비교 문구 삭제
         if not mkt["goods"]:
             lim.append(f"무신사 랭킹에 {'·'.join(item_in(item)[1])} 자료 없음(이 기간) → 무신사 항목 비어 있음")
         if not comp["products"]:

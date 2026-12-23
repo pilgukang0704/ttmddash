@@ -42,6 +42,16 @@ def TN(b, types, label):
     return b.n(sum(1 for s in X.CYL if typ(s) in types), f"{S26} {label} 모델 수", "pack.internal.styles.cy_all (센 수)")
 
 
+# 12/22 용품 v2: 기간 판매 계산(accp) 값 — 소품 종류 묶음은 스타일 값을 더한다
+ACS = {x["part_cd"]: x for x in A.accp_get("styles")}
+_tk = lambda types: [ACS[s["part_cd"]]["regions"]["KOR"] for s in X.CYL if typ(s) in types and s["part_cd"] in ACS and ACS[s["part_cd"]]["regions"].get("KOR")]
+TS = lambda b, types, label: b.q(sum(x["sale"] for x in _tk(types)), f"한국 · {label} 기간 판매 합(pcs)", f"accp.styles (SLOT3_NM {'·'.join(types)} 한국 기간 판매 합)")
+TH = lambda b, types, label: b.n(sum(1 for x in _tk(types) if x["class"] == "호조"), f"한국 · {label} 호조 모델 수", f"accp.styles (SLOT3_NM {'·'.join(types)} 한국 호조 센 수)")
+CW = lambda b, reg, ls, cell, f, lb, kind="p": A.AP(b, f"regions.{reg}.cells[{ls}|{cell}].cy.{f}", f"{RG[reg]} · {ls} · {lb}", kind)
+SA = lambda b, code, reg, f, lb, kind="p": A.AP(b, f"styles[{code}].regions.{reg}.{f}", f"{RG[reg]} · {code} · {lb}", kind)
+IT = lambda b, reg, path, lb, kind="p": A.AP(b, f"regions.{reg}.item.{path}", f"{RG[reg]} · {lb}", kind)
+
+
 def ST(b, s, field, label, kind="p"):
     return getattr(b, kind)(s.get(field), f"{nm(s)} · {label}", f"pack.internal.styles.cy_all.{s['part_cd']}.{field}")
 
@@ -60,30 +70,32 @@ HB = next((a for a in X.ADDS if (a.get("spec") or {}).get("design") == "Headband
 # ── PART 1 자사 판매 ─────────────────────────────────────────────
 b = Blk()
 p1_intro = b.out(
-    f"{S26} 기타 ACC 판매율은 전체 {SM(b, 'TTL', 'cy', f'전체 · {S26} 판매율(%)')}%, 한국 {SM(b, 'KOR', 'cy', f'한국 · {S26} 판매율(%)')}%, 중국 {SM(b, 'CHN', 'cy', f'중국 · {S26} 판매율(%)')}%였습니다. "
-    f"{S25} 마감 판매율은 한국 {SM(b, 'KOR', 'ly_close', f'한국 · {S25} 마감 판매율(%)')}%였지만, {S25}는 모델이 적었고 {S26}는 모델 {b.n(len(X.CYL), f'{S26} 모델 수', 'pack.internal.styles.cy_all (센 수)')}개로 늘었습니다. "
-    f"{S26} 판매는 한국이 가장 많았고, 중국 입고 모델은 {b.n(sum(1 for s in X.CYL if s['reg']['CHN']['stor'] > 0), f'{S26} 중국 입고 모델 수', 'pack.internal.styles.cy_all (센 수)')}개뿐이었습니다.")
+    f"{S26} 기타 ACC 한국 기간 판매(3/1~8/30)는 {IT(b, 'KOR', 'cy.sale', f'{S26} 기간 판매(pcs)', 'q')}pcs로 {S25} 같은 기간 {IT(b, 'KOR', 'ly_same.sale', f'{S25} 같은 기간 판매(pcs)', 'q')}pcs보다 많지만, "
+    f"판매 모델이 {S25} {IT(b, 'KOR', 'models_ly', f'{S25} 판매 모델 수', 'n')}개에서 {S26} {IT(b, 'KOR', 'models_cy', f'{S26} 판매 모델 수', 'n')}개로 늘어 증감은 전년 모델 수가 달라 참고로만 봅니다. "
+    f"한국 모델 한 주당 기간 판매는 {IT(b, 'KOR', 'cy.wk_avg', '모델 한 주당 기간 판매(pcs)')}pcs입니다(판매율 {IT(b, 'KOR', 'cy.st', '판매율(%)')}%, 보조). "
+    f"중국 기간 판매는 {IT(b, 'CHN', 'cy.sale', f'{S26} 기간 판매(pcs)', 'q')}pcs이고, 중국 입고 모델은 {b.n(sum(1 for s in X.CYL if s['reg']['CHN']['stor'] > 0), f'{S26} 중국 입고 모델 수', 'pack.internal.styles.cy_all (센 수)')}개뿐이었습니다.")
 p1_method = A.method()
 ls_b, up_ls, dn_ls = X.lifestyle_block()
 b = Blk()
 type_b = b.out(
-    f"{S26} 소품 종류별 한국 판매율은 Crown Pin(볼캡 핀) {TN(b, ['Crown Pin'], 'Crown Pin')}개가 {TY(b, ['Crown Pin'], 'Crown Pin')}%, Charm(참 키링) {TN(b, ['Charm'], 'Charm')}개가 {TY(b, ['Charm'], 'Charm')}%, "
-    f"Bandana {TN(b, ['Bandana'], 'Bandana')}개가 {TY(b, ['Bandana'], 'Bandana')}%로 한국 전체 {SM(b, 'KOR', 'cy', f'한국 · {S26} 판매율(%)')}%보다 높았습니다. "
-    f"Plush(메가베어 미니 키링) {TN(b, ['Plush'], 'Plush')}개는 {TY(b, ['Plush'], 'Plush')}%, Chain(체인 키링) {TN(b, ['Chain'], 'Chain')}개는 {TY(b, ['Chain'], 'Chain')}%였습니다. "
+    f"{S26} 소품 종류별로 보면 Crown Pin(볼캡 핀)은 {TN(b, ['Crown Pin'], 'Crown Pin')}개 중 {TH(b, ['Crown Pin'], 'Crown Pin')}개, Charm(참 키링)은 {TN(b, ['Charm'], 'Charm')}개 중 {TH(b, ['Charm'], 'Charm')}개, "
+    f"Bandana는 {TN(b, ['Bandana'], 'Bandana')}개 중 {TH(b, ['Bandana'], 'Bandana')}개가 한국 호조입니다. "
+    f"세 종류의 한국 기간 판매는 Charm {TS(b, ['Charm'], 'Charm')}pcs, Bandana {TS(b, ['Bandana'], 'Bandana')}pcs, Crown Pin {TS(b, ['Crown Pin'], 'Crown Pin')}pcs입니다. "
     f"{S27} 발주 모델 {b.n(CNT['n27'], f'{S27} 발주 모델 수', 'calc.models27 (센 수)')}개는 Plush {b.n(n_plush, f'{S27} Plush 모델 수', 'calc.models27 (센 수)')}개와 Keyring {b.n(n_key, f'{S27} Keyring 모델 수', 'calc.models27 (센 수)')}개라, Crown Pin·Charm·Bandana는 {S27}에 없습니다.",
-    tag=f"소품 종류 · {S26} 한국 판매율")
+    tag=f"소품 종류 · {S26} 한국 기간 판매")
 b = Blk()
 cnt = A.ACC["counts"]
 cells_b = b.out(
     f"{S26} 스타일을 지역 가운데값과 비교한 등급은 한국 호조 {b.n(cnt['KOR']['호조'], '한국 · 호조 스타일 수', 'calc.plan.acc.counts.KOR.호조')}개·보통 {b.n(cnt['KOR']['보통'], '한국 · 보통 스타일 수', 'calc.plan.acc.counts.KOR.보통')}개·부진 {b.n(cnt['KOR']['부진'], '한국 · 부진 스타일 수', 'calc.plan.acc.counts.KOR.부진')}개입니다. "
-    f"한국 Daily 칸은 판매율 {A.AR(b, 'KOR', 'Daily', 'TBA', 'st', '기간 판매율(%)')}%·재고 주수 {A.AR(b, 'KOR', 'Daily', 'TBA', 'woc', '재고 주수(주)')}주로 호조이고, "
-    f"한국 Sportive 칸은 판매율 {A.AR(b, 'KOR', 'Sportive', 'TBA', 'st', '기간 판매율(%)')}%로 부진입니다. 중국 Daily 칸은 판매율 {A.AR(b, 'CHN', 'Daily', 'TBA', 'st', '기간 판매율(%)')}%로 중국 안에서는 호조였지만, 중국 입고 모델이 적어 비교 폭이 좁습니다.",
+    f"한국 Daily 칸은 모델 한 주당 기간 판매 {CW(b, 'KOR', 'Daily', 'TBA', 'wk_avg', '모델 한 주당 기간 판매(pcs)')}pcs·재고 주수 {CW(b, 'KOR', 'Daily', 'TBA', 'woc', '재고 주수(주)')}주로 호조이고, "
+    f"한국 Sportive 칸은 {CW(b, 'KOR', 'Sportive', 'TBA', 'wk_avg', '모델 한 주당 기간 판매(pcs)')}pcs·{CW(b, 'KOR', 'Sportive', 'TBA', 'woc', '재고 주수(주)')}주로 부진입니다. "
+    f"중국 Daily 칸은 모델 한 주당 {CW(b, 'CHN', 'Daily', 'TBA', 'wk_avg', '모델 한 주당 기간 판매(pcs)')}pcs로 중국 안에서는 호조였지만, 중국 입고 모델이 적어 비교 폭이 좁습니다.",
     tag="칸 등급 · 호조·보통·부진")
 b = Blk()
 top_b = b.out(
     f"{S26} 판매 상위 4개는 " + ", ".join(f"{nm(s)}({s['part_cd']}, {typ(s)}, {ST(b, s, 'sale', f'{S26} 판매(pcs)', 'q')}pcs)" for s in TOP[:4]) +
-    f"입니다. 한국 판매율이 가장 높은 모델은 {nm(PIN[0])}({PIN[0]['part_cd']}, {ST(b, PIN[0], 'kor_st', '한국 판매율(%)')}%)와 {nm(PIN[1])}({PIN[1]['part_cd']}, {ST(b, PIN[1], 'kor_st', '한국 판매율(%)')}%)였고, "
-    f"{nm(BAN)}({BAN['part_cd']})는 한국 판매율 {ST(b, BAN, 'kor_st', '한국 판매율(%)')}%, 중국 판매율 {ST(b, BAN, 'chn_st', '중국 판매율(%)')}%였습니다.",
+    f"입니다. 한국 재고 주수가 가장 짧은 모델은 {nm(CYD['3AETC136N'])}(3AETC136N, {SA(b, '3AETC136N', 'KOR', 'woc', '재고 주수(주)')}주)였고, "
+    f"{nm(BAN)}({BAN['part_cd']})는 한국 기간 판매 {SA(b, '3AETPB15N', 'KOR', 'sale', f'{S26} 기간 판매(pcs)', 'q')}pcs·재고 주수 {SA(b, '3AETPB15N', 'KOR', 'woc', '재고 주수(주)')}주로 한국 호조인데, 중국은 {SA(b, '3AETPB15N', 'CHN', 'sale', f'{S26} 기간 판매(pcs)', 'q')}pcs로 부진이었습니다.",
     tag=f"{S26} 판매 상위 모델")
 singles = [x for x in (ls_b, type_b, cells_b, top_b) if x]
 combos = X.combo_blocks()
@@ -119,7 +131,7 @@ p2.append(dict(src="인스타", title="인스타 착장 게시물의 소품은 �
                saw=f"인스타 소품 게시물 {b.n(ig['season_posts'], '인스타 시즌 게시물 수', 'calc.market.insta.season_posts')}건(계정 {b.n(ig['accounts'], '인스타 계정 수', 'calc.market.insta.accounts')}개)에서 벨트를 뺀 디자인 비중은 "
                    f"Claw Clip {GEV(b, 'design', 'Claw Clip', '인스타', '인스타 Claw Clip 비중(%)')}%, Headband {GEV(b, 'design', 'Headband', '인스타', '인스타 Headband 비중(%)')}%, Barrette {GEV(b, 'design', 'Barrette', '인스타', '인스타 Barrette 비중(%)')}%, "
                    f"Bag Charm {GEV(b, 'design', 'Bag Charm', '인스타', '인스타 Bag Charm 비중(%)')}%였습니다.",
-               compare=f"MLB {S26} 헤어 소품은 스포티브 헤어밴드(3AETA016N) 1개였고, 한국 판매율은 {ST(b, CYD['3AETA016N'], 'kor_st', '한국 판매율(%)')}%였습니다.",
+               compare=f"MLB {S26} 헤어 소품은 스포티브 헤어밴드(3AETA016N) 1개였고, 한국 기간 판매 {SA(b, '3AETA016N', 'KOR', 'sale', f'{S26} 기간 판매(pcs)', 'q')}pcs·재고 주수 {SA(b, '3AETA016N', 'KOR', 'woc', '재고 주수(주)')}주로 부진이었습니다.",
                use="집게핀·바레트는 인스타 한 출처 신호라 결정에 올리고, Headband는 시험 상한 안에서 더합니다.",
                ev=list(b.ev), verdict={"Headband": "같음", "Bag Charm": "다름", "Hair Clip": "같음"}))
 b = Blk()
@@ -130,7 +142,7 @@ p2.append(dict(src="RED", title="RED 소품 게시물은 가방 걸이(Bag Charm
                use=f"중국은 {S26} 호조였던 Daily 칸에 키링을 다시 넣는 안을 결정에 올립니다.",
                ev=list(b.ev), verdict={"Headband": "같음", "Bag Charm": "같음", "Hair Clip": "같음"}))
 claims = grade_claims([
-    dict(key="Headband", claim="시장 소품에는 Headband가 1~3할 있는데 MLB 27S 발주에는 없다", own=f"MLB {S26} 스포티브 헤어밴드는 한국 판매율이 낮았음", action="시장 추가 1개를 시험 상한 안에서 넣음"),
+    dict(key="Headband", claim="시장 소품에는 Headband가 1~3할 있는데 MLB 27S 발주에는 없다", own=f"MLB {S26} 스포티브 헤어밴드는 한국 부진이었음", action="시장 추가 1개를 시험 상한 안에서 넣음"),
     dict(key="Bag Charm", claim="시장 소품의 주력은 가방에 거는 키링(Bag Charm)이다", own=f"MLB {S26} 한국 Daily 키링 칸은 호조", action=f"{S27} 키링을 모두 유지함"),
     dict(key="Hair Clip", claim="인스타에는 집게핀·바레트가 1할 넘게 있다", own="MLB에 같은 상품 판매 이력이 없음", action="신호로만 두고 결정에 올림"),
 ], p2)
@@ -153,7 +165,7 @@ col_rank = X.col_rank({"SLOT3_NM": "소품 종류", "SLOT2_NM": "거는 곳", "S
 # ── 제안 3방향 · PART 5 결정 ─────────────────────────────────────
 b = Blk()
 d1 = b.out(
-    f"방향 1(호조 상품 새 컬러): {S26}·{S25} 두 해 모두 판매율이 지역 평균보다 높았던 컬러 계열이 한국·중국 모두 없어, {PLAN}에 새로 더할 컬러는 정하지 않습니다. "
+    f"방향 1(호조 상품 새 컬러): {S26}·{S25} 두 해 모두 지역 평균보다 잘 팔린 컬러 계열(판매율 기준)이 한국·중국 모두 없어, {PLAN}에 새로 더할 컬러는 정하지 않습니다. "
     f"{S27} 키링 컬러는 그대로 두고, 다시 넣는 볼캡 핀·참 키링은 {S26} 컬러를 이어서 씁니다.")
 b = Blk()
 segs, aev = X.adds_text()
@@ -164,7 +176,7 @@ d2 = dict(text=t2.strip(), ev=list(b.ev) + aev)
 b = Blk()
 seg3 = [f"중국 Daily {b.q(PROP[pi[('CHN', 'Daily', 'TBA')]]['vol'], '중국 · Daily · 모델 1개 다시 넣을 때 칸 물량(pcs)', 'calc.plan.acc.prop.' + str(pi[('CHN', 'Daily', 'TBA')]) + '.vol')}pcs"] if ("CHN", "Daily", "TBA") in pi else []
 d3 = b.out(
-    f"방향 3(호조 상품 업그레이드): {S26} 한국에서 Crown Pin(볼캡 핀) 판매율이 {TY(b, ['Crown Pin'], 'Crown Pin')}%, Charm(참 키링)이 {TY(b, ['Charm'], 'Charm')}%, Bandana가 {TY(b, ['Bandana'], 'Bandana')}%로 한국 전체보다 높았는데, "
+    f"방향 3(호조 상품 업그레이드): {S26} 한국에서 Crown Pin(볼캡 핀)은 {TN(b, ['Crown Pin'], 'Crown Pin')}개 모두, Charm(참 키링)은 {TN(b, ['Charm'], 'Charm')}개 중 {TH(b, ['Charm'], 'Charm')}개, Bandana는 {TN(b, ['Bandana'], 'Bandana')}개 중 {TH(b, ['Bandana'], 'Bandana')}개가 호조였는데, "
     f"{S27} 발주에는 이 세 종류가 없습니다. 한국 Daily 칸 물량은 칸 계산식으로 {A.AT(b, 'total', 'KOR', f'{PLAN} 물량(pcs)')}pcs인데 {S27} 한국 발주 모델은 {b.n(len(kor_m), f'{S27} 한국 발주 모델 수', 'calc.models27 (ord_kor > 0 센 수)')}개뿐이라, "
     f"이 물량을 실을 모델로 볼캡 핀·참 키링·반다나를 업그레이드해 다시 넣는 안을 결정에 올립니다. 다시 넣어도 한국 칸 물량은 늘리지 않고 나눠 싣습니다."
     + (f" 중국은 {S26} Daily 칸이 중국 안에서 호조였는데 {S27} 중국 발주가 없어, 모델 1개를 다시 넣으면 칸 계산식 물량은 " + ", ".join(seg3) + "입니다." if seg3 else ""))
@@ -176,7 +188,7 @@ reg_b = b.out(
 
 b = Blk()
 top_new = [b.out(
-    f"{S26} 한국에서 Crown Pin(볼캡 핀) 판매율이 {TY(b, ['Crown Pin'], 'Crown Pin')}%로 가장 높았는데 {S27} 발주 {b.n(CNT['n27'], f'{S27} 발주 모델 수', 'calc.models27 (센 수)')}개는 키링(Plush·Keyring)뿐이기 때문에, "
+    f"{S26} 한국 Crown Pin(볼캡 핀) {TN(b, ['Crown Pin'], 'Crown Pin')}개가 모두 호조이고 스타 볼캡 핀(3AETC136N) 재고 주수가 {SA(b, '3AETC136N', 'KOR', 'woc', '재고 주수(주)')}주로 한국 모델 중 가장 짧았는데 {S27} 발주 {b.n(CNT['n27'], f'{S27} 발주 모델 수', 'calc.models27 (센 수)')}개는 키링(Plush·Keyring)뿐이기 때문에, "
     f"{PLAN}는 {S27} 키링을 모두 유지하고 볼캡 핀·참 키링·반다나를 업그레이드해 다시 넣는 안을 올립니다. 물량은 칸 계산식({A.lead_txt(b)})으로 합계 {A.AT(b, 'total', 'total', f'{PLAN} 물량 합계(pcs)')}pcs입니다.")]
 b = Blk()
 top_new.append(b.out(
@@ -194,7 +206,7 @@ p5 = [d1, d2, d3, reg_b, A.trial_block(), A.init_compare(), X.p5_tail()]
 b = Blk()
 gaps = [
     f"기타 ACC 생산 리드타임은 아직 정하지 않았습니다. 목표 재고 주수는 기타 ACC 기본값({A.lead_txt(b)})으로 계산했고, 리드타임이 정해지면 다시 계산합니다.",
-    "기타 ACC는 소품 세부 칸이 비어 있어 칸을 라이프스타일로만 나눴습니다. 소품 종류(Crown Pin·Charm 등)별 판매율은 스타일 판매를 직접 더해 계산했습니다.",
+    "기타 ACC는 소품 세부 칸이 비어 있어 칸을 라이프스타일로만 나눴습니다. 소품 종류(Crown Pin·Charm 등)별 기간 판매와 호조 모델 수는 스타일 값을 직접 더해 계산했습니다.",
     f"{S27} 발주 모델 중 한국·중국 발주가 없는 모델(시티 리미티드 에디션 등)은 다른 시장 발주를 보고 구성으로 판정했습니다.",
     "시장 디자인 비중은 지갑·카드지갑·가죽 케이스·벨트·넥타이(다른 품목)를 뺀 값이고, 시장 Keyring은 MLB 키링과 같은 Bag Charm으로 합쳤습니다. 시장 소재 라벨은 가죽 소품 기준이라 소재는 비교하지 않았습니다.",
     "MLB 기타 ACC 컬러는 소재색·멀티 컬러가 많아 시장 컬러와는 비교하지 않았고, 티몰 기타 ACC 순위는 판매 상품 수가 적어 시장 비교에서 뺐습니다.",
