@@ -384,3 +384,38 @@ build(
          f"    FROM {SCHEMA}.{T}\n    GROUP BY NOTE_ID\n) AS s\n  ON s.NOTE_ID = n.NOTE_ID"),
     header=["Key Meeting Note 게시글 원문 + 주차 키 + 이 게시글의 DNA 구간 수·주제 목록."],
 )
+
+
+# ── 8. MLB 기획 라벨 (T몰·무신사 상품에 MLB 기획표 칼럼값을 옮긴 표, 12/24) ─────
+MLB_COLS = ["MLB_COLUMN", "ITEM_CODE", "PLAN_KIND", "PLAN_ITEM_CODES", "COLUMN_MEANING", "SOURCE_COLUMN", "SOURCE_VALUE",
+            "MLB_VALUE", "LABEL_STATE", "VALUE_USE", "MAP_VERSION", "PLAN_FETCHED_AT", "SOURCE_AS_OF"]
+MLB_TAIL = ["FIRST_SEEN_AT", "CHANGED_AT", "LOADED_AT"]
+MLB_NOTE = ("[주의] 값이 있는 행만 쓰려면 LABEL_STATE = 'mapped'. 같은 칼럼도 아이템마다 뜻이 다르므로 ITEM_CODE·COLUMN_MEANING 을 함께 볼 것. "
+            "MLB_VALUE 는 그 아이템의 기획표(RAW) 원문 표기 그대로라 아이템이 다르면 같은 뜻도 표기가 다를 수 있음(예: TS 는 BOAT NECK). "
+            "애매한 대응은 억지로 옮기지 않고 비워 둠(LABEL_STATE 로 이유 구분). ")
+T = "TMALL_PRODUCT_MLB_LABEL"
+build(
+    "V_TMALL_PRODUCT_MLB_LABEL", T, "l",
+    same(T, ["PRDT_ID"] + MLB_COLS + MLB_TAIL),
+    comment=("[용도] T몰 TOP20 경쟁사 상품의 원본 속성(丰潮)을 MLB 기획표 칼럼값으로 옮긴 표. MLB 기획 라벨 기준으로 T몰 시장을 비교할 때 사용. "
+             "[1행 =] 상품 1개(PRDT_ID) × 기획표 칼럼 1개(MLB_COLUMN). "
+             "[포함 조건] T몰 TOP20 의류와 용품의 해당 칼럼 전체(빈 값 포함). "
+             + MLB_NOTE + "라이프스타일(LIFESTYLE1_NM)은 VALUE_USE = compare_only(비교 참고용). "
+             "[조인 키] PRDT_ID → TMALL_RANKING.PRDT_ID / ITEM_CODE → 다른 뷰 ITEM_CODE. "
+             "[갱신] 무신사·티몰 랭킹 에이전트가 적재(MERGE, 이전 상품 보존). [원본] FNF.ORG_MLB_AX.TMALL_PRODUCT_MLB_LABEL"),
+    frm=f"FROM {SCHEMA}.{T} AS l",
+    header=["T몰 상품 × MLB 기획표 칼럼 라벨. 뺀 컬럼: MAP_SHA256·RULES_SHA256·ROW_HASH(내부 추적)."],
+)
+T = "MUSINSA_PRODUCT_MLB_LABEL"
+build(
+    "V_MUSINSA_PRODUCT_MLB_LABEL", T, "l",
+    same(T, ["GOODS_NO"] + MLB_COLS + ["ORIGIN_ITEM_CODE"] + MLB_TAIL),
+    comment=("[용도] 무신사 상품의 사진 판정(VLM) 결과를 MLB 기획표 칼럼값으로 옮긴 표. MLB 기획 라벨 기준으로 무신사 시장을 비교할 때 사용. "
+             "[1행 =] 상품 1개(GOODS_NO) × 기획표 칼럼 1개(MLB_COLUMN). "
+             "[포함 조건] 사진 판정이 공개된 의류(수영복·UNMAPPED·보호 목록 상품 제외)의 해당 칼럼 전체(빈 값 포함). 용품은 없음. "
+             + MLB_NOTE + "핏·그래픽·라이프스타일은 대부분 LABEL_STATE = photo(사진을 봐야 정할 수 있어 값 없음). "
+             "[조인 키] GOODS_NO → V_MUSINSA_PRODUCT·V_MUSINSA_RANKING / ITEM_CODE → 다른 뷰 ITEM_CODE. "
+             "[갱신] 무신사 랭킹 에이전트가 적재(MERGE). [원본] FNF.ORG_MLB_AX.MUSINSA_PRODUCT_MLB_LABEL"),
+    frm=f"FROM {SCHEMA}.{T} AS l",
+    header=["무신사 상품 × MLB 기획표 칼럼 라벨. 뺀 컬럼: MAP_SHA256·RULES_SHA256·ROW_HASH·ONTOLOGY_SHA256(내부 추적)."],
+)

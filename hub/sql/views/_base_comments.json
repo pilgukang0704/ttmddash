@@ -1128,5 +1128,149 @@
    "type": "DATE",
    "comment": "기준 주차 종료일(일요일)"
   }
+ },
+ "TMALL_PRODUCT_MLB_LABEL": {
+  "MLB_COLUMN": {
+   "type": "",
+   "comment": "MLB 기획표(RAW) 칼럼 이름. 예: FIT_INFO1, LENGTH_NM, NECK_TYPE, TYPE, GRAPHIC, FUNCTION, LIFESTYLE1_NM"
+  },
+  "ITEM_CODE": {
+   "type": "",
+   "comment": "라벨을 정할 때 쓴 MLB 아이템 코드"
+  },
+  "PLAN_KIND": {
+   "type": "",
+   "comment": "비교한 기획표 중분류(Outer·Inner·Bottom·Shoes·Bag·Headwear·Acc_etc). 하나로 정해지지 않으면 NULL"
+  },
+  "PLAN_ITEM_CODES": {
+   "type": "",
+   "comment": "비교한 기획표 아이템 코드. 그 아이템에 값이 없어 다른 아이템의 표기를 빌린 경우 빌린 아이템도 포함. 용품과 세트는 NULL"
+  },
+  "COLUMN_MEANING": {
+   "type": "",
+   "comment": "이 아이템에서 그 기획표 칼럼이 뜻하는 것. 같은 칼럼도 아이템마다 뜻이 다름(예: NECK_TYPE 은 상의에서는 넥, 신발에서는 다른 뜻)"
+  },
+  "SOURCE_COLUMN": {
+   "type": "",
+   "comment": "값을 가져온 원본 칸. 여러 칸을 썼으면 쉼표로 연결"
+  },
+  "MLB_VALUE": {
+   "type": "",
+   "comment": "옮긴 MLB 기획값. 그 아이템의 기획표 원문 표기 그대로(대소문자 포함). 기능성(FUNCTION)은 여러 값을 쉼표와 공백으로 연결. LABEL_STATE 가 mapped 가 아니면 NULL"
+  },
+  "LABEL_STATE": {
+   "type": "",
+   "comment": "값의 상태. mapped=MLB 기획값으로 옮겨짐 / photo=사진을 봐야 정할 수 있음(값 없음) / unknown=원본 값이 미상 / no_attr=사진 판정에 그 속성이 없음 / empty=대응표에서 비우기로 한 값 / other_item=그 아이템이 쓰지 않는 값 / unmapped=짝이 되는 MLB 기획값이 없음 / not_applicable=그 아이템에 쓰지 않는 칸 / base_zero=기획표가 보통 이 값을 0으로 두는 경우(빈칸이 맞음) / no_rule=대응 규칙이 아직 없음. 값이 있는 행만 쓰려면 LABEL_STATE = 'mapped'"
+  },
+  "VALUE_USE": {
+   "type": "",
+   "comment": "값의 쓰임. label=라벨로 써도 되는 값 / compare_only=비교 참고용(예: T몰 라이프스타일)"
+  },
+  "MAP_VERSION": {
+   "type": "",
+   "comment": "대응표 버전"
+  },
+  "PLAN_FETCHED_AT": {
+   "type": "",
+   "comment": "MLB 기획표를 조회한 시각(KST)"
+  },
+  "FIRST_SEEN_AT": {
+   "type": "",
+   "comment": "이 행을 처음 적재한 시각(KST)"
+  },
+  "CHANGED_AT": {
+   "type": "",
+   "comment": "라벨 내용이 마지막으로 바뀐 시각(KST)"
+  },
+  "LOADED_AT": {
+   "type": "",
+   "comment": "마지막 적재 시각(KST)"
+  },
+  "PRDT_ID": {
+   "type": "",
+   "comment": "T몰 상품 번호. V_TMALL_RANKING·TMALL_RANKING 의 PRDT_ID 와 연결"
+  },
+  "SOURCE_VALUE": {
+   "type": "",
+   "comment": "T몰(丰潮) 원본 값. 빈칸은 미상"
+  },
+  "SOURCE_AS_OF": {
+   "type": "",
+   "comment": "T몰 판매 기준일"
+  }
+ },
+ "MUSINSA_PRODUCT_MLB_LABEL": {
+  "MLB_COLUMN": {
+   "type": "",
+   "comment": "MLB 기획표(RAW) 칼럼 이름. 예: FIT_INFO1, LENGTH_NM, NECK_TYPE, TYPE, GRAPHIC, FUNCTION, LIFESTYLE1_NM"
+  },
+  "ITEM_CODE": {
+   "type": "",
+   "comment": "라벨을 정할 때 쓴 MLB 아이템 코드"
+  },
+  "PLAN_KIND": {
+   "type": "",
+   "comment": "비교한 기획표 중분류(Outer·Inner·Bottom·Shoes·Bag·Headwear·Acc_etc). 하나로 정해지지 않으면 NULL"
+  },
+  "PLAN_ITEM_CODES": {
+   "type": "",
+   "comment": "비교한 기획표 아이템 코드. 그 아이템에 값이 없어 다른 아이템의 표기를 빌린 경우 빌린 아이템도 포함. 용품과 세트는 NULL"
+  },
+  "COLUMN_MEANING": {
+   "type": "",
+   "comment": "이 아이템에서 그 기획표 칼럼이 뜻하는 것. 같은 칼럼도 아이템마다 뜻이 다름(예: NECK_TYPE 은 상의에서는 넥, 신발에서는 다른 뜻)"
+  },
+  "SOURCE_COLUMN": {
+   "type": "",
+   "comment": "값을 가져온 원본 칸. 여러 칸을 썼으면 쉼표로 연결"
+  },
+  "MLB_VALUE": {
+   "type": "",
+   "comment": "옮긴 MLB 기획값. 그 아이템의 기획표 원문 표기 그대로(대소문자 포함). 기능성(FUNCTION)은 여러 값을 쉼표와 공백으로 연결. LABEL_STATE 가 mapped 가 아니면 NULL"
+  },
+  "LABEL_STATE": {
+   "type": "",
+   "comment": "값의 상태. mapped=MLB 기획값으로 옮겨짐 / photo=사진을 봐야 정할 수 있음(값 없음) / unknown=원본 값이 미상 / no_attr=사진 판정에 그 속성이 없음 / empty=대응표에서 비우기로 한 값 / other_item=그 아이템이 쓰지 않는 값 / unmapped=짝이 되는 MLB 기획값이 없음 / not_applicable=그 아이템에 쓰지 않는 칸 / base_zero=기획표가 보통 이 값을 0으로 두는 경우(빈칸이 맞음) / no_rule=대응 규칙이 아직 없음. 값이 있는 행만 쓰려면 LABEL_STATE = 'mapped'"
+  },
+  "VALUE_USE": {
+   "type": "",
+   "comment": "값의 쓰임. label=라벨로 써도 되는 값 / compare_only=비교 참고용(예: T몰 라이프스타일)"
+  },
+  "MAP_VERSION": {
+   "type": "",
+   "comment": "대응표 버전"
+  },
+  "PLAN_FETCHED_AT": {
+   "type": "",
+   "comment": "MLB 기획표를 조회한 시각(KST)"
+  },
+  "FIRST_SEEN_AT": {
+   "type": "",
+   "comment": "이 행을 처음 적재한 시각(KST)"
+  },
+  "CHANGED_AT": {
+   "type": "",
+   "comment": "라벨 내용이 마지막으로 바뀐 시각(KST)"
+  },
+  "LOADED_AT": {
+   "type": "",
+   "comment": "마지막 적재 시각(KST)"
+  },
+  "GOODS_NO": {
+   "type": "",
+   "comment": "무신사 상품 번호. V_MUSINSA_PRODUCT·V_MUSINSA_RANKING 의 GOODS_NO 와 연결"
+  },
+  "SOURCE_VALUE": {
+   "type": "",
+   "comment": "무신사 사진 판정(VLM) 원본 값. 없으면 NULL"
+  },
+  "SOURCE_AS_OF": {
+   "type": "",
+   "comment": "무신사 사진 판정 시각(UTC)"
+  },
+  "ORIGIN_ITEM_CODE": {
+   "type": "",
+   "comment": "MUSINSA_PRODUCT.ITEM_CODE 의 원래 분류(사진 판정으로 아이템이 바뀌기 전 값)"
+  }
  }
 }
