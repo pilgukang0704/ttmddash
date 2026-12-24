@@ -1,0 +1,24 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><title>CELINE 큐롯 2행 확인</title>
+<style>body{font-family:'Malgun Gothic',sans-serif;max-width:980px;margin:24px auto;padding:0 16px;color:#222}
+.row{display:flex;gap:20px;border:1px solid #ddd;border-radius:8px;padding:16px;margin:16px 0}
+.row img{width:300px;border-radius:6px}label{display:block;margin:8px 0;font-size:15px}
+button{padding:10px 18px;font-size:15px}textarea{width:100%;height:90px;margin-top:10px}</style>
+<h2>CELINE 큐롯 2행 — 어느 쪽으로 둘지 골라 주세요</h2>
+<p>1차 결정에서는 두 행을 와이드 팬츠로, 2차 결정에서는 <code>culottes</code> 그대로 두기로 고르셨습니다. v8 기준표는 <code>culottes</code>를 스커트 품목(SM)에 허용하지 않아서, 지금 값(SM / culottes)은 어긋난 행으로 남습니다.</p>
+<div class="row"><img src="file:///C:/Users/AC1122/Desktop/FNF_DATA/Brand_crawling/output/brand_catalog_refresh_20261125/published/celine_intake/0598.jpg"><div>
+<b>montauk cropped trousers IN COTTON AND WOOL GABARDINE</b><br><small>71996070d78973a6</small>
+<label><input type="radio" name="a" value="WP / wide_leg_pants"> WP / wide_leg_pants (바지 품목, 와이드 팬츠)</label>
+<label><input type="radio" name="a" value="WP / culottes"> WP / culottes (바지 품목, 큐롯)</label>
+<label><input type="radio" name="a" value="SM / culottes"> SM / culottes 그대로 (어긋난 행으로 남음)</label>
+<label><input type="radio" name="a" value="기타"> 기타 (아래 메모에 적기)</label></div></div>
+<div class="row"><img src="file:///C:/Users/AC1122/Desktop/FNF_DATA/Brand_crawling/output/brand_catalog_refresh_20261125/published/celine_intake/0599.jpg"><div>
+<b>montauk cropped trousers IN DIAGONAL WOOL</b><br><small>143b7f34ec22a489</small>
+<label><input type="radio" name="b" value="WP / wide_leg_pants"> WP / wide_leg_pants (바지 품목, 와이드 팬츠)</label>
+<label><input type="radio" name="b" value="WP / culottes"> WP / culottes (바지 품목, 큐롯)</label>
+<label><input type="radio" name="b" value="SM / culottes"> SM / culottes 그대로 (어긋난 행으로 남음)</label>
+<label><input type="radio" name="b" value="기타"> 기타 (아래 메모에 적기)</label></div></div>
+<input id="memo" placeholder="메모" style="width:100%;padding:8px">
+<p><button onclick="go()">결정 복사</button></p><textarea id="out" readonly></textarea>
+<script>function v(n){var e=document.querySelector('input[name='+n+']:checked');return e?e.value:null}
+function go(){var o={title:'CELINE 큐롯 2행 결정','71996070d78973a6':v('a'),'143b7f34ec22a489':v('b'),memo:document.getElementById('memo').value};
+var t=JSON.stringify(o,null,1);document.getElementById('out').value=t;navigator.clipboard&&navigator.clipboard.writeText(t)}</script></html>
