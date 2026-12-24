@@ -30,14 +30,24 @@ EXPECT = {  # 뷰 이름: 원본에서 같은 조건으로 센 행 수
     "V_LABEL_ALIGNMENT_GAP": "SELECT (SELECT COUNT(*) FROM (SELECT DISTINCT s.SRC, s.ITEM_CODE, s.K FROM ("
                              "SELECT 'B' SRC, ITEM_CODE, DESIGN_TYPE_KEY K FROM V_BRAND_PRODUCT UNION ALL "
                              "SELECT 'T', ITEM_CODE, DESIGN_TYPE_KEY FROM V_TREND_ITEM UNION ALL "
-                             "SELECT 'M', ITEM_CODE, VLM_DESIGN_TYPE_KEY FROM V_MUSINSA_PRODUCT) s "
+                             "SELECT 'X', ITEM_CODE, DESIGN_TYPE_KEY FROM V_XHS_TREND_ITEM UNION ALL "
+                             "SELECT 'M', COALESCE(VLM_ITEM_CODE, ITEM_CODE), VLM_DESIGN_TYPE_KEY FROM MUSINSA_PRODUCT WHERE VLM_IS_RELEASED) s "
                              "LEFT JOIN LABEL_MAP m ON m.ITEM_CODE = s.ITEM_CODE AND m.TERM_KEY = s.K "
-                             "WHERE s.K IS NOT NULL AND m.TERM_KEY IS NULL)) "
+                             "LEFT JOIN ONTOLOGY_TERM t ON t.TERM_KEY = s.K "   # 12/24 폐기 용어·허용 밖 아이템
+                             "WHERE s.K IS NOT NULL AND (m.TERM_KEY IS NULL OR t.IS_RETIRED OR (ARRAY_SIZE(t.ALLOWED_ITEM_KEYS) > 0 "
+                             "AND NOT ARRAY_CONTAINS(s.ITEM_CODE::VARIANT, t.ALLOWED_ITEM_KEYS))))) "
+                             "+ (SELECT COUNT(*) FROM (SELECT DISTINCT a.SRC, v.VALUE:term_key::VARCHAR K FROM ("   # 12/24 속성 축
+                             "SELECT 'B' SRC, ATTRIBUTES A FROM V_BRAND_PRODUCT UNION ALL SELECT 'T', ATTRIBUTES FROM V_TREND_ITEM "
+                             "UNION ALL SELECT 'X', ATTRIBUTES FROM V_XHS_TREND_ITEM UNION ALL "
+                             "SELECT 'M', VLM_ATTRIBUTES FROM MUSINSA_PRODUCT WHERE VLM_IS_RELEASED) a, "
+                             "LATERAL FLATTEN(INPUT => a.A) x, LATERAL FLATTEN(INPUT => x.VALUE) v) k "
+                             "WHERE k.K IS NOT NULL AND NOT EXISTS (SELECT 1 FROM ONTOLOGY_TERM t WHERE t.TERM_KEY = k.K AND NOT COALESCE(t.IS_RETIRED, FALSE))) "
                              "+ (SELECT COUNT(DISTINCT LIFESTYLE, BRAND) FROM V_BRAND_PRODUCT b "   # 12/7 라이프스타일 대응 없음 행
                              "WHERE NOT EXISTS (SELECT 1 FROM BRAND_LIFESTYLE5 l WHERE l.BRAND = b.BRAND AND l.LIFESTYLE5 IS NOT NULL)) "
                              "+ (SELECT COUNT(*) FROM (SELECT DISTINCT s.SRC, s.ITEM_CODE FROM ("   # 12/9 사내 아이템 대응 없음 행
                              "SELECT 'B' SRC, ITEM_CODE FROM V_BRAND_PRODUCT UNION ALL SELECT 'T', ITEM_CODE FROM V_TREND_ITEM "
-                             "UNION ALL SELECT 'M', ITEM_CODE FROM V_MUSINSA_PRODUCT) s WHERE s.ITEM_CODE IS NOT NULL AND s.ITEM_CODE <> 'UNMAPPED' "
+                             "UNION ALL SELECT 'X', ITEM_CODE FROM V_XHS_TREND_ITEM "
+                             "UNION ALL SELECT 'M', IFF(VLM_IS_RELEASED, COALESCE(VLM_ITEM_CODE, ITEM_CODE), ITEM_CODE) FROM MUSINSA_PRODUCT) s WHERE s.ITEM_CODE IS NOT NULL AND s.ITEM_CODE <> 'UNMAPPED' "
                              "AND NOT EXISTS (SELECT 1 FROM ITEM_CODE_XWALK x WHERE x.ITEM_CODE = s.ITEM_CODE)))",
     # 12/9 라벨링 방법·사내 아이템 대응(손으로 쓴 뷰)
     "V_LABEL_RULE": "SELECT SUM(GREATEST(COALESCE(ARRAY_SIZE(TERMS), 0), 1)) FROM LABEL_RULE",
