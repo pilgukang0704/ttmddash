@@ -53,3 +53,12 @@
 | b14f4af5f7aa7922 | WINTER SHOES / ankle_boot |
 | c4280febafc6cbcc | WINTER SHOES / ankle_boot |
 | be787646f09ce135 | SNEAKERS / high_top_sneaker |
+
+## 4. 플리스 규칙 (사용자 승인, 2026-12-24)
+
+**겉면이 폴라플리스나 보아이면 반집업이든 풀오버든 FD로 보낸다. 겉이 매끈한 기모 스웨트는 HD·MT에 둔다.**
+
+- 통일안 4-2의 "머리로 입는 플리스 상의는 HD·MT"를 이 규칙으로 바꾼다.
+- Brand: FD에서 HD·MT로 옮긴 107행을 겉면으로 다시 나눈다(`09_codex_brand_step1c_prompt.md`).
+- Trend v8: 플리스 반집업을 MT로 보내던 요령(12/07 회신 07)을 바꾸고, 겉면이 플리스·보아인 상의가 FD로 가도록 허용 아이템과 경로를 정한다. `hood_zip_up`도 겉면이 플리스·보아이면 FD다.
+- 무신사: 주간 판정 지시서의 "플리스여도 `half_zip_sweatshirt`, 경로 MT" 요령을 v8 때 바꾼다.
