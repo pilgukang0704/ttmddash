@@ -11,6 +11,7 @@
    "DD",
    "DJ",
    "DK",
+   "DP",
    "DR",
    "DRESS SHOES",
    "DS",
@@ -22,6 +23,7 @@
    "GLOVES",
    "HAT",
    "JEWELLERY",
+   "JK",
    "JP",
    "KEYRING",
    "KP",
@@ -48,6 +50,7 @@
    "TK",
    "TO",
    "TP",
+   "TR",
    "TS",
    "UNSTRUCTURED BALLCAP",
    "VT",
@@ -73,7 +76,7 @@
  "prefill_sources": {
   "live": {
    "path": "Trend_dashboard\\data\\taxonomy\\fashion_design_ontology.json",
-   "sha256": "06ad7d0bbe2a3e6ff0e3ad00f6c85d6005bd6c5c609bbdb92719cda03787c1e8"
+   "sha256": "5359cb4339d31e0ba500f92b51412cf694b2a9686247e91d6487d15b782f6f6d"
   },
   "v1": {
    "path": "Musinsa_rank\\data\\trend_contract_v1\\fashion_design_ontology.json",
@@ -81,7 +84,7 @@
   },
   "brand": {
    "path": "Brand_crawling\\data\\rules\\brand_extension_terms_export.json",
-   "sha256": "c00582dc63cf2c1f2e3e5a90a00c6d2b35d91b10a73e1e3e219c1405dda6aac4"
+   "sha256": "e968d3bf644e003459021119a82c707e9bb23065b8783c10c0fc4f9c8da0298f"
   }
  },
  "groups": [
@@ -163,7 +166,7 @@
    "label_en": "Casual jacket shape",
    "description": "봄버·블루종·유틸리티·쉘·집업 등 패딩 칸이 드러나지 않는 짧은 재킷 구조.",
    "new_in_v4": false,
-   "term_count": 1
+   "term_count": 2
   },
   {
    "group_key": "dj.padded_jacket",
@@ -363,7 +366,7 @@
    "label_en": "Casual jacket shape",
    "description": "봄버·블루종·유틸리티·쉘·집업 등 패딩 칸이 드러나지 않는 짧은 재킷 구조.",
    "new_in_v4": false,
-   "term_count": 4
+   "term_count": 5
   },
   {
    "group_key": "outer.padded_jacket",
@@ -390,6 +393,14 @@
    "term_count": 4
   },
   {
+   "group_key": "pants.denim",
+   "label_ko": "데님",
+   "label_en": "Jeans",
+   "description": "데님 팬츠.",
+   "new_in_v4": false,
+   "term_count": 1
+  },
+  {
    "group_key": "pants.jogger",
    "label_ko": "조거·트레이닝",
    "label_en": "Jogger / track",
@@ -411,7 +422,7 @@
    "label_en": "Wide leg",
    "description": "통이 넓은 바지.",
    "new_in_v4": false,
-   "term_count": 2
+   "term_count": 3
   },
   {
    "group_key": "scarf_belt.belt",
@@ -3639,6 +3650,38 @@
    ]
   },
   {
+   "term_key": "design_type.jacket.fleece_jacket",
+   "term_label": "Fleece Jacket",
+   "group_key": "dj.jacket_shape",
+   "observed": false,
+   "items": [
+    "DJ"
+   ],
+   "prefill_rule": "②",
+   "allowed_by": [
+    "live"
+   ]
+  },
+  {
+   "term_key": "design_type.jacket.fleece_jacket",
+   "term_label": "Fleece Jacket",
+   "group_key": "outer.jacket_shape",
+   "observed": false,
+   "items": [
+    "DK",
+    "FD",
+    "JK",
+    "JP",
+    "PD",
+    "TR",
+    "WJ"
+   ],
+   "prefill_rule": "②",
+   "allowed_by": [
+    "live"
+   ]
+  },
+  {
    "term_key": "design_type.jacket.hybrid_padded_jacket",
    "term_label": "Hybrid Padded Jacket",
    "group_key": "outer.padded_jacket",
@@ -3688,6 +3731,33 @@
    "prefill_rule": "②",
    "allowed_by": [
     "brand"
+   ]
+  },
+  {
+   "term_key": "design_type.pants.wide_leg_jeans",
+   "term_label": "Wide-leg Jeans",
+   "group_key": "pants.denim",
+   "observed": false,
+   "items": [
+    "DP"
+   ],
+   "prefill_rule": "②",
+   "allowed_by": [
+    "live"
+   ]
+  },
+  {
+   "term_key": "design_type.pants.wide_leg_pants",
+   "term_label": "Wide-leg Pants",
+   "group_key": "pants.wide",
+   "observed": false,
+   "items": [
+    "PT",
+    "WP"
+   ],
+   "prefill_rule": "②",
+   "allowed_by": [
+    "live"
    ]
   },
   {
@@ -3993,7 +4063,9 @@
    "group_key": "top_shirt.sleeveless",
    "observed": false,
    "items": [
-    "TO"
+    "DR",
+    "TO",
+    "TS"
    ],
    "prefill_rule": "②",
    "allowed_by": [
@@ -4059,7 +4131,8 @@
    "observed": false,
    "items": [
     "DR",
-    "TO"
+    "TO",
+    "TS"
    ],
    "prefill_rule": "③ family",
    "allowed_by": [
