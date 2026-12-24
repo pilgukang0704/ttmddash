@@ -72,3 +72,26 @@ Brand, 무신사, RedNote에는 Claude 세션을 따로 열지 않는다. 지시
 - Trend는 폴더 설정이 `gpt-6.1-sol`, 전체 권한이다. 부를 때 모델과 권한을 명시한다.
 - 긴 작업은 묶음으로 나눈다. 묶음마다 파일에 저장하고 보고서를 쓴다. PC를 끄거나 이 세션을 닫으면 실행 중인 묶음이 끊길 수 있다.
 - 사용자가 연 Codex가 그 폴더에서 일하는 동안에는 부르지 않는다.
+
+## 7. Snowflake 표·뷰를 함께 고치는 규칙 (사용자 2026-12-24)
+
+표에 열을 더하거나 새 표를 만들면 아래를 한 묶음으로 한다. 하나라도 빠지면 적재를 끝난 것으로 보지 않는다.
+
+1. **DDL을 파일로 남긴다.** 새 표는 `CREATE TABLE`, 새 열은 `ALTER TABLE ... ADD COLUMN`. 열마다 설명(COMMENT)을 붙인다. 그 표를 가진 에이전트의 저장소에 둔다.
+2. **뷰를 고친다.** TMD `hub/sql/views/`의 뷰 SQL과 `build_view_sql.py`에 새 열이나 새 뷰를 넣고 `apply_views.py`로 적용한다. 뷰 열에도 설명을 붙이고 조회 권한을 준다.
+3. **대조한다.** 표와 뷰의 행 수가 같은지, 설명이 빈 열이 0개인지 확인한다.
+4. **안내를 고친다.** 뷰 안내 문서와 MLB_AX MCP에서 새 뷰와 새 열이 보이는지 확인한다.
+
+이번 작업에서 해당하는 것:
+
+| 대상 | 표 | 뷰 |
+|---|---|---|
+| T몰 MLB 라벨 | 새 표 `TMALL_PRODUCT_MLB_LABEL` | 새 뷰 `V_TMALL_PRODUCT_MLB_LABEL` |
+| 무신사 MLB 라벨 | 새 표 `MUSINSA_PRODUCT_MLB_LABEL` | 새 뷰 `V_MUSINSA_PRODUCT_MLB_LABEL` |
+| `fleece_jacket` 등 새 용어 | 열 변화 없음. `ONTOLOGY_TERM`·`LABEL_MAP` 행만 늘어남 | 묶음 조인이 새 용어를 읽는지 확인 |
+| Brand 아이템 이동 | 열 변화 없음 | `V_BRAND_PRODUCT` 행 수와 아이템별 수 대조 |
+
+## 8. 실행 점검
+
+- 실행 중인 Codex마다 이벤트 기록(`runs/*_events.jsonl`)을 본다. 20분 동안 기록이 없으면 멈춘 것으로 보고 원인을 확인한다.
+- 끝난 실행은 보고서와 산출물을 TMD Claude가 검토한다. 검토 전에는 공개·적재하지 않는다.
