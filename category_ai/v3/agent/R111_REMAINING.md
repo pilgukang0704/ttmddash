@@ -88,3 +88,12 @@
 ## WJ
 
 - 3AWJO0276(3L 기모 메가로고, Outdoor × Comfortable)은 유지하는 모델인데 제외 카드에 들어 있어 뺐다. 들어갈 묶음 카드가 없다
+
+## R112(2026-12-25)에서 처리한 것
+
+- 발표본 5쪽 제목: `ne_deck_v7.py`가 `scripts/ne_assets/deck_color_keep27.json`에 적힌 품목(CRB_28S·TOB_28S·SMS_28S·LNR_28S)은 계산식 값과 권하는 값을 함께 적는다. 다시 만든 결과가 게시본과 같다. 컬러 배분표(`fam_plan`)의 28S 값은 계산식 값 그대로다.
+- `ne_r79_override.py`: 수정 목록(fix110·fix111)이 있는 품목은 `NE_ALLOW_OVERRIDE_REWRITE=1`일 때만 원고를 다시 쓰고, 그때 지금 원고를 `new/r79/override/backup_before_rewrite/`에 남긴다. 다시 쓴 뒤에는 `ne_r110_textfix.py`·`ne_r111_ops.py`를 다시 적용해야 한다.
+- JP_28S의 "판매율이 지역 평균 이상인 라벨 조합" 표는 R111 화면에 나오지 않는다(브라우저로 확인).
+- 시장 라벨 비중(`research/ne/mktlabel`)을 무신사 핏이 들어온 표로 전 품목 다시 계산했다. 무신사 핏 값이 새로 생긴 품목은 27개다. SWT·WS는 무신사에서도 Comfortable 핏이 가장 많아 시장 판매 줄에 넣었다.
+- 무신사 핏이 티몰과 다르게 나온 품목은 문장을 바꾸지 않았다: DK(티몰 Over 84.7%, 무신사 Comfortable 45.0%), DK_28S(티몰 Over 62.5%, 무신사 Semi Over 61.1%), HD(티몰 Over 61.4%, 무신사 Semi Over 46.5%·Over 44.5%), HD_28S(티몰 Over 59.5%, 무신사 Semi Over 75.0%, 상품 8개), PQ_28S(티몰 Comfortable 97.5%, 무신사 Slim 41.6%), WJ_28S(티몰 Over 86.6%, 무신사 Semi Over 100%), WS_28S(티몰 Comfortable 57.3%, 무신사 Semi Over 60.5%). TS·TS_28S는 무신사에서 Comfortable·Semi Over·Slim이 비슷하다. 무신사 핏은 무신사 표기 세 가지를 MLB 값으로 옮긴 것이라 티몰보다 거칠다. 인사이트에 두 시장의 차이를 적을지는 사용자가 정한다.
+- WP 계산식 이름의 "한국 한국"을 "한국"으로 고쳤다.

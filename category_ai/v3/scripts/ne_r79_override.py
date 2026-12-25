@@ -15,6 +15,19 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 STEM = sys.argv[1] if len(sys.argv) > 1 else "TS_28S"
 OUT = ROOT / "new" / "r79" / "override"
+# 12/25 R112 안전장치: R110·R111에서 원고(new/r79/override/analysis)를 손으로 고친 품목은 이 스크립트가 다시 쓰면 옛 문장으로 돌아간다.
+# 수정 목록(analysis/new/fix110·fix111)이 있는 품목은 NE_ALLOW_OVERRIDE_REWRITE=1 일 때만 다시 쓰고, 그때도 지금 원고·layout을 backup_before_rewrite 에 남긴다.
+# 다시 쓴 뒤에는 ne_r110_textfix.py·ne_r111_ops.py 를 다시 적용해야 한다(agent/R111_REMAINING.md).
+import os as _os0, shutil as _sh0, datetime as _dt0
+if any((ROOT / "analysis" / "new" / d / f"{STEM}.json").exists() for d in ("fix110", "fix111")) and (OUT / "analysis" / f"{STEM}.json").exists():
+    if not _os0.environ.get("NE_ALLOW_OVERRIDE_REWRITE"):
+        print(f"중지: {STEM} 원고는 R110·R111에서 손으로 고쳤습니다. 다시 쓰면 그 문장이 옛 값으로 돌아갑니다. 꼭 다시 쓸 때만 NE_ALLOW_OVERRIDE_REWRITE=1, 그 뒤 ne_r110_textfix.py·ne_r111_ops.py 를 다시 적용하세요.")
+        sys.exit(5)
+    _bk = OUT / "backup_before_rewrite" / _dt0.datetime.now().strftime("%Y%m%d_%H%M%S")
+    for _d in ("analysis", "layout"):
+        if (OUT / _d / f"{STEM}.json").exists():
+            (_bk / _d).mkdir(parents=True, exist_ok=True)
+            _sh0.copy2(OUT / _d / f"{STEM}.json", _bk / _d / f"{STEM}.json")
 J = lambda p: json.load(open(p, encoding="utf-8"))
 A = J(ROOT / "analysis" / f"{STEM}.json")
 L = A["layout"] if STEM == "TR" and not (ROOT / "analysis" / "layout" / "TR.json").exists() and isinstance(A.get("layout"), dict) else J(ROOT / "analysis" / "layout" / f"{STEM}.json")   # 12/21 TR FW: 공통 틀 글이 analysis/layout 파일이 아니라 analysis/TR.json 안 layout 키에 있어 그것을 쓴다(다른 품목 그대로)

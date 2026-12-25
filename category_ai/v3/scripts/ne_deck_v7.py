@@ -918,6 +918,15 @@ P5 = page(5, "DNA 기준 점검 / 컬러 계열 물량", hl(
     ["이 모델의 사양을 바꾸고", f"{kor['pct28']:.1f}%"]),
     f"<div class=c3e>{p5a}{p5b}{p5c}</div>",
     e(next((d["why"] for d in A["decisions"] if "black" in d["question"] or "컬러" in d["question"]), "") or _colkey()), SRC)
+# 12/25 R112: 본문 결정 칸이 계산식 값 대신 기준 시즌 발주 수준을 권하는 품목(ne_assets/deck_color_keep27.json).
+# 제목이 계산식 값으로 "올립니다/내립니다"라고 나오면 결정과 반대가 되므로, 두 값을 함께 적는다.
+_K27 = json.loads((Path(__file__).resolve().parent / "ne_assets" / "deck_color_keep27.json").read_text(encoding="utf-8"))
+if STEM in _K27 and not _NOCOL and not SAME5:
+    P5 = page(5, "DNA 기준 점검 / 컬러 계열 물량", hl(
+        f"계산식으로는 {RN[KR]} {kor['family']} 비중이 {kor['pct28']:.1f}%로 나오지만 본문 결정 칸에서 {_SN.base_ord} 수준을 권하기 때문에, {_SN.plan}에서는 {RN[KR]} {kor['family']} 물량 비중을 {kor['pct27']:.1f}%로 두는 안을 권합니다",
+        [f"{kor['pct27']:.1f}%"]),
+        f"<div class=c3e>{p5a}{p5b}{p5c}</div>",
+        e(next((d["why"] for d in A["decisions"] if "black" in d["question"] or "컬러" in d["question"]), "") or _colkey()), SRC)
 if _NOCOL:
     P5 = page(5, "DNA 기준 점검 / 컬러 계열 물량", hl(
         (f"DNA 기준과 사양이 다른 모델이 {n_dna}개 있고 " if n_dna else "") + f"{_SN.base} RAW 모델에 아직 {_SN.base_ord}가 없어 컬러 계열 비중도 없기 때문에, {_SN.plan}에서는 " + ("이 모델의 사양을 바꾸고 " if n_dna else "") + f"컬러 계열 비중을 {_SN.chk1} 컬러별 판매율을 보고 본발주 때 정합니다",
