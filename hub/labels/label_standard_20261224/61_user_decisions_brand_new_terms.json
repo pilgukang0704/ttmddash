@@ -1,0 +1,12 @@
+{
+ "screen": "brand_new_terms",
+ "decided_on": "2026-12-25",
+ "decisions": {
+  "ski_pants": {"choice": "hold", "memo": ""},
+  "half_zip_top": {"choice": "existing:top_shirt.half_zip_sweatshirt", "memo": ""}
+ },
+ "rows": {
+  "ski_pants": ["74b09b6010f687ea", "bbcc2fd154ab25a9"],
+  "half_zip_top": ["b19ef282b9e587b8", "88e2b785fef298f1", "72a3cbc4c03824d8", "85ea2392f4ac6795"]
+ }
+}
