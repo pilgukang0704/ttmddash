@@ -183,10 +183,13 @@ def resolve_plus(stem, a):
             x, y = float(vals[a_].replace(",", "")), float(vals[b_].replace(",", ""))
             if not {"gt": x > y, "lt": x < y}[op]:
                 raise SystemExit(f"{stem}: {a_}={x} {op} {b_}={y} 아님")
-        miss = set(re.findall(r"\{(\w+)\}", it["t"])) - set(vals)
+        miss = set(re.findall(r"\{(\w+)\}", it["why"] + it["core"])) - set(vals)
         if miss:
             raise SystemExit(f"{stem}: 값 없는 자리 {miss}")
-        out.append({"tag": it["tag"], "t": it["t"].format(**vals)})
+        if not it["core"].startswith("그래서 ") or len(it["why"]) > 130 or len(it["core"]) > 70 or "(" in it["why"] + it["core"]:
+            raise SystemExit(f"{stem}: {it['tag']} 줄 형식 — core는 '그래서 '로 시작·70자 이하, why는 130자 이하, 괄호 없음 (why {len(it['why'])}자, core {len(it['core'])}자)")
+        # R109: why = 쉬운 근거(숫자 2~3개까지), core = "그래서 …" 방향 한 문장(화면에서 굵게)
+        out.append({"tag": it["tag"], "why": it["why"].format(**vals), "core": it["core"].format(**vals)})
     return spec.get("drop", []), out
 
 
@@ -203,7 +206,24 @@ def main(stems):
             print("skip", stem, "(문장 틀 없음)")
             continue
         a = json.loads((ROOT / "new/r79/override/analysis" / f"{stem}.json").read_text(encoding="utf-8"))
-        head, items = resolve(stem, a, SPEC[stem])
+        spec0 = SPEC[stem]
+        _pf = ROOT / "analysis/new/plus" / f"{stem}.json"
+        if _pf.exists():   # R109: "short" = 기존 줄을 짧게 다시 쓴 틀({자리}는 기존 v 그대로) — {"0": "…근거. 그래서 …"}
+            _sh = json.loads(_pf.read_text(encoding="utf-8")).get("short") or {}
+            if _sh:
+                spec0 = json.loads(json.dumps(spec0))
+                for _k, _t in _sh.items():
+                    _it = spec0["items"][int(_k)]
+                    _un = set(re.findall(r"\{(\w+)\}", _t)) - set(_it["v"])
+                    if _un:
+                        raise SystemExit(f"{stem}: short[{_k}] 모르는 자리 {_un}")
+                    if _t.count(" 그래서 ") != 1 or "(" in _t:
+                        raise SystemExit(f"{stem}: short[{_k}] 는 '근거. 그래서 방향.' 한 번, 괄호 없음")
+                    _it["t"] = _t
+        head, items = resolve(stem, a, spec0)
+        for _i, _x in enumerate(items):
+            if _pf.exists() and str(_i) in (json.loads(_pf.read_text(encoding="utf-8")).get("short") or {}) and len(_x) > 150:
+                raise SystemExit(f"{stem}: short[{_i}] 결과 {len(_x)}자 — 150자 이하로(근거는 한 문장)")
         drop, plus = resolve_plus(stem, a)
         items = [x for i, x in enumerate(items) if i not in drop]
         # 12/21 시장 라벨 밑줄 이름(fine_knit)은 화면 표기(Fine Knit)로 — r84 화면 정리 뒤에 붙는 칸이라 여기서 바꾼다(발표본도 이 파일을 읽음)
@@ -229,8 +249,9 @@ def main(stems):
               "try{var P=document.getElementById('ptH'),L=P&&P.querySelector('.brief-label'),BL=P&&P.querySelector('.brief-lead');"
               "if(L&&BL&&!BL.getAttribute('data-ins')){L.textContent=D.label;BL.textContent='';"
               "var h=document.createElement('span');h.className='hl0';h.textContent=D.head;BL.appendChild(h);"
-              "D.items.forEach(function(x){var s=document.createElement('span');s.className='hl1';s.textContent=x;BL.appendChild(s);});"
-              "(D.plus||[]).forEach(function(x){var s=document.createElement('span');s.className='hl1 insP';var g=document.createElement('b');g.className='insTag';g.textContent=x.tag;s.appendChild(g);s.appendChild(document.createTextNode(x.t));BL.appendChild(s);});BL.setAttribute('data-ins','1');}"
+              "function two(s,why,core){var a=document.createElement('span');a.className='insW';a.textContent=why+' ';s.appendChild(a);var c=document.createElement('b');c.className='insC';c.textContent=core;s.appendChild(c);}"
+              "D.items.forEach(function(x){var s=document.createElement('span');s.className='hl1';var i=x.lastIndexOf(' 그래서 ');if(i>0){two(s,x.slice(0,i),x.slice(i+1));}else{s.textContent=x;}BL.appendChild(s);});"
+              "(D.plus||[]).forEach(function(x){var s=document.createElement('span');s.className='hl1 insP';var g=document.createElement('b');g.className='insTag';g.textContent=x.tag;s.appendChild(g);two(s,x.why,x.core);BL.appendChild(s);});BL.setAttribute('data-ins','1');}"
               "else if(!BL){console.error('neIns: #ptH .brief-lead 없음');}}catch(e){console.error(e);}"
               "b.setAttribute('data-ins','1');},20);})();</script>")
         f = ROOT / "new/r79" / f"{stem}_r84.html"
@@ -242,7 +263,7 @@ def main(stems):
         t = re.sub(r"<script id=neInsJs>.*?</script>", "", t, flags=re.S)
         assert t.count("</head>") >= 1 and t.count("</body>") >= 1
         i = t.rfind("</body>")
-        css2 = "<style id=neInsCss>#ptH .insTag{display:inline-block;margin-right:8px;padding:1px 8px;border-radius:999px;background:#e8eefc;color:#234896;font-size:.82em;font-weight:800;vertical-align:1px;white-space:nowrap}</style>" if plus else ""
+        css2 = "<style id=neInsCss>#ptH .insW{opacity:.8}#ptH .insC{font-weight:800}#ptH .insTag{display:inline-block;margin-right:8px;padding:1px 8px;border-radius:999px;background:#e8eefc;color:#234896;font-size:.82em;font-weight:800;vertical-align:1px;white-space:nowrap}</style>"
         t = t[:i] + css2 + js + t[i:]
         f.write_text(t, encoding="utf-8")
         rows = []
@@ -256,7 +277,7 @@ def main(stems):
         for x in items:
             print("   -", x)
         for x in plus:
-            print("   +", x["tag"], "|", x["t"])
+            print("   +", x["tag"], "|", x["why"], "▶", x["core"])
 
 
 if __name__ == "__main__":

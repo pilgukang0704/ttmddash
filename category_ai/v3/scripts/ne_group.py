@@ -177,6 +177,15 @@ def build(gstem):
     if lead_tba:
         ins.append(f"{', '.join(r['se']['plan'] + ' ' + r['name'] for r in lead_tba)}의 리드타임은 아직 정해지지 않아, 품목 페이지는 {lead_tba[0]['lead']}주로 가정해 물량을 계산했습니다.")
 
+    # R109: 품목별 다음 시즌 방향 — 품목 페이지 핵심 인사이트 첫 줄("…때문에, <방향>")의 방향 부분을 그대로 가져온다
+    dirs = []
+    for r in rows:
+        hd = J(f"new/r79/{r['stem']}_insight.json")["head"]
+        if "때문에, " not in hd:
+            raise SystemExit(f"{gstem}: {r['stem']} 첫 줄에 '때문에, '가 없음")
+        a_, b_ = hd.split("때문에, ", 1)
+        dirs.append((r, (a_.strip() + " 때문에,", b_.strip())))
+
     # ---------- 화면 ----------
     def link(r, anchor="", label=None):
         return f'<a href="{E(r["stem"])}.html{anchor}">{E(label or r["name"])} ↗</a>'
@@ -259,6 +268,9 @@ def build(gstem):
            "#neIns .k{font-size:12px;font-weight:800;letter-spacing:.06em;color:#234896;margin-bottom:6px}"
            "#neIns .h{font-size:18px;font-weight:800;line-height:1.5;color:#111827;margin:0 0 10px;word-break:keep-all}"
            "#neIns ul{margin:0;padding-left:18px}#neIns li{font-size:14.5px;line-height:1.7;color:#1f2937;margin:4px 0;word-break:keep-all}"
+           "#neIns .ng-dk{font-size:12.5px;font-weight:800;color:#234896;margin:12px 0 4px}#neIns ul.ng-dir{list-style:none;padding:0;margin:0 0 10px}"
+           "#neIns ul.ng-dir li{display:grid;grid-template-columns:150px 1fr;gap:10px;padding:7px 0;border-top:1px solid #e3e9fb;margin:0}#neIns ul.ng-dir a{color:#51607c;font-weight:700;text-decoration:none;font-size:13.5px}"
+           "#neIns ul.ng-dir span{font-size:14.5px;line-height:1.65;word-break:keep-all}#neIns ul.ng-dir i{font-style:normal;color:#4e5968}#neIns ul.ng-dir b{font-weight:800;color:#111827}@media(max-width:640px){#neIns ul.ng-dir li{grid-template-columns:1fr;gap:2px}}"
            ".ng-sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:0 0 14px}"
            ".ng-sum div{background:#fff;border-radius:14px;box-shadow:0 1px 2px rgba(0,0,0,.05);padding:12px 14px}.ng-sum b{display:block;font-size:12px;color:#51607c;font-weight:700}"
            ".ng-sum strong{display:block;font-size:22px;color:#192649;margin:2px 0}.ng-sum small{font-size:12.5px;color:#4e5968;line-height:1.5;display:block}"
@@ -267,7 +279,7 @@ def build(gstem):
            ".gx-t tr.ng-all td{background:#e3e9fb}.ng-p{font-size:14.5px;line-height:1.7;margin:0 0 10px}.ng-src{font-size:12.5px;color:#6b6660;line-height:1.6;margin:10px 0 0}"
            ".gx-t td.nm a{color:#1d2a5b;text-decoration:none}.gx-t td.nm a:hover{text-decoration:underline}"
            "</style>")
-    ins_data = {"label": f"{gko} 그룹 핵심 인사이트", "head": head, "items": ins}
+    ins_data = {"label": f"{gko} 그룹 핵심 인사이트", "head": head, "items": ins, "dirs": [{"stem": r["stem"], "why": d[0], "t": d[1]} for r, d in dirs]}
     ins_js = "<script id=neInsJs type=\"application/json\">" + json.dumps(ins_data, ensure_ascii=False).replace("</", "<\\/") + "</script>"
     as_line = f"기준 28S {' · '.join(as_ss)} · 27FW {' · '.join(as_fw)}"
     main = f"""<main>
@@ -276,7 +288,7 @@ def build(gstem):
 <div class="rhead"><div class="bc">ACC / {E(gside)} / 그룹 개요 · 28S(26S 판매 → 27S 발주) · 27FW(26F 판매 → 27F RAW)</div>
 <h1><span class="cd">[GRP]</span> {E(gen)}<small>{E(gko)} 그룹 개요</small></h1></div>
 <section class="rsec" id="top" style="margin-top:0"><div class="sh"><span class="n">STRATEGY</span><h2 class="sx">28S · 27FW</h2></div>
-<div id="neIns"><div class="k">{E(ins_data["label"])}</div><p class="h">{E(head)}</p><ul>{"".join(f"<li>{E(x)}</li>" for x in ins)}</ul></div>
+<div id="neIns"><div class="k">{E(ins_data["label"])}</div><p class="h">{E(head)}</p><div class="ng-dk">품목별 다음 시즌 방향</div><ul class="ng-dir">{"".join(f'<li><a href="{E(r["stem"])}.html">{E(r["se"]["plan"])} {E(r["name"])}</a><span><i>{E(d[0])}</i> <b>{E(d[1])}</b></span></li>' for r, d in dirs)}</ul><details class="fold"><summary><span>물량</span>물량 합계와 결정 대기 요약</summary><ul>{"".join(f"<li>{E(x)}</li>" for x in ins)}</ul></details></div>
 <div class="ng-sum">
 <div><b>28S 모델 수</b><strong>{S["mb"]} → {S["mt"]}개</strong><small>27S 발주 {S["mb"]}개 유지 · 시장 추가 {S["add"]}개</small></div>
 <div><b>28S 물량</b><strong>{S["tot"]["total"]:,}pcs</strong><small>26S 시즌 전체 입고 {S["sto"]["total"]:,}pcs 대비 {S["vs"]["total"]:+.1f}%</small></div>

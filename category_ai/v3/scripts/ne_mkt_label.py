@@ -13,7 +13,12 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT.parents[1] / "hub"))
 import sf  # noqa: E402
 
-ACC_TMALL = {"UBC": "Headwear:BALLCAP", "SBC": "Headwear:BALLCAP"}
+# 페이지 품목 → 티몰·무신사 표의 품목 코드(여러 개면 합쳐서 본다). 없는 품목은 빈 목록 → 그 출처는 비워 둔다.
+TMALL_CODES = {"UBC": ["Headwear:BALLCAP"], "SBC": ["Headwear:BALLCAP"], "BNE": ["Headwear:BEANIE"], "HAT": ["Headwear:HAT"],
+               "BGX": ["Bag:BUCKET BAG", "Bag:BACKPACK"], "CRB": ["Bag:CROSS BAG"], "HOB": ["Bag:HOBO BAG"], "TOB": ["Bag:TOTE BAG"],
+               "CHK": ["Shoes:CHUNKY"], "LNR": ["Shoes:LINER"], "RUN": ["Shoes:RUNNER", "Shoes:OUTDOOR"], "SMS": ["Shoes:SUMMER SHOES"],
+               "SNK": ["Shoes:SNEAKERS"], "ETC": ["Acc_etc:ALL"], "SWT": ["KP", "KC"], "POU": [], "SOX": [], "DR": [], "DS": []}
+MUSINSA_CODES = {"SWT": ["KP", "KC"]}
 
 
 def pack(stem):
@@ -48,32 +53,37 @@ def main(stems):
         d = pack(stem); m = d["meta"]; item = m["item"]; ss = stem.endswith("_28S")
         res = {"stem": stem, "item": item, "built": __import__("datetime").datetime.now().strftime("%Y-%m-%d %H:%M")}
         # 티몰
-        ticode = ACC_TMALL.get(item, item)
+        ticodes = TMALL_CODES.get(item, [item]) or ["-"]
+        tin = "(" + ",".join(["%s"] * len(ticodes)) + ")"
         cond = "START_DATE BETWEEN '2026-07-01' AND '2026-08-31'" if ss else "START_DATE >= '2026-09-01'"
         cur.execute(f"""SELECT START_DATE::string, PRDT_ID, MAX(SALE_QTY) FROM FNF.ORG_MLB_AX.TMALL_RANKING
-                        WHERE ITEM_CODE=%s AND PERIOD_TYPE='monthly' AND {cond} AND COALESCE(IS_MLB,FALSE)=FALSE GROUP BY 1,2""", (ticode,))
+                        WHERE ITEM_CODE IN {tin} AND PERIOD_TYPE='monthly' AND {cond} AND COALESCE(IS_MLB,FALSE)=FALSE GROUP BY 1,2""", tuple(ticodes))
         tr = cur.fetchall(); qty = collections.Counter()
         for _, pid, q in tr:
             qty[pid] += float(q or 0)
         months = sorted({r[0][:7] for r in tr})
-        cur.execute("""SELECT PRDT_ID, MLB_COLUMN, MLB_VALUE FROM FNF.ORG_MLB_AX.V_TMALL_PRODUCT_MLB_LABEL
-                       WHERE ITEM_CODE=%s AND LABEL_STATE='mapped' AND MLB_VALUE IS NOT NULL""", (ticode,))
+        cur.execute(f"""SELECT DISTINCT PRDT_ID, MLB_COLUMN, MLB_VALUE FROM FNF.ORG_MLB_AX.V_TMALL_PRODUCT_MLB_LABEL
+                       WHERE ITEM_CODE IN {tin} AND LABEL_STATE='mapped' AND MLB_VALUE IS NOT NULL""", tuple(ticodes))
         rows = [(c, v, p, qty[p]) for p, c, v in cur.fetchall() if p in qty]
-        res["tmall"] = {"months": months, "goods": len(qty), "qty": round(sum(qty.values())), "rule": "월간 TOP20 · MLB 제외 · 판매 수량 비중 · 값이 옮겨진 상품만 분모", "cols": shares(rows)}
+        res["tmall"] = {"codes": ticodes, "months": months, "goods": len(qty), "qty": round(sum(qty.values())), "rule": "월간 TOP20 · MLB 제외 · 판매 수량 비중 · 값이 옮겨진 상품만 분모", "cols": shares(rows)}
         # 무신사
         frm, to = ("2026-08-01", "2026-08-31") if ss else ("2026-09-01", "2027-03-07")
+        mcodes = MUSINSA_CODES.get(item, [item]); min_ = "(" + ",".join(["%s"] * len(mcodes)) + ")"
         cur.execute("""SELECT PERIOD_DATE::string, GOODS_NO::string, MIN(RANK) FROM FNF.ORG_MLB_AX.MUSINSA_RANKING
-                       WHERE ITEM_CODE=%s AND PERIOD_TYPE='weekly' AND PERIOD_DATE BETWEEN %s AND %s AND COALESCE(IS_MLB,FALSE)=FALSE GROUP BY 1,2""", (item, frm, to))
+                       WHERE ITEM_CODE IN """ + min_ + """ AND PERIOD_TYPE='weekly' AND PERIOD_DATE BETWEEN %s AND %s AND COALESCE(IS_MLB,FALSE)=FALSE GROUP BY 1,2""", (*mcodes, frm, to))
         mr = cur.fetchall(); pts = collections.Counter()
         for _, g_, r in mr:
             pts[g_] += 21 - int(r)
-        cur.execute("""SELECT GOODS_NO::string, MLB_COLUMN, MLB_VALUE FROM FNF.ORG_MLB_AX.V_MUSINSA_PRODUCT_MLB_LABEL
-                       WHERE ITEM_CODE=%s AND LABEL_STATE='mapped' AND MLB_VALUE IS NOT NULL""", (item,))
+        cur.execute("""SELECT DISTINCT GOODS_NO::string, MLB_COLUMN, MLB_VALUE FROM FNF.ORG_MLB_AX.V_MUSINSA_PRODUCT_MLB_LABEL
+                       WHERE ITEM_CODE IN """ + min_ + """ AND LABEL_STATE='mapped' AND MLB_VALUE IS NOT NULL""", tuple(mcodes))
         rows = [(c, v, p, pts[p]) for p, c, v in cur.fetchall() if p in pts]
         wk = sorted({r[0][:10] for r in mr})
         res["musinsa"] = {"weeks": [wk[0], wk[-1], len(wk)] if wk else [], "goods": len(pts), "rule": "주간 순위 · MLB 제외 · 점수(21−순위) 비중 · 값이 옮겨진 상품만 분모", "cols": shares(rows)}
         # MLB 같은 칼럼
         res["mlb"] = {k: v for k, v in (d["internal"].get("label_cuts") or {}).items()}
+        mm = (d.get("market") or {}).get("musinsa") or {}
+        res["musinsa_rank"] = {k: mm.get(k) for k in ("period", "weeks", "goods", "mlb_in_ranking", "mlb_share_pct")}
+        res["mlb_avg"] = d["internal"].get("avg")
         out = ROOT / "research/ne/mktlabel" / f"{stem}.json"; out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
         print("##", stem, "티몰", months, len(qty), "상품 · 무신사", res["musinsa"]["weeks"], len(pts), "상품")
