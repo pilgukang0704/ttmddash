@@ -13,3 +13,7 @@ TMD Claude의 지시다. 사용자가 CELINE 2행을 정했다(`12_user_decision
 ## 보고
 
 `handoff/2026-12-24_crawl-settings/06_codex_report.md`: CELINE 2행 반영, 수집 집계, 새로 넣은 행 수와 보류 수, 검사 결과, 공개·적재 명령, 새로 넣은 행 목록 파일(사진 로컬 경로 포함) 경로. 핵심만 짧게 답하고 멈춘다.
+
+## 추가 — sports_bra 보류 15건
+
+09 보고서는 Alo Yoga 15건을 "Trend v8에서 `sports_bra` 키 미확인"으로 보류했다. `design_type.top_shirt.sports_bra`는 Trend 기준표가 아니라 Brand 확장 용어(`data/taxonomy/catalog_sports_bra_optical_glasses_extension.json`, 허용 품목 TO)에 있고, 허브 `ONTOLOGY_TERM`과 `LABEL_MAP`(TO, 묶음 `top_shirt.sleeveless`)에도 들어 있다. 이 15건은 Brand 확장 용어의 정의로 사진을 판정해 넣는다. 정의에 맞지 않는 행(브라가 내장된 긴 탱크 등)은 그 구조의 용어로 적는다.

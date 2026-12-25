@@ -182,12 +182,11 @@ FAMILY_RULES = {
     "swimwear.full_body_wetsuit": "swimwear.rash_guard",    # wetsuit_top 과 같은 묶음
     "top_shirt.volleyball_jersey": "top_shirt.jersey",
     "vest.quilted_liner_vest": "vest.padded",               # 경량 퀼팅 라이너 = 패딩 묶음(사용자 결정 12/1, DJ 와 같은 원칙)
+    "top_shirt.mock_layered_top": "top_shirt.blouse",       # 겹쳐 입은 것처럼 만든 디자인 상의 = 블라우스·패션 상의 묶음(사용자 결정 12/25, RedNote 사진 9장 확인)
     "coat.field_coat": "outer.parka",                       # 허벅지 길이 유틸리티 코트 = 파카·야상(Parka / field coat) 묶음. military_coat·field_parka 와 같은 묶음(Trend 12/11 사전 알림, 설치 전 준비)
 }
 # 억지로 넣지 않은 조합의 이유(미배정 목록에 같이 적는다)
-UNASSIGNED_WHY = {
-    "top_shirt.mock_layered_top": "레이어드처럼 보이게 만든 상의 — 티·셔츠·블라우스 어느 쪽인지 소재·구조로 갈림. 관측 후 결정",
-}
+UNASSIGNED_WHY = {}
 
 
 def main():

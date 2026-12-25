@@ -614,7 +614,7 @@
    "label_en": "Blouse / fashion top",
    "description": "블라우스와 디자인 상의.",
    "new_in_v4": false,
-   "term_count": 1
+   "term_count": 2
   },
   {
    "group_key": "top_shirt.hoodie",
@@ -4099,6 +4099,20 @@
    ]
   },
   {
+   "term_key": "design_type.top_shirt.mock_layered_top",
+   "term_label": "Mock Layered Top",
+   "group_key": "top_shirt.blouse",
+   "observed": false,
+   "items": [
+    "DR",
+    "TO"
+   ],
+   "prefill_rule": "③ family",
+   "allowed_by": [
+    "live"
+   ]
+  },
+  {
    "term_key": "design_type.top_shirt.sports_bra",
    "term_label": "Sports Bra",
    "group_key": "top_shirt.sleeveless",
@@ -4201,22 +4215,6 @@
     "brand"
    ],
    "why": "아이템 코드가 묶음표에 없음(Brand 가 다른 코드로 공개)"
-  },
-  {
-   "item": "DR",
-   "term_key": "design_type.top_shirt.mock_layered_top",
-   "sources": [
-    "live"
-   ],
-   "why": "레이어드처럼 보이게 만든 상의 — 티·셔츠·블라우스 어느 쪽인지 소재·구조로 갈림. 관측 후 결정"
-  },
-  {
-   "item": "TO",
-   "term_key": "design_type.top_shirt.mock_layered_top",
-   "sources": [
-    "live"
-   ],
-   "why": "레이어드처럼 보이게 만든 상의 — 티·셔츠·블라우스 어느 쪽인지 소재·구조로 갈림. 관측 후 결정"
   }
  ]
 }
