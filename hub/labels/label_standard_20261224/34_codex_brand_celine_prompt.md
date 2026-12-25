@@ -17,3 +17,11 @@ TMD Claude의 지시다. 사용자가 CELINE 2행을 정했다(`12_user_decision
 ## 추가 — sports_bra 보류 15건
 
 09 보고서는 Alo Yoga 15건을 "Trend v8에서 `sports_bra` 키 미확인"으로 보류했다. `design_type.top_shirt.sports_bra`는 Trend 기준표가 아니라 Brand 확장 용어(`data/taxonomy/catalog_sports_bra_optical_glasses_extension.json`, 허용 품목 TO)에 있고, 허브 `ONTOLOGY_TERM`과 `LABEL_MAP`(TO, 묶음 `top_shirt.sleeveless`)에도 들어 있다. 이 15건은 Brand 확장 용어의 정의로 사진을 판정해 넣는다. 정의에 맞지 않는 행(브라가 내장된 긴 탱크 등)은 그 구조의 용어로 적는다.
+
+## 추가 — 낮 수집 결과 (14:14 종료)
+
+수집 로그는 `sent=793`, `PHOTO_REVIEW staged=314 pending=0`으로 끝났다. 스테이징된 사진 판정 314건을 검증해 넣되, 아래를 지킨다.
+
+- 겉이 플리스·보아이고 앞이 끝까지 열리면 FD, 풀오버는 MT·HD. 긴 무광 보아 코트는 `FD / teddy_bear_coat`. 털 가닥이나 광택이 보이면 퍼(힙 길이까지 `fur_jacket`, 분명히 허벅지 중간 아래면 `fur_coat`).
+- 단서가 안 보이는 행은 억지로 정하지 말고 보류 목록에 둔다.
+- 새로 넣는 행의 목록 파일에 사진 로컬 경로, 아이템, 디자인, 근거 한 줄을 넣는다. TMD Claude가 표본을 열어 본다.
