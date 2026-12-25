@@ -33,3 +33,10 @@
 - 13번: `v_neck`은 머리로 입는 풀오버일 때만 V Neck이고, 앞이 열리는 옷(가디건, 재킷 등)은 `Y Neck`이다.
 - 20번: 실제로 후드가 달린 옷만 Hood다. 칼라가 있고 안쪽 옷의 후드가 겹쳐 보이는 경우는 그 옷의 칼라 값으로 옮긴다. 원본 값만으로 가를 수 없는 행은 `photo`로 둔다.
 - 17번과 QUICK DRYING 조합: 표기는 사용자가 고른 `Quick Drying`으로 통일한다. 기획표 원문 표기가 아이템마다 다른 문제(Quick drying, Quick Drying)는 사용자가 이 표기를 골랐으므로 이 표기를 쓴다.
+
+## 추가 결정 (2026-12-25)
+
+사용자: "셔츠 칼라는 Collar, 리브 칼라는 Rib Neck으로 하고"
+
+- 무신사 NECK_TYPE `shirt_collar` 206행(WS·OP·PQ·MT) → MLB 라벨 `Collar`. 기획표에 셔츠 칼라만 가리키는 값이 없어 기획표 원문 `Collar`를 쓴다.
+- 리브 칼라 37행(DV·FD·TR·VT·WJ) → MLB 라벨 `Rib Neck`. 이 다섯 품목의 기획표에는 리브 칼라 원문이 없어 DJ·DK·KC에서 쓰는 `Rib Neck`을 쓴다. JP는 지금처럼 `Baseball Rib`이다.
