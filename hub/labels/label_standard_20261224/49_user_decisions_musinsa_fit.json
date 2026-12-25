@@ -1,0 +1,7 @@
+{
+ "musinsa_fit_mapping": {
+  "fit.regular": {"mlb": "Comfortable", "note": ""},
+  "fit.relaxed": {"mlb": "Semi Over", "note": ""},
+  "fit.oversized": {"mlb": "Over", "note": ""}
+ }
+}
