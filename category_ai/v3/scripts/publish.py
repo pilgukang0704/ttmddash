@@ -65,6 +65,11 @@ def main():
         rf = tmp / f.name   # 라운드 사본: '라운드별 기록' 링크를 ../index.html 로
         rf.write_text(f.read_text(encoding="utf-8").replace('href="rounds/index.html"', 'href="../index.html"'), encoding="utf-8")
         up(rf, f"{B}/rounds/{rid}/{f.name}")
+    # 12/26 R119: 보고서의 '프레젠테이션' 버튼이 여는 파일도 함께 올린다(따로 올리다 61개가 옛 판으로 남았던 것을 막음)
+    pres = sorted((SD / "presentations").glob("*_summary.html")) if (SD / "presentations").is_dir() else []
+    for f in pres:
+        up(f, f"{B}/presentations/{f.name}")
+    print(f"프레젠테이션 {len(pres)}개 올림")
     # 라운드 목록
     rows = []
     for p in sorted(R.iterdir()):
