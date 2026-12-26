@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>카테고리 AI R116 — 계획과 근거가 어긋난 곳 결정</title>
+<style>
+:root{--bg:#f6f5f2;--card:#fff;--ink:#1b1b1a;--sub:#63615c;--line:#dedbd3;--acc:#0b5cad;--rec:#e8f1fb}
+@media(prefers-color-scheme:dark){:root{--bg:#161615;--card:#201f1e;--ink:#eeece7;--sub:#a5a29b;--line:#383632;--acc:#7db6f2;--rec:#1c2a3a}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 "Malgun Gothic","Apple SD Gothic Neo",sans-serif}
+main{max-width:920px;margin:0 auto;padding:28px 18px 120px}
+h1{font-size:23px;margin:0 0 8px}h2{font-size:17px;margin:34px 0 10px;padding-top:14px;border-top:2px solid var(--ink)}
+p.lead{color:var(--sub);margin:0 0 6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:12px 0}
+.card.done{border-color:var(--acc)}
+.hd{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.hd b{font-size:16px}.hd a{color:var(--acc);font-size:13px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.two div{border:1px solid var(--line);border-radius:8px;padding:9px 11px}
+.two span{display:block;font-size:12px;color:var(--sub);margin-bottom:2px}
+@media(max-width:640px){.two{grid-template-columns:1fr}}
+label{display:block;padding:7px 10px;border-radius:7px;cursor:pointer}
+label:hover{background:var(--rec)}label.rec{background:var(--rec)}
+label.rec::after{content:" · 총괄 권고";color:var(--acc);font-size:12px}
+input[type=text]{width:100%;margin-top:8px;padding:8px 10px;border:1px solid var(--line);border-radius:7px;background:transparent;color:inherit;font:inherit}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:11px 18px;display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap}
+button{font:inherit;padding:9px 16px;border-radius:8px;border:1px solid var(--acc);background:var(--acc);color:#fff;cursor:pointer}
+button.ghost{background:transparent;color:var(--acc)}
+#out{width:100%;max-width:920px;height:0;border:0;padding:0;font:12px Consolas,monospace;background:transparent;color:inherit}
+#out.on{height:120px;border:1px solid var(--line);border-radius:8px;padding:8px}
+</style></head><body><main>
+<h1>카테고리 AI R116 — 계획과 근거가 어긋난 곳 결정</h1>
+<p class="lead">R114에서 Lifestyle 줄 266개를 자료로 다시 쓰면서, 28S·27F 계획과 핵심 인사이트 문장, 판매 자료가 서로 맞지 않는 곳을 찾았습니다. 아래 20곳은 어느 쪽을 따를지 사용자가 정해야 합니다.</p>
+<p class="lead">각 항목에서 하나를 고르고, 필요하면 메모를 적은 뒤 맨 아래 "결정 복사"를 눌러 채팅에 붙여 주세요. 고르지 않은 항목은 보류로 처리합니다. 품목 이름 옆 "화면 열기"는 지금 게시된 화면입니다.</p>
+<div id="list"></div>
+</main>
+<div class="bar"><span id="cnt"></span><button class="ghost" onclick="recAll()">권고대로 모두 선택</button><button onclick="copy()">결정 복사</button><textarea id="out" readonly></textarea></div>
+<script>
+const U="https://static-dashff.fnf.co.kr/mlb_ax/category_ai/v3/";
+const A=[["plan","계획을 그대로 두고, 핵심 인사이트 문장을 계획에 맞게 고칩니다"],["insight","핵심 인사이트대로 계획 모델 수와 물량을 다시 계산합니다"],["hold","보류합니다"]];
+const B=[["keep_note","계획을 그대로 두고, 화면에 반대되는 판매 근거를 함께 적습니다"],["replan","판매 근거대로 계획을 다시 계산합니다"],["hold","보류합니다"]];
+const S=[
+{h:"가. 핵심 인사이트와 계획 모델 수가 다른 곳",d:"핵심 인사이트는 모델을 넣거나 뺀다고 말하는데, 계획 표의 모델 수에는 그 변화가 없습니다."},
+{id:"SBC_28S_Sportive",s:"SBC_28S",t:"SBC_28S · Sportive",l:"핵심 인사이트: 5 Panel 칸에 모델 1개를 다시 넣습니다.",r:"계획: 모델 4개를 유지하고, 5 Panel 칸이 없습니다.",o:A,rec:"plan"},
+{id:"HAT_28S_Safari",s:"HAT_28S",t:"HAT_28S · Safari Hat S, denim 버킷햇",l:"핵심 인사이트: 두 사양을 각각 1개씩 다시 넣습니다. 자료 묶음에는 Wide-brim Sun Hat 시장 추가 1개도 있습니다.",r:"계획: 모델 수에 이 3개가 없습니다.",o:A,rec:"plan"},
+{id:"UBC_Sportive_Oldmoney",s:"UBC",t:"UBC · Sportive, Oldmoney",l:"핵심 인사이트: Sportive D Fit 칸과 Oldmoney S Fit·D Fit 칸을 업그레이드 모델로 다시 채웁니다.",r:"계획: 27F RAW 모델 수를 그대로 유지합니다.",o:A,rec:"plan"},
+{id:"WP_Oldmoney",s:"WP",t:"WP · Oldmoney",l:"핵심 인사이트: Fall × Twill 모델을 뺍니다.",r:"계획: 27F RAW 11개를 유지합니다. 중국 칸은 운영하지 않는다고 적혀 있는데 시험 물량에 중국 1,143pcs가 있습니다.",o:A,rec:"plan"},
+{id:"ETC_Daily",s:"ETC",t:"ETC · Daily",l:"판매 자료: 26F 판매의 94.6%가 Daily에서 나왔습니다. 핵심 인사이트는 인형 키링 업그레이드 안을 올립니다.",r:"계획: Daily 모델 0개입니다.",o:[["plan","계획 0개를 그대로 두고, 인사이트의 업그레이드 안을 뺍니다"],["insight","Daily에 모델을 두도록 계획을 다시 계산합니다"],["check","27F RAW의 라이프스타일 라벨이 비어서 0개로 집계된 것인지 먼저 확인합니다"],["hold","보류합니다"]],rec:"check"},
+{id:"BGX_Oldmoney",s:"BGX",t:"BGX · Oldmoney",l:"시장 추가 묶음: 2개입니다. smooth_leather 비중 35.6%, Drawstring Bag 비중 32.6%.",r:"계획: 5개를 유지하고 추가가 없습니다.",o:A,rec:"plan"},
+{id:"SMS_28S_Street",s:"SMS_28S",t:"SMS_28S · Street",l:"시장 추가 묶음: Slide 1개가 계산돼 있습니다.",r:"계획: 1개를 유지합니다. 28S 중국 물량 1,676pcs가 같은 줄 메모의 상한인 모델당 1,400pcs를 넘습니다.",o:[["plan","계획 1개를 유지하고 중국 물량을 상한 1,400pcs로 낮춥니다"],["insight","Slide 1개를 더해 2개로 다시 계산합니다"],["hold","보류합니다"]],rec:"plan"},
+{id:"CRB_Outdoor",s:"CRB",t:"CRB · Outdoor",l:"화면 문장: Outdoor에 1개를 시험합니다.",r:"계획: Outdoor 행이 없고 시험 물량도 없습니다.",o:[["plan","시험 문장을 뺍니다"],["insight","Outdoor 시험 1개를 계획과 시험 물량에 넣습니다"],["hold","보류합니다"]],rec:"plan"},
+{id:"DR_28S_Street",s:"DR_28S",t:"DR_28S · Street",l:"핵심 인사이트: Jacquard 구성을 유지합니다. 근거로 든 판매율 64.0%는 Jacquard의 값입니다.",r:"27S 발주: Street 모델은 Jacquard (Broken Twill) 1개뿐이고, 이 사양의 판매율은 44.8%입니다.",o:[["fix_text","문장을 \"Jacquard (Broken Twill) 1개를 유지합니다\"로 고치고 판매율도 44.8%로 바꿉니다"],["insight","Jacquard 모델을 더하도록 계획을 다시 계산합니다"],["hold","보류합니다"]],rec:"fix_text"},
+
+{h:"나. 판매 근거와 계획이 반대인 곳",d:"자사 판매율은 한쪽을 가리키는데 계획은 반대쪽으로 잡혀 있습니다."},
+{id:"JP_Oldmoney",s:"JP",t:"JP · Oldmoney",l:"판매 자료: 26F Oldmoney 안에서 Small & Medium Logo 판매율은 28.9%, Monogram Aop 판매율은 58.9%입니다.",r:"계획: 27F RAW 26개를 유지하고, 그중 18개가 Small & Medium Logo입니다.",o:B,rec:"keep_note"},
+{id:"HD_28S_Oldmoney",s:"HD_28S",t:"HD_28S · Oldmoney",l:"판매 자료: 25S 마감 판매율 50.9%로 품목 평균 42.2%보다 높고, 중국 VOC에서 가장 많이 언급된 라이프스타일입니다. 다만 모델 1개의 결과입니다.",r:"계획: 28S Oldmoney 모델 0개입니다.",o:B,rec:"keep_note"},
+{id:"SMS_28S_Oldmoney",s:"SMS_28S",t:"SMS_28S · Oldmoney",l:"판매 자료: 25S 판매율 60.4%로 품목 평균 43.6%보다 높았습니다. 모델 3개의 결과입니다.",r:"계획: 26S와 27S 모두 Oldmoney 모델이 없고 28S도 0개입니다.",o:B,rec:"keep_note"},
+{id:"SP_28S_Sportive",s:"SP_28S",t:"SP_28S · Sportive",l:"모델 판정: 3FSPA3173은 빼는 모델 2개와 같은 Hot Summer × Double Knit \"낮음\" 판정입니다.",r:"계획: 이 모델은 유지합니다. 27S 중국 발주가 20,357pcs입니다.",o:[["keep_note","유지하고, 같은 판정인데 남기는 까닭을 화면에 적습니다(까닭은 사용자 메모로 받습니다)"],["replan","이 모델도 제외 후보로 옮겨 다시 계산합니다"],["hold","보류합니다"]],rec:"hold"},
+{id:"SM_28S_Wellness",s:"SM_28S",t:"SM_28S · Wellness",l:"판매 자료: Wellness 안에서 Hot Summer 판매율 39.6%, Summer 판매율 39.1%로 차이가 0.5%p입니다.",r:"계획과 문장: Hot Summer를 줄입니다. 근거는 품목 전체 판정뿐입니다.",o:[["keep_note","계획을 두고, 문장을 \"품목 전체 판정에 따라 줄이며 Wellness 안에서는 차이가 0.5%p\"로 고칩니다"],["replan","Wellness에서는 Hot Summer를 줄이지 않도록 다시 계산합니다"],["hold","보류합니다"]],rec:"keep_note"},
+{id:"DJ_Sportive",s:"DJ",t:"DJ · Sportive",l:"판매 자료: Sportive 안에서 Ra-Lv3 판매율 20.2%, Lv1~2 판매율 29.3%입니다. 중국 시험 물량 합계 55,932pcs가 27F 중국 선발주 14,650pcs보다 많습니다.",r:"계획: 확대 후보 3개가 모두 Ra-Lv3입니다.",o:B,rec:"replan"},
+{id:"HOB_Street",s:"HOB",t:"HOB · Street",l:"판매 자료: 26F에 Denim 판매율이 다른 소재보다 낮았습니다.",r:"계획: 27F RAW Street 2개가 모두 Denim이고 본발주 우선 후보입니다.",o:B,rec:"keep_note"},
+{id:"TS_28S_Street",s:"TS_28S",t:"TS_28S · Street",l:"문장과 근거: 앞판 그래픽을 줄입니다. 근거는 앞판 중형 그래픽 판매율 53.5%입니다.",r:"모델 목록: 제외 후보 13개의 그래픽 위치는 Back 10개, Front 1개, 미표기 2개입니다. 확대 후보 5개 중 3개가 Front입니다.",o:[["fix_text","모델 목록을 따르고 문장을 \"뒤판 그래픽 모델 10개를 줄입니다\"로 고칩니다"],["replan","문장을 따르고 제외·확대 후보를 그래픽 위치 기준으로 다시 뽑습니다"],["hold","보류합니다"]],rec:"hold"},
+
+{h:"다. 품목 전체에 적용할 원칙",d:"여러 품목에 같은 유형으로 나온 문제입니다."},
+{id:"policy_weak_add",s:"WJ_28S",t:"더하는 사양이 자사 판매에서 약했던 경우",l:"예: WJ_28S Street는 Comfortable 핏 1개를 더하는데, 26S 같은 핏 모델의 판매율은 전체 16.0%, 한국 5.7%였습니다. 같은 유형이 PT, SK_28S, SWT, MT, CRB, SOX_28S, TR 등 16곳에 있습니다.",r:"지금 화면: 시장 근거만 적고 자사 판매율은 적지 않은 줄이 있습니다.",o:[["note","시험은 유지하고, 그 줄에 자사 판매율을 함께 적습니다"],["drop","자사 판매율이 품목 평균보다 낮은 사양은 시험에서 뺍니다"],["hold","보류합니다"]],rec:"note"},
+{id:"policy_acc_volume",s:"UBC_28S",t:"용품 28S 계산 물량이 27S 발주와 크게 다른 칸",l:"예: UBC_28S Sportive 중국은 27S 발주 약 361,600pcs, 28S 계산 물량 45,555pcs입니다. LNR_28S Premium 중국은 183,030pcs와 71,476pcs, SBC_28S Wellness 중국은 5,490pcs와 22,278pcs입니다. 모두 10칸입니다.",r:"계산식: 기간 판매와 목표 재고 주수에서 이어지는 품번 재고를 뺀 값입니다. 화면에는 두 값이 다른 까닭이 한 줄로 나오지 않습니다.",o:[["explain","계산은 그대로 두고, 차이가 2배 이상인 칸에 까닭을 한 문장으로 적습니다"],["review","10칸의 계산 입력값(기간 판매, 재고)을 먼저 다시 검증합니다"],["hold","보류합니다"]],rec:"review"},
+{id:"policy_region_memo",s:"BNE",t:"\"한국에 내지 않는다\"는 메모와 한국 시험 물량이 함께 있는 칸",l:"BNE Outdoor 한국 1,608pcs, SWT_28S Street 한국 96pcs, DK Street 한국 84pcs, WP Oldmoney 중국 1,143pcs입니다.",r:"메모는 그 지역에 발주하지 않거나 본발주 때 정한다고 적혀 있습니다.",o:[["zero","메모를 따르고 그 지역 시험 물량을 0으로 둡니다"],["memo_fix","물량을 따르고 메모를 고칩니다"],["hold","보류합니다"]],rec:"zero"}
+];
+const L=document.getElementById("list");let n=0;
+S.forEach(x=>{
+ if(x.h){L.insertAdjacentHTML("beforeend",`<h2>${x.h}</h2><p class="lead">${x.d}</p>`);return}
+ n++;
+ const os=x.o.map(o=>`<label class="${o[0]===x.rec?"rec":""}"><input type="radio" name="${x.id}" value="${o[0]}"> ${o[1]}</label>`).join("");
+ L.insertAdjacentHTML("beforeend",`<div class="card" id="c_${x.id}"><div class="hd"><b>${n}. ${x.t}</b><a href="${U}${x.s}.html" target="_blank">화면 열기</a></div><div class="two"><div><span>한쪽</span>${x.l}</div><div><span>다른 쪽</span>${x.r}</div></div>${os}<input type="text" placeholder="메모(선택)" data-m="${x.id}"></div>`);
+});
+function upd(){let k=0;S.forEach(x=>{if(!x.id)return;const v=document.querySelector(`input[name="${x.id}"]:checked`);document.getElementById("c_"+x.id).classList.toggle("done",!!v);if(v)k++});document.getElementById("cnt").textContent=`${n}개 중 ${k}개 선택`}
+document.addEventListener("change",upd);upd();
+function recAll(){S.forEach(x=>{if(x.id){const e=document.querySelector(`input[name="${x.id}"][value="${x.rec}"]`);if(e)e.checked=true}});upd()}
+function copy(){const d={};S.forEach(x=>{if(!x.id)return;const v=document.querySelector(`input[name="${x.id}"]:checked`);d[x.id]={choice:v?v.value:"hold",memo:document.querySelector(`[data-m="${x.id}"]`).value}});
+ const t=JSON.stringify({screen:"category_ai_r116",decisions:d});const o=document.getElementById("out");o.value=t;o.classList.add("on");o.select();if(navigator.clipboard)navigator.clipboard.writeText(t)}
+</script></body></html>
