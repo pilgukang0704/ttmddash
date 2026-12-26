@@ -382,6 +382,7 @@ def _acc_pool(A, v2, M, pack):
                 own[m["code"]] = max(0.0, dv(g.get("sale") or 0) + tw[r] * (g.get("avg4") or 0) * (er if er else 1.0) - max(g.get("end_stock") or 0, 0))
         rest = [m for m in mm if m["code"] not in own]
         caps = {m["code"]: _acc_new_cap(m, r, v2) for m in rest} if _os.environ.get("NE_ACC_TRIAL") == "1" else {}
+        ocap = _os.environ.get("NE_ACC_ORDERCAP") == "1" and not _SN.fw
         # 비중
         wj = {id(x): (x.get("vol") or 0) for x in rows_r if x.get("n")}
         wp = {}
@@ -407,6 +408,15 @@ def _acc_pool(A, v2, M, pack):
                     x.update(vol_nocap=x["vol"], trial=[dict(code=c_, before=round(v_), **caps[c_]) for c_, v_ in q_ if c_ in caps],
                              vol=round(sum(min(v_, caps[c_]["cap"]) if c_ in caps else v_ for c_, v_ in q_)))
                     x["how"] += " · 판매 기록이 없는 모델은 시험 상한(주당 판매 × 리드타임 주수)까지만"
+                if ocap and x["vol"]:   # 12/27 사용자 결정(NE_ACC_ORDERCAP=1, 28S만): 칸 물량을 발주 비율로 나눈 모델 물량이 그 지역 기준 시즌 발주보다 많으면 발주까지로 낮춘다. 줄어든 물량은 다시 나누지 않는다
+                    od_ = {m["code"]: (m[okey[r]] or 0) for m in ms}
+                    so_ = sum(od_.values())
+                    mv_ = {c_: (x["vol"] * o_ / so_ if so_ else x["vol"] / len(ms)) for c_, o_ in od_.items()}
+                    nv_ = {c_: (min(v_, od_[c_]) if c_ not in own else v_) for c_, v_ in mv_.items()}
+                    if round(sum(nv_.values())) < x["vol"]:
+                        x.update(vol_noordcap=x["vol"], vol=round(sum(nv_.values())), model_vol=nv_,
+                                 ordercap=[dict(code=c_, before=round(mv_[c_]), after=round(nv_[c_]), ord=round(od_[c_])) for c_ in mv_ if nv_[c_] < mv_[c_]])
+                        x["how"] += f" · 판매 기록이 없는 모델은 {_SN.base} 발주까지로 낮춤"
             else:
                 x.update(vol=0)
         pool[r] = dict(k=len(mm), codes=[m["code"] for m in mm], carry_sale=round(cs_t), carry_cut=round(cut_t), sale_all=round(sum(((c.get("regions") or {}).get(r) or {}).get("sale") or 0 for c in v2["cells"])), sale_proj=round(sp_t), end_target=round(end_t), carry=round(carry),
@@ -471,6 +481,8 @@ def plan_acc(M, pack, stem):
             if not mm:
                 continue
             w = [(m[k] or 0) if not _SN.nopre else 1 for m in mm]
+            if x.get("model_vol"):   # 12/27 NE_ACC_ORDERCAP: 발주까지로 낮춘 모델 물량 그대로
+                w = [x["model_vol"].get(m["code"], 0) for m in mm]
             if not sum(w):
                 w = [1] * len(mm)
             for m, wi in zip(mm, w):

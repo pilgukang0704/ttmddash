@@ -12,6 +12,7 @@
 """
 import html
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -130,6 +131,10 @@ def sums(rows):
     return s
 
 
+# 12/25 R118 사용자 결정: SMS_28S Street 중국(3ASDJS173) 1,676 → 1,400pcs. 지역 계산값은 그대로라 276pcs 차이가 남는다
+HAND = {("SMS_28S", "CHN", -276): "28S 썸머 슈즈 중국은 Street 모델 1개의 물량을 계산값 1,676pcs 대신 1,400pcs로 정했기 때문에, 모델 배분 합이 계산값보다 276pcs 적습니다."}
+
+
 def build(gstem):
     gko, gside, gen, stems = GROUPS[gstem]
     shell = (ROOT / f"history/{gstem}.html.bak_1222_grp").read_text(encoding="utf-8")
@@ -240,13 +245,17 @@ def build(gstem):
           + "".join(dec_html))
 
     # 부록: 지역 물량 계산값 vs 모델 배분 합
-    fr, zero, big = [], [], []
+    fr, zero, big, cap, hand = [], [], [], [], []
     for r in rows:
         cells = ""
         for k, lab in RG:
             d = r["tot"][k] - r["F"][k]
             if r["tot"][k] == 0 and r["F"][k] > 0:
                 zero.append(f"{r['se']['plan']} {r['name']} {lab}({r['F'][k]:,}pcs)")
+            elif d < -3 and r["stem"].endswith("_28S") and os.environ.get("NE_ACC_ORDERCAP") == "1":   # 12/27 R120: 발주 상한 스위치를 켠 계산에서만 배분 합이 작은 것을 허용한다. 꺼져 있으면 아래 줄에서 멈춘다
+                cap.append(f"{r['se']['plan']} {r['name']} {lab}")
+            elif (r["stem"], k, d) in HAND:   # 사용자 결정으로 손으로 넣은 물량(차이가 이 값과 똑같을 때만)
+                hand.append(HAND[r["stem"], k, d])
             elif abs(d) > 3:
                 big.append(f"{r['stem']} {k} {d}")
             cells += f'<td class="{"sep" if k == "KOR" else ""}">{r["F"][k]:,}</td><td>{r["tot"][k]:,}</td><td>{d:+,}</td>'
@@ -256,6 +265,10 @@ def build(gstem):
     f_note = "차이 1~3pcs는 모델마다 물량을 반올림해 생긴 차이입니다."
     if zero:
         f_note += f" {', '.join(zero)}은 기준 발주에 그 지역 모델이 없어 모델 배분 합이 0pcs이고, 계산값은 품목 페이지 PART 05의 다시 넣기 결정을 고를 때 쓰는 물량입니다."
+    if hand:
+        f_note += " " + " ".join(hand)
+    if cap:
+        f_note += f" {', '.join(cap)}에서는 같은 칸 판매 이력이 없는 모델의 물량을 27S 발주까지만 두고 남는 물량을 다른 모델에 옮기지 않아, 모델 배분 합이 계산값보다 작습니다."
     f_tbl = ('<div class="gx-tw" style="box-shadow:none"><table class="gx-t"><thead><tr><th rowspan="2">품목</th>' + "".join(f'<th class="sep" colspan="3">{lab}</th>' for _, lab in RG) + "</tr><tr>"
              + "".join('<th class="sep">지역 물량 계산값</th><th>모델 배분 합</th><th>차이</th>' for _ in RG) + f'</tr></thead><tbody>{"".join(fr)}</tbody></table></div><p class="gx-lg">{E(f_note)}</p>')
     rule = ("지역 물량(용품 물량 규칙 v3) = 품목 기간 판매 예상 + 리드타임 주수 × 품목 시즌 말 4주 평균 판매 − 다음 시즌에 이어지는 같은 품번의 지금 재고 + 호조 칸 품절 손실. "
