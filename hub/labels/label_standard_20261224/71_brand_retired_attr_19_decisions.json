@@ -1,0 +1,158 @@
+{
+ "screen": "brand_retired_attr_19",
+ "decided_by": "사용자(2026-12-27, 총괄 권고대로)",
+ "decisions": [
+  {
+   "product_id": "926c63424444a6c0",
+   "brand": "Adidas",
+   "name": "TF CR LS TEE M",
+   "item": "TS",
+   "retired": "silhouette.tight_fit",
+   "choice": "fit.bodycon"
+  },
+  {
+   "product_id": "fc324209f1ad6bfb",
+   "brand": "Grove",
+   "name": "DAILY TANK TOP",
+   "item": "TO",
+   "retired": "silhouette.tight_fit",
+   "choice": "fit.slim"
+  },
+  {
+   "product_id": "f86871810d4eba16",
+   "brand": "Grove",
+   "name": "GRVR HIGH TOP [5COLOR]",
+   "item": "TO",
+   "retired": "silhouette.tight_fit",
+   "choice": "fit.bodycon"
+  },
+  {
+   "product_id": "bfacb834abcab709",
+   "brand": "Matin Kim",
+   "name": "DISTRESSED EDGE SLIM KNIT CARDIGAN IN BLACK",
+   "item": "KC",
+   "retired": "silhouette.tight_fit",
+   "choice": "fit.slim"
+  },
+  {
+   "product_id": "78a21c74f2f00ed2",
+   "brand": "Matin Kim",
+   "name": "HAND STITCH SLIM FIT KNIT ZIP UP IN BLACK",
+   "item": "KC",
+   "retired": "silhouette.tight_fit",
+   "choice": "fit.slim"
+  },
+  {
+   "product_id": "2bf809eedd24b814",
+   "brand": "Matin Kim",
+   "name": "HAND STITCH SLIM FIT KNIT ZIP UP IN GREY",
+   "item": "KC",
+   "retired": "silhouette.tight_fit",
+   "choice": "fit.slim"
+  },
+  {
+   "product_id": "823adacb7001b361",
+   "brand": "Matin Kim",
+   "name": "WASHED RIB BUTTON DETAIL TOP IN BROWN",
+   "item": "KC",
+   "retired": "silhouette.tight_fit",
+   "choice": "fit.slim"
+  },
+  {
+   "product_id": "a184d63fd65cfc3f",
+   "brand": "Matin Kim",
+   "name": "WASHED RIB BUTTON DETAIL TOP IN KHAKI",
+   "item": "KC",
+   "retired": "silhouette.tight_fit",
+   "choice": "fit.slim"
+  },
+  {
+   "product_id": "7648d43bebfe2b1a",
+   "brand": "Matin Kim",
+   "name": "RAW CUT HIGH NECK TOP IN BLACK",
+   "item": "TS",
+   "retired": "silhouette.tight_fit",
+   "choice": "fit.slim"
+  },
+  {
+   "product_id": "aeacbc1070a149b9",
+   "brand": "Matin Kim",
+   "name": "RAW CUT HIGH NECK TOP IN CHARCOAL",
+   "item": "TS",
+   "retired": "silhouette.tight_fit",
+   "choice": "fit.slim"
+  },
+  {
+   "product_id": "af653a3cf14d7a56",
+   "brand": "Matin Kim",
+   "name": "RAW CUT HIGH NECK TOP IN LIME",
+   "item": "TS",
+   "retired": "silhouette.tight_fit",
+   "choice": "fit.slim"
+  },
+  {
+   "product_id": "e60d7baa5badbfd9",
+   "brand": "On Running",
+   "name": "Women's Studio Jacket Magnolia",
+   "item": "JP",
+   "retired": "silhouette.tight_fit",
+   "choice": "fit.slim"
+  },
+  {
+   "product_id": "04f5ee5ddd6a9db0",
+   "brand": "On Running",
+   "name": "Women's Performance Bra Brume",
+   "item": "TK",
+   "retired": "silhouette.tight_fit",
+   "choice": "fit.bodycon"
+  },
+  {
+   "product_id": "5f8a5969c8d1ace7",
+   "brand": "On Running",
+   "name": "Women's Performance Bra Magnolia",
+   "item": "TK",
+   "retired": "silhouette.tight_fit",
+   "choice": "fit.bodycon"
+  },
+  {
+   "product_id": "d867de770394c8d1",
+   "brand": "On Running",
+   "name": "Women's Studio Bra Agave",
+   "item": "TK",
+   "retired": "silhouette.tight_fit",
+   "choice": "fit.bodycon"
+  },
+  {
+   "product_id": "7e0524e7e0a70520",
+   "brand": "On Running",
+   "name": "Women's Studio Bra Clay",
+   "item": "TK",
+   "retired": "silhouette.tight_fit",
+   "choice": "fit.bodycon"
+  },
+  {
+   "product_id": "2a85e449fe9f1de4",
+   "brand": "On Running",
+   "name": "Women's Studio Bra Magnolia",
+   "item": "TK",
+   "retired": "silhouette.tight_fit",
+   "choice": "fit.bodycon"
+  },
+  {
+   "product_id": "5852598e8ae911d0",
+   "brand": "On Running",
+   "name": "Women's Studio Knit Crop Ember Heather",
+   "item": "TK",
+   "retired": "silhouette.tight_fit",
+   "choice": "fit.bodycon"
+  },
+  {
+   "product_id": "3d5e169f773af0dc",
+   "brand": "Matin Kim",
+   "name": "TAB DETAIL FUR JUMPER IN BROWN",
+   "item": "JP",
+   "retired": "silhouette.curved_fit",
+   "choice": "remove"
+  }
+ ]
+}
