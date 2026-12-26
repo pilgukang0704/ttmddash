@@ -31,6 +31,7 @@
 import datetime as dt
 import json
 import math
+import os
 import sys
 from pathlib import Path
 
@@ -88,6 +89,28 @@ def window_dates(meta, which, reg):
     return pre, end
 
 
+# 12/26 이월 재고 새 정의(agent/R119_ACC_CARRYOVER.md) — 환경 변수 NE_ACC_CARRY=season 일 때만 켜진다. 기본은 지금 정의.
+#   품번 시즌 해(DB_PRDT)가 판매 시즌 해와 같고 PREP_PRDT_PLAN 에 처음 오른 시즌이 판매 시즌인 품번은, 창 전에 받은 입고를 이월 재고가 아니라 그 시즌 입고로 본다.
+#   기간 판매는 그대로 판매 창 안 판매만 센다(12/22 결정 유지). PREP 시즌 표 = cache/acc_prep_sesn.json(없는 품번이 있으면 멈춤).
+CARRY_SEASON = os.environ.get("NE_ACC_CARRY") == "season"
+_PREP = None
+
+
+def season_part(part, sesn, sales):
+    global _PREP
+    if not CARRY_SEASON:
+        return False
+    if _PREP is None:
+        _PREP = json.loads((ROOT / "cache/acc_prep_sesn.json").read_text(encoding="utf-8"))["sesn"]
+    a, b = FS_norm(sesn), FS_norm(sales)
+    if not a or a[:2] != b[:2]:
+        return False
+    if part not in _PREP:
+        raise SystemExit(f"{part}: cache/acc_prep_sesn.json 에 PREP 시즌이 없음 — 표를 다시 받아야 함")
+    ss = sorted((x for x in _PREP[part] if len(x) == 3 and x[:2].isdigit() and x[2] in "SF"), key=lambda x: (x[:2], x[2] == "F"))
+    return bool(ss) and ss[0] == b
+
+
 def style_metrics(S, part, reg, pre, end, now=None, own=False):
     W = dt.timedelta(weeks=1)
     # 12/7: 판매 시즌 자기 품번(SESN = 판매 시즌)은 창 전에 들어온 입고·판매도 그 시즌 몫 → 이월 재고 0, 입고·판매는 첫 입고부터 창 끝까지.
@@ -100,6 +123,11 @@ def style_metrics(S, part, reg, pre, end, now=None, own=False):
         opn = max(0.0, S.v(part, reg, "stor", pre) - S.v(part, reg, "sale", pre))
         stor = S.v(part, reg, "stor", end) - S.v(part, reg, "stor", pre)
         sale = S.v(part, reg, "sale", end) - S.v(part, reg, "sale", pre)
+        if CARRY_SEASON and opn > 0:
+            _m = S.c["meta"]
+            _s = _m["sales"] if pre >= _d(_m["cy_pre"]) - dt.timedelta(weeks=1) else _m["ly"]
+            if season_part(part, (_m.get("sesn") or {}).get(part), _s):   # 새 정의: 창 전 첫 입고 = 그 시즌 입고(판매율 분모는 같음)
+                opn, stor = 0.0, stor + opn
     avail = opn + max(0.0, stor)
     fixed = False
     if sale > avail:                       # 자료 어긋남(반품·이동 등) — 판매보다 작지 않게

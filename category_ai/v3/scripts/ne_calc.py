@@ -314,6 +314,18 @@ def _acc_trial_cap(A, v2):
     A["trial_rule"] = f"호조가 아닌 칸에 늘린 모델·판매 이력 없는 칸의 모델 = 시험 상한(같은 칸 → 같은 라이프스타일 칸 → 지역 전체 칸 순서의 판매 시즌 모델당 판매 ÷ {weeks}주 × 리드타임 {lead}주)"
 
 
+def _acc_new_cap(m, r, v2):
+    """12/26 판매 기록이 없는 기준 모델의 시험 상한 = 직전 같은 사양 모델의 그 지역 주평균 기간 판매(가운데값) × 리드타임 주수.
+    같은 사양 = 같은 칸 축 값(핏·굽·크기). 없으면 같은 라이프스타일, 그것도 없으면 지역 전체 모델(직전 같은 사양 모델 없음으로 표시)."""
+    S = [(y["lifestyle"], y["cell"], y["regions"][r]["wk_avg"]) for y in v2["styles"] if (y["regions"].get(r) or {}).get("active") and y["regions"][r].get("wk_avg") is not None]
+    ls, cell = m["lifestyle"] or "TBA", m["fit"] or "TBA"
+    for src, xs in (("같은 사양", [w for _, c, w in S if c == cell and cell != "TBA"]), ("같은 라이프스타일", [w for l, _, w in S if l == ls and ls != "TBA"]), ("지역 전체", [w for _, _, w in S])):
+        if xs:
+            wk = statistics.median(xs)
+            return dict(src=src, n=len(xs), wk=round(wk, 1), cap=round(wk * _SN.lead_weeks))
+    return dict(src="근거 없음", n=0, wk=0, cap=0)
+
+
 def _newsale(g):
     """12/22: 이월 판매 뺀 기간 판매(sale_new). 없으면 기간 판매."""
     v = g.get("sale_new")
@@ -369,6 +381,7 @@ def _acc_pool(A, v2, M, pack):
             if g and g.get("sale"):
                 own[m["code"]] = max(0.0, dv(g.get("sale") or 0) + tw[r] * (g.get("avg4") or 0) * (er if er else 1.0) - max(g.get("end_stock") or 0, 0))
         rest = [m for m in mm if m["code"] not in own]
+        caps = {m["code"]: _acc_new_cap(m, r, v2) for m in rest} if _os.environ.get("NE_ACC_TRIAL") == "1" else {}
         # 비중
         wj = {id(x): (x.get("vol") or 0) for x in rows_r if x.get("n")}
         wp = {}
@@ -389,6 +402,11 @@ def _acc_pool(A, v2, M, pack):
                 ms, w = wp[id(x)]
                 x.update(pool_k=len(ms), vol_v2=x.get("vol"), vol=round(w * sc), per_model=None, f_scale=round(sc, 4),
                          how=f"라벨 판정 근거가 없는 기준 모델 {len(ms)}개 — 품목 모델당 평균 물량 비중으로 지역 합계에서 나눔")
+                if caps:   # 12/26 NE_ACC_TRIAL=1: 판매 기록이 없는 기준 모델은 시험 상한까지만. 줄어든 물량은 다른 칸에 다시 나누지 않는다
+                    q_ = [(m["code"], (own[m["code"]] if m["code"] in own else per_m) * sc) for m in ms]
+                    x.update(vol_nocap=x["vol"], trial=[dict(code=c_, before=round(v_), **caps[c_]) for c_, v_ in q_ if c_ in caps],
+                             vol=round(sum(min(v_, caps[c_]["cap"]) if c_ in caps else v_ for c_, v_ in q_)))
+                    x["how"] += " · 판매 기록이 없는 모델은 시험 상한(주당 판매 × 리드타임 주수)까지만"
             else:
                 x.update(vol=0)
         pool[r] = dict(k=len(mm), codes=[m["code"] for m in mm], carry_sale=round(cs_t), carry_cut=round(cut_t), sale_all=round(sum(((c.get("regions") or {}).get(r) or {}).get("sale") or 0 for c in v2["cells"])), sale_proj=round(sp_t), end_target=round(end_t), carry=round(carry),
