@@ -34,7 +34,7 @@ def main():
     only = [a for a in sys.argv[1:] if not a.startswith("--")]
     bad = 0
     done = []
-    for fp in sorted(glob.glob(os.path.join(ROOT, "analysis", "new", "fix116", "*.json"))):
+    for fp in sorted(glob.glob(os.path.join(ROOT, "analysis", "new", os.environ.get("NE_FIX_DIR", "fix116"), "*.json"))):
         stem = os.path.basename(fp)[:-5]
         if only and stem not in only:
             continue
