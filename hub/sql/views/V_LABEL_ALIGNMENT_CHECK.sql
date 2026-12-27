@@ -6,7 +6,7 @@ CREATE OR REPLACE VIEW FNF.ORG_MLB_AX.V_LABEL_ALIGNMENT_CHECK (
     SOURCE COMMENT '출처: BRAND · TREND · REDNOTE · MUSINSA · TMALL. MUSINSA_MLB 와 TMALL_MLB 는 MLB 라벨 대응 표, LABEL_MAP 은 묶음표 자체',
     ITEM_CODE COMMENT 'MLB 아이템 코드(무신사는 사진 판정 코드 우선). 속성 행은 (속성), MLB 라벨 대응 표의 표기 차이 행은 (열 이름)',
     DESIGN_TYPE_KEY COMMENT 'Design Type 전체 키. 속성 행은 속성 용어 키, 빈 값 행은 (빈 값), 핏 비중 행은 fit.regular 비중 설명, MLB 라벨 행은 MLB 값',
-    GAP_TYPE COMMENT 'ROUTE_RUNNER(performance_runner 가 RUNNER 가 아니거나 trail_runner 가 OUTDOOR 가 아니거나 플랫폼이 붙음) · ROUTE_PLATFORM_NOT_CHUNKY(플랫폼 스니커즈가 CHUNKY 가 아님) · ROUTE_CHUNKY_NO_PLATFORM(CHUNKY 인데 플랫폼 없음) · ROUTE_SHORTS · ROUTE_PUFFER_IN_PD · ROUTE_HOOD_ZIP(아이템 배정 규칙과 다름) · FLEECE_OLD_TERM(플리스 앞여밈 재킷이 FD 이지만 fleece_jacket 이 아님) · FLEECE_NOT_FD(플리스 소재 앞여밈 재킷이 FD 가 아님. 안감이나 기모일 수 있어 사진 확인) · LABEL_NAME_DIFF(키는 같고 표시 이름만 다름) · EMPTY_NO_NOTE(Design Type 이 비었고 이유 메모도 없음) · ATTR_ITEM_NOT_ALLOWED · MAP_ 로 시작(묶음표와 기준표 차이) · MLB_VALUE_VARIANT(대소문자나 공백만 다름) · MLB_DECISION_DIFF(사용자 결정과 다름) · TMALL_ITEM_NOT_MAPPED. HIDDEN_ 은 비공개 행, INFO_ 는 오류가 아닌 참고',
+    GAP_TYPE COMMENT 'ROUTE_RUNNER(performance_runner 가 RUNNER 가 아니거나 trail_runner 가 OUTDOOR 가 아니거나 플랫폼이 붙음) · ROUTE_PLATFORM_NOT_CHUNKY(플랫폼 스니커즈가 CHUNKY 가 아님) · ROUTE_CHUNKY_NO_PLATFORM(CHUNKY 인데 플랫폼 없음) · ROUTE_SHORTS · ROUTE_PUFFER_IN_PD · ROUTE_HOOD_ZIP(아이템 배정 규칙과 다름) · FLEECE_OLD_TERM(플리스 앞여밈 재킷이 FD 이지만 fleece_jacket 이 아님) · FLEECE_NOT_FD(플리스 소재 앞여밈 재킷이 FD 가 아님. 안감이나 기모일 수 있어 사진 확인) · LABEL_NAME_DIFF(키는 같고 표시 이름만 다름) · EMPTY_NO_NOTE(Design Type 이 비었고 이유 메모도 없음) · ATTR_ITEM_NOT_ALLOWED · MAP_ 로 시작(묶음표와 기준표 차이) · INFO_MLB_VALUE_VARIANT(대소문자나 공백만 다름) · MLB_DECISION_DIFF(사용자 결정과 다름) · TMALL_ITEM_NOT_MAPPED. HIDDEN_ 은 비공개 행, INFO_ 는 오류가 아닌 참고',
     ROW_COUNT COMMENT '이 조합의 행 수. LABEL_MAP 행은 조합 하나마다 1. 한 상품이 여러 GAP_TYPE 에 걸릴 수 있어 서로 더하지 않는다',
     NEW_ROW_COUNT COMMENT '최근 7일 신규 행 수. 기준일은 Brand 첫 수집일, Trend·RedNote 게시일, 무신사 판정일, 티몰 적재일, MLB 라벨 변경일',
     LAST_SEEN COMMENT '이 조합이 가장 최근 나온 시각(위 기준일의 최대값)',
@@ -154,7 +154,7 @@ WHERE NOT EXISTS (SELECT 1 FROM FNF.ORG_MLB_AX.ITEM_CODE_XWALK x WHERE x.ITEM_CO
 GROUP BY s.ITEM_CODE
 UNION ALL
 -- (9) MLB 라벨 대응 표: 대소문자·공백만 다른 값(출처 × 열 × 값)
-SELECT SOURCE || '_MLB', '(' || MLB_COLUMN || ')', MLB_VALUE, 'MLB_VALUE_VARIANT', N, NEW_N, LAST_TS, NULL
+SELECT SOURCE || '_MLB', '(' || MLB_COLUMN || ')', MLB_VALUE, 'INFO_MLB_VALUE_VARIANT', N, NEW_N, LAST_TS, NULL
 FROM (
     SELECT SOURCE, MLB_COLUMN, MLB_VALUE, COUNT(*) AS N, COUNT_IF(TS >= DATEADD(day, -7, CURRENT_DATE())) AS NEW_N, MAX(TS) AS LAST_TS,
            MIN(MLB_VALUE) OVER (PARTITION BY MLB_COLUMN, UPPER(TRIM(MLB_VALUE))) AS V1,

@@ -390,13 +390,16 @@ build(
 MLB_COLS = ["MLB_COLUMN", "ITEM_CODE", "PLAN_KIND", "PLAN_ITEM_CODES", "COLUMN_MEANING", "SOURCE_COLUMN", "SOURCE_VALUE",
             "MLB_VALUE", "LABEL_STATE", "VALUE_USE", "MAP_VERSION", "PLAN_FETCHED_AT", "SOURCE_AS_OF"]
 MLB_TAIL = ["FIRST_SEEN_AT", "CHANGED_AT", "LOADED_AT"]
+# 사용자 결정(12/27 value_variant): 원문 MLB_VALUE 는 그대로 두고 표기를 맞춘 칼럼을 맨 뒤에 더한다
+MLB_NORM = [col("MLB_VALUE_NORM", "UPPER(TRIM(l.MLB_VALUE))",
+                comment="MLB_VALUE 를 대문자로 바꾸고 앞뒤 공백을 뺀 값. 같은 뜻인데 대소문자나 공백만 다른 값(예: Semi Over 와 SEMI OVER)을 한 값으로 셀 때 사용. 화면에 보여 줄 표기는 MLB_VALUE")]
 MLB_NOTE = ("[주의] 값이 있는 행만 쓰려면 LABEL_STATE = 'mapped'. 같은 칼럼도 아이템마다 뜻이 다르므로 ITEM_CODE·COLUMN_MEANING 을 함께 볼 것. "
-            "MLB_VALUE 는 그 아이템의 기획표(RAW) 원문 표기 그대로라 아이템이 다르면 같은 뜻도 표기가 다를 수 있음(예: TS 는 BOAT NECK). "
+            "MLB_VALUE 는 그 아이템의 기획표(RAW) 원문 표기 그대로라 아이템이 다르면 같은 뜻도 표기가 다를 수 있음(예: TS 는 BOAT NECK). 여러 아이템을 함께 셀 때는 MLB_VALUE_NORM 으로 묶을 것. "
             "애매한 대응은 억지로 옮기지 않고 비워 둠(LABEL_STATE 로 이유 구분). ")
 T = "TMALL_PRODUCT_MLB_LABEL"
 build(
     "V_TMALL_PRODUCT_MLB_LABEL", T, "l",
-    same(T, ["PRDT_ID"] + MLB_COLS + MLB_TAIL),
+    same(T, ["PRDT_ID"] + MLB_COLS + MLB_TAIL) + MLB_NORM,
     comment=("[용도] T몰 TOP20 경쟁사 상품의 원본 속성(丰潮)을 MLB 기획표 칼럼값으로 옮긴 표. MLB 기획 라벨 기준으로 T몰 시장을 비교할 때 사용. "
              "[1행 =] 상품 1개(PRDT_ID) × 기획표 칼럼 1개(MLB_COLUMN). "
              "[포함 조건] T몰 TOP20 의류와 용품의 해당 칼럼 전체(빈 값 포함). "
@@ -409,7 +412,7 @@ build(
 T = "MUSINSA_PRODUCT_MLB_LABEL"
 build(
     "V_MUSINSA_PRODUCT_MLB_LABEL", T, "l",
-    same(T, ["GOODS_NO"] + MLB_COLS + ["ORIGIN_ITEM_CODE"] + MLB_TAIL),
+    same(T, ["GOODS_NO"] + MLB_COLS + ["ORIGIN_ITEM_CODE"] + MLB_TAIL) + MLB_NORM,
     comment=("[용도] 무신사 상품의 사진 판정(VLM) 결과를 MLB 기획표 칼럼값으로 옮긴 표. MLB 기획 라벨 기준으로 무신사 시장을 비교할 때 사용. "
              "[1행 =] 상품 1개(GOODS_NO) × 기획표 칼럼 1개(MLB_COLUMN). "
              "[포함 조건] 사진 판정이 공개된 의류(수영복·UNMAPPED·보호 목록 상품 제외)의 해당 칼럼 전체(빈 값 포함). 용품은 없음. "

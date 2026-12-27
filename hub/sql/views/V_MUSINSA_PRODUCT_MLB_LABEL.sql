@@ -17,10 +17,11 @@ CREATE OR REPLACE VIEW FNF.ORG_MLB_AX.V_MUSINSA_PRODUCT_MLB_LABEL (
     ORIGIN_ITEM_CODE  COMMENT 'MUSINSA_PRODUCT.ITEM_CODE 의 원래 분류(사진 판정으로 아이템이 바뀌기 전 값)',
     FIRST_SEEN_AT     COMMENT '이 행을 처음 적재한 시각(KST)',
     CHANGED_AT        COMMENT '라벨 내용이 마지막으로 바뀐 시각(KST)',
-    LOADED_AT         COMMENT '마지막 적재 시각(KST)'
+    LOADED_AT         COMMENT '마지막 적재 시각(KST)',
+    MLB_VALUE_NORM    COMMENT 'MLB_VALUE 를 대문자로 바꾸고 앞뒤 공백을 뺀 값. 같은 뜻인데 대소문자나 공백만 다른 값(예: Semi Over 와 SEMI OVER)을 한 값으로 셀 때 사용. 화면에 보여 줄 표기는 MLB_VALUE'
 )
 COPY GRANTS
-COMMENT = '[용도] 무신사 상품의 사진 판정(VLM) 결과를 MLB 기획표 칼럼값으로 옮긴 표. MLB 기획 라벨 기준으로 무신사 시장을 비교할 때 사용. [1행 =] 상품 1개(GOODS_NO) × 기획표 칼럼 1개(MLB_COLUMN). [포함 조건] 사진 판정이 공개된 의류(수영복·UNMAPPED·보호 목록 상품 제외)의 해당 칼럼 전체(빈 값 포함). 용품은 없음. [주의] 값이 있는 행만 쓰려면 LABEL_STATE = ''mapped''. 같은 칼럼도 아이템마다 뜻이 다르므로 ITEM_CODE·COLUMN_MEANING 을 함께 볼 것. MLB_VALUE 는 그 아이템의 기획표(RAW) 원문 표기 그대로라 아이템이 다르면 같은 뜻도 표기가 다를 수 있음(예: TS 는 BOAT NECK). 애매한 대응은 억지로 옮기지 않고 비워 둠(LABEL_STATE 로 이유 구분). 핏·그래픽·라이프스타일은 대부분 LABEL_STATE = photo(사진을 봐야 정할 수 있어 값 없음). [조인 키] GOODS_NO → V_MUSINSA_PRODUCT·V_MUSINSA_RANKING / ITEM_CODE → 다른 뷰 ITEM_CODE. [갱신] 무신사 랭킹 에이전트가 적재(MERGE). [원본] FNF.ORG_MLB_AX.MUSINSA_PRODUCT_MLB_LABEL'
+COMMENT = '[용도] 무신사 상품의 사진 판정(VLM) 결과를 MLB 기획표 칼럼값으로 옮긴 표. MLB 기획 라벨 기준으로 무신사 시장을 비교할 때 사용. [1행 =] 상품 1개(GOODS_NO) × 기획표 칼럼 1개(MLB_COLUMN). [포함 조건] 사진 판정이 공개된 의류(수영복·UNMAPPED·보호 목록 상품 제외)의 해당 칼럼 전체(빈 값 포함). 용품은 없음. [주의] 값이 있는 행만 쓰려면 LABEL_STATE = ''mapped''. 같은 칼럼도 아이템마다 뜻이 다르므로 ITEM_CODE·COLUMN_MEANING 을 함께 볼 것. MLB_VALUE 는 그 아이템의 기획표(RAW) 원문 표기 그대로라 아이템이 다르면 같은 뜻도 표기가 다를 수 있음(예: TS 는 BOAT NECK). 여러 아이템을 함께 셀 때는 MLB_VALUE_NORM 으로 묶을 것. 애매한 대응은 억지로 옮기지 않고 비워 둠(LABEL_STATE 로 이유 구분). 핏·그래픽·라이프스타일은 대부분 LABEL_STATE = photo(사진을 봐야 정할 수 있어 값 없음). [조인 키] GOODS_NO → V_MUSINSA_PRODUCT·V_MUSINSA_RANKING / ITEM_CODE → 다른 뷰 ITEM_CODE. [갱신] 무신사 랭킹 에이전트가 적재(MERGE). [원본] FNF.ORG_MLB_AX.MUSINSA_PRODUCT_MLB_LABEL'
 AS
 /*
   무신사 상품 × MLB 기획표 칼럼 라벨. 뺀 컬럼: MAP_SHA256·RULES_SHA256·ROW_HASH·ONTOLOGY_SHA256(내부 추적).
@@ -43,7 +44,8 @@ SELECT
     l.ORIGIN_ITEM_CODE,
     l.FIRST_SEEN_AT,
     l.CHANGED_AT,
-    l.LOADED_AT
+    l.LOADED_AT,
+    UPPER(TRIM(l.MLB_VALUE))  AS MLB_VALUE_NORM
 FROM FNF.ORG_MLB_AX.MUSINSA_PRODUCT_MLB_LABEL AS l;
 
 GRANT SELECT ON VIEW FNF.ORG_MLB_AX.V_MUSINSA_PRODUCT_MLB_LABEL TO ROLE S_R_ORG_MLB_AX;
