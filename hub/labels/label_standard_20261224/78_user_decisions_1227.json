@@ -1,0 +1,28 @@
+{
+  "screen": "label_decisions_1227",
+  "decided_on": "2026-12-27",
+  "how": "사용자가 2026-12-27에 총괄 권고대로 진행하라고 답했다. 아래 값은 그때 총괄이 내놓은 권고다.",
+  "audit_16": {
+    "source": "73_audit_decisions.html",
+    "decisions": {
+      "track_pants": "by_fabric", "pajama_pants": "hold", "puddle_pants": "hold", "parka": "by_fill",
+      "mid_calf_boot": "winter", "sock_boot": "winter", "mule": "by_material", "half_zip_sweatshirt": "by_sleeve",
+      "musinsa_jk_relaxed": "semi_over", "dk_stand_collar": "stand_collar", "tmall_function": "keep",
+      "musinsa_out_of_item_vocab": "keep", "washed_no_wash": "keep_x", "value_variant": "normalized_column",
+      "brand_extension_terms": "keep", "keyring_grained_leather": "allow"
+    }
+  },
+  "grid_fleece": {"choice": "fleece_jacket", "note": "격자 조직 플리스 앞여밈 자켓도 fleece_jacket(FD)에 넣는다."},
+  "shoe_rule": {
+    "choice": "by_use_first",
+    "note": "performance_runner는 밑창이 두꺼워도 RUNNER, trail_runner는 OUTDOOR에 두고 sole_type.platform을 붙이지 않는다. CHUNKY와 sole_type.platform은 나머지 스니커즈 구조 11용어 가운데 밑창을 일부러 높인 신발에만 쓴다. routing.chunky_sneaker_platform 문구를 이에 맞게 고친다."
+  },
+  "rule_gaps": {
+    "source": "77_brand_shoe_and_rule_decisions.html",
+    "denim_hood_zip_up": "DK / hood_zip_up 유지",
+    "filled_hood_zip_up": "Design Type은 hood_zip_up, 아이템은 충전재에 따라 DJ 또는 PD",
+    "filled_bomber": "누빔 칸이 보이면 DJ / puffer_jacket, 아니면 JP / bomber_jacket(스탠드 칼라는 harrington_jacket)",
+    "exceptions": "후드가 달린 충전 봄버 7행과 누빔이 보이는 Moncler 후드 집업 1행은 사진으로 따로 판정한다."
+  },
+  "shoe_boundary_models": {"choice": "redo", "note": "77번 화면의 경계 신발 30개 항목은 답으로 쓰지 않는다. 규칙을 고친 뒤 러닝화가 아닌 경계 모델만 다시 추린다."}
+}
