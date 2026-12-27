@@ -1,0 +1,14 @@
+{
+  "screen": "shoe_boundary_1227",
+  "decided_on": "2026-12-27",
+  "source": "80_shoe_boundary_decisions.html",
+  "how": "사용자가 화면에서 직접 골라 붙여 준 값이다. 메모는 모두 비어 있다.",
+  "meaning": {"platform": "CHUNKY와 sole_type.platform", "none": "플랫폼 없음, Design Type의 기준 아이템"},
+  "decisions": {
+    "brand_cloudtilt_cosmic_loewe": "platform", "brand_hyperboost_ephr_lt": "platform", "brand_true_act": "platform",
+    "brand_megaride_ag": "platform", "brand_cloudsolo_loewe": "platform", "brand_orketro": "none",
+    "brand_futect_v3_boa": "platform", "brand_cloud_sky_2": "platform", "brand_cloudswift_youth": "platform",
+    "musinsa_chuck_taylor_lift": "platform", "musinsa_nb_rover": "platform", "musinsa_maxcourt_se_fuzzy": "platform",
+    "musinsa_memoria_sandal": "none", "musinsa_kave": "platform", "musinsa_retrocross_boa": "none"
+  }
+}
